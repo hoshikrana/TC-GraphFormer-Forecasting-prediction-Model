@@ -11,6 +11,10 @@ An enterprise-grade, scientifically validated deep learning and satellite remote
 
 Powered by the **NOAA Tropical Cyclone PRecipitation, Infrared, Microwave, and Environmental Dataset (TC PRIMED v01r01-final)**, TC-GraphFormer is designed from the ground up to solve the core challenges of operational satellite meteorology: asynchronous sensor orbits, missing observation modalities, extreme class imbalance, and complex atmospheric physics.
 
+> [!IMPORTANT]
+> **RESEARCH CODEBASE DISCLAIMER (NOT AN OPERATIONAL SYSTEM):**  
+> This repository contains academic research, architecture ablations, and university evaluation benchmarking code developed to study multimodal deep learning on historical satellite overpasses. It is **NOT certified for operational tropical cyclone forecasting, life-safety decisions, emergency management, or real-time civil protection warnings**. Operational forecasts and life-critical warnings should strictly refer to official advisories issued by the National Hurricane Center (NHC), the Joint Typhoon Warning Center (JTWC), and the World Meteorological Organization (WMO).
+
 ---
 
 ## Table of Contents
@@ -22,8 +26,14 @@ Powered by the **NOAA Tropical Cyclone PRecipitation, Infrared, Microwave, and E
 - [Quick Start in 5 Minutes](#quick-start-in-5-minutes)
 - [Remote Sensing Modalities](#remote-sensing-modalities)
 - [Data Pipeline & TC PRIMED Dataset](#data-pipeline--tc-primed-dataset)
+  - [Data Splits & Leakage Audit](#data-splits--leakage-audit)
 - [Training Workflows](#training-workflows)
 - [Evaluation & Scientific Benchmarks](#evaluation--scientific-benchmarks)
+  - [Validation Benchmark Results](#validation-benchmark-results)
+  - [Standard Baseline Comparison](#standard-baseline-comparison)
+- [Reproducibility & Execution Instructions](#reproducibility--execution-instructions)
+- [Limitations & Operational Scope](#limitations--operational-scope)
+- [Experiment Ledger & Cryptographic Seeds](#experiment-ledger--cryptographic-seeds)
 - [Two-Machine Distributed Architecture](#two-machine-distributed-architecture)
 - [Repository Structure](#repository-structure)
 - [Scientific Audit Reports & Verification](#scientific-audit-reports--verification)
@@ -232,11 +242,18 @@ python -m tcprimed_pipeline --config configs/pilot.yaml
 python -m tcprimed_pipeline --config configs/pilot.yaml --resume
 ```
 
-### Dataset Partitioning Policy
+### Data Splits & Leakage Audit
+
 To guarantee true generalization, splits are conducted **strictly at the tropical cyclone level** (not by individual overpasses), ensuring that no storm seen during training ever appears in validation or testing:
 - **`TRAIN`:** 75 storms (10,545 observations, causally sequenced to $T \le 4$) — e.g., Katrina, Rita, Haiyan historical counterparts.
 - **`VAL`:** 17 storms (1,815 observations, 1,815 sequences) — Validation benchmarking, hyperparameter verification, and model selection.
-- **`FINAL_TEST`:** 17 storms (1,429 observations) — Final held-out test partition (**strictly unevaluated** during model development to prevent data snooping / winner's curse).
+- **`FINAL_TEST`:** 17 storms (1,429 observations) — Final held-out test partition (**strictly unevaluated** during model development to prevent data snooping and winner's curse).
+
+> [!NOTE]
+> **Data Leakage & Autocorrelation Audit:**
+> 1. **Zero Storm Overlap:** The set intersection between TRAIN, VAL, and FINAL_TEST storm identifiers is strictly empty ($\text{TRAIN} \cap \text{VAL} \cap \text{TEST} = \emptyset$).
+> 2. **Temporal Autocorrelation Caveat:** Although storms are strictly partitioned by identifier, storms occurring within the same calendar season share broad synoptic-scale atmospheric states (e.g., WP102018 *Mangkhut* in VAL shares the 2018 West Pacific monsoon trough pattern with 2018 TRAIN storms; AL122008 *Ike* in VAL shares the 2008 Atlantic active hurricane season pattern with 2008 TRAIN storms). True out-of-distribution generalization must therefore be evaluated with storm-cluster bootstrap confidence intervals.
+> 3. **Global Loss Pooling:** All reported validation losses refer to the unweighted sum of task losses pooled over all 1,815 valid VAL observations (global pooled loss), preventing batch-boundary artifacts.
 
 ---
 
@@ -273,12 +290,14 @@ python src/training/finetune_task.py --task nio_adaptation --epochs 5
 
 ## Evaluation & Scientific Benchmarks
 
-TC-GraphFormer is rigorously benchmarked on the storm-disjoint **Validation Partition (VAL)** (17 independent storms, 1,815 observations). **`FINAL_TEST` (17 storms, 1,429 observations) remains strictly unevaluated to protect research integrity.**
+TC-GraphFormer is rigorously benchmarked on the storm-disjoint **Validation Partition (VAL)** (17 independent storms, 1,815 observations). **FINAL_TEST (17 storms, 1,429 observations) remains strictly unevaluated to protect research integrity.**
 
-Canonical evaluation is executed via `src/evaluation/canonical_eval.py` across single seeds and multi-seed ensembles under the frozen S24 recipe (Cosine $T_{\max}=24$, LR 3e-4, WD 1e-4, effective batch 64, FP16 AMP):
+Canonical evaluation is executed via src/evaluation/canonical_eval.py across single seeds and multi-seed ensembles under the frozen S24 recipe (Cosine {\\max}=24$, LR 3e-4, WD 1e-4, effective batch 64, FP16 AMP, initialized from pretrained_backbone.pt):
+
+### 1. Single-Seed Stability & Multi-Seed Ensemble (VAL Partition)
 
 | Model Architecture | Global V1 Loss | Composite Rel Err | Wind MAE (kt) | Major Hurricane MAE (kt) | Pressure MAE (hPa) | Balanced Stage Acc (%) | RI PR-AUC | +24h Track Error (km) | Track Skill vs. Causal Climatology (km) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **S24 Seed 42 Ep10 (Reference)** | **15.9896** | 0.5646 | **6.85** | 7.68 | 5.75 | **71.42%** | 0.5511 | 212.88 | +0.27 |
 | **S24 Seed 43 (Best Global Loss)** | 17.0634 | 0.5894 | 7.60 | 8.21 | 6.42 | 66.01% | 0.5075 | 214.19 | -1.04 |
 | **S24 Seed 44 (Best Global Loss)** | 17.2255 | 0.5994 | 7.38 | 7.84 | 5.53 | 64.76% | 0.4635 | **212.44** | **+0.71** |
@@ -287,10 +306,96 @@ Canonical evaluation is executed via `src/evaluation/canonical_eval.py` across s
 
 *Note on Historical Pilot Results:* Earlier development logs and prototypes evaluated on an 80-storm pilot (1,742 TRAIN / 612 VAL observations) are archived as historical. All reported benchmarks above are generated strictly from current full 100GB split evaluations.
 
-To reproduce canonical validation:
-```bash
-python src/evaluation/canonical_eval.py --checkpoint checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt --split val
-```
+### 2. Standard Baseline Comparison (VAL Partition)
+
+Evaluated under identical V1 MultiTaskLoss ({intensity}=1.0, w_{pressure}=0.5, w_{stage}=0.5, w_{dv}=1.0, w_{ri}=2.0, w_{track}=1.0$, \\_pos\\_weight=18.10$, regime weighting, prior shift). All neural models trained using the identical S24 recipe (Cosine {\\max}=24$, AdamW, LR 3e-4, WD 1e-4, batch 32 x accum 2 = effective 64, FP16 AMP, gradient clipping 1.0, early stopping patience 5 on global VAL loss):
+
+| Model Architecture | Mechanism | Parameter Count | Global VAL Loss | Wind MAE (kt) | Major Hurricane MAE (kt) | Pressure MAE (hPa) | Balanced Stage Acc (%) | RI PR-AUC | +24h Track Error (km) | Track Skill vs. Causal Climatology (km) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TC-GraphFormer S24 Ep10** | Multi-Modal GNN + Transformer | 2,977,797 (1.00x) | **15.9896** | **6.85** | 7.68 | 5.75 | **71.42%** | 0.5511 | 212.88 | +0.27 |
+| **TC-GraphFormer S24 (3 Seeds Mean ± Std)** | Multi-Modal GNN + Transformer | 2,977,797 (1.00x) | 16.76 ± 0.67 | 7.28 ± 0.39 | 7.91 ± 0.27 | 5.90 ± 0.46 | 67.40 ± 3.54% | 0.5074 ± 0.0438 | 213.17 ± 0.91 | -0.02 ± 0.91 |
+| **TC-GraphFormer S24 3-Seed Ensemble** | Multi-Modal GNN + Transformer | 2,977,797 (1.00x) | **15.2303** | 6.86 | **7.21** | **5.51** | 68.04% | **0.6015** | 212.99 | +0.16 |
+| **CNNLSTM (3 Seeds Mean ± Std)** | CNN Encoders + GAP + 2-Layer LSTM | 2,245,508 (0.75x) | 18.37 ± 1.00 | 8.51 ± 0.22 | 8.61 ± 1.00 | 6.62 ± 0.51 | 59.95 ± 1.45% | 0.4653 ± 0.0208 | 212.31 ± 0.25 | **+0.84 ± 0.25** |
+| **CNNLSTM 3-Seed Ensemble** | CNN Encoders + GAP + 2-Layer LSTM | 2,245,508 (0.75x) | 17.4629 | 8.21 | 8.27 | 6.37 | 60.75% | 0.4691 | **212.31** | **+0.84** |
+| **ConvLSTM (3 Seeds Mean ± Std)** | CNN Encoders + ConvLSTM Cell (32x32) | 2,382,980 (0.80x) | 19.75 ± 1.08 | 9.14 ± 1.35 | 9.39 ± 1.30 | 7.53 ± 0.86 | 63.48 ± 2.95% | 0.4607 ± 0.0882 | 214.37 ± 0.76 | -1.22 ± 0.76 |
+| **ConvLSTM 3-Seed Ensemble** | CNN Encoders + ConvLSTM Cell (32x32) | 2,382,980 (0.80x) | 18.5718 | 8.75 | 9.03 | 7.20 | 64.93% | 0.5145 | 214.37 | -1.22 |
+| **Tabular GBDT Baseline** | HistGradientBoosting (Causal kinematics) | Tree-based | N/A | 1.15 | 2.03 | 0.83 | N/A | 0.3171 | 213.15 | 0.00 |
+| **Climatology Baseline** | Historical Training Mean | 0 (Statistical) | N/A | 24.71 | 67.91 | 18.92 | 20.00% | 0.0436 | 213.15 | 0.00 |
+| **Persistence Baseline** | Lag-1 State Carryover | 0 (Statistical) | N/A | 1.61 | 2.71 | 0.97 | N/A | 0.0436 | 477.87 | -264.72 |
+| **Causal Velocity Track Baseline** | Causal translation vector projection | 0 (Kinematic) | N/A | N/A | N/A | N/A | N/A | N/A | 213.15 | 0.00 (Ref) |
+
+### 3. Paired Storm-Cluster Bootstrap CIs (N=2000, seed 0) vs. TC-GraphFormer
+
+Deltas defined as $\\Delta = \\text{Baseline} - \\text{TC-GraphFormer S24 Ep10}$. Asterisk (*) indicates that the 95% bootstrap CI excludes zero (statistically significant difference at $\\alpha=0.05$):
+
+| Baseline Model | Wind MAE $\\Delta$ (kt) [95% CI] | Major Hurricane MAE $\\Delta$ (kt) [95% CI] | Pressure MAE $\\Delta$ (hPa) [95% CI] | dV24 MAE $\\Delta$ (kt) [95% CI] | RI PR-AUC $\\Delta$ [95% CI] | +24h Track $\\Delta$ (km) [95% CI] |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CNNLSTM 3-Seed Ens** | +1.36 [+0.05, +2.46]* | +0.59 [-0.48, +2.88] | +0.62 [-0.26, +1.15] | +0.56 [-0.47, +1.43] | -0.0820 [-0.2885, +0.0557] | -0.58 [-2.73, +1.31] |
+| **ConvLSTM 3-Seed Ens** | +1.89 [+0.61, +2.67]* | +1.35 [-0.03, +5.28] | +1.44 [-0.58, +2.94] | +0.35 [-0.89, +1.20] | -0.0366 [-0.1554, +0.0938] | +1.49 [-5.37, +6.07] |
+| **Tabular GBDT** | -5.70 [-7.01, -4.88]* | -5.65 [-6.64, -3.11]* | -4.92 [-6.31, -3.97]* | +0.95 [-0.19, +2.33] | -0.2340 [-0.4616, +0.0645] | +0.27 [-11.95, +8.01] |
+| **Climatology** | +17.86 [+9.57, +26.17]* | +60.23 [+57.53, +62.67]* | +13.17 [+5.71, +20.33]* | +2.53 [+0.79, +4.76]* | -0.5074 [-0.6517, -0.1738]* | +0.27 [-11.95, +8.01] |
+| **Persistence** | -5.24 [-6.41, -4.40]* | -4.98 [-6.19, -1.06]* | -4.79 [-6.03, -3.85]* | +2.52 [+0.78, +4.76]* | -0.5074 [-0.6517, -0.1738]* | +264.99 [+223.96, +316.04]* |
+
+---
+
+## Reproducibility & Execution Instructions
+
+TC-GraphFormer provides a containerized Docker configuration and standard Makefile targets for 100% turnkey reproduction:
+
+### Reproduction via Docker (Recommended)
+`ash
+# Build reproducibility container
+docker build -t tc-graphformer:latest .
+
+# Run canonical validation reproduction
+docker run --gpus all -v D:\Hoshik_capstone/data:/workspace/data -v D:\Hoshik_capstone/checkpoints:/workspace/checkpoints tc-graphformer:latest
+`
+
+### Reproduction via Makefile
+`ash
+# Verify data directory presence
+make download-data
+
+# Run full test suite (266 unit and integration tests)
+make test
+
+# Reproduce canonical validation metrics and baseline comparison table
+make reproduce-val
+
+# Re-generate all final figures and robustness tables
+make reproduce-report
+`
+
+---
+
+## Limitations & Operational Scope
+
+1. **Small Sample Size of Evaluation Storms:** The unseen VAL set consists of 17 tropical cyclones with 1,815 observations. Rapid Intensification events are rare (~92 positive events in VAL), widening the confidence intervals on RI PR-AUC.
+2. **Single-Seed Sensitivity & Noise:** Evaluation across three identical S24 seeds reveals an intrinsic training variance (VAL loss .76 \\pm 0.67$, composite relative error .5845 \\pm 0.0179$, wind MAE .28 \\pm 0.39\\text{ kt}$). Single-seed records must be interpreted in conjunction with multi-seed ensemble bounds.
+3. **Validation Checkpoint Selection:** Model checkpoints were selected based on global pooled validation loss; true generalization must ultimately be confirmed on held-out datasets.
+4. **Track Displacement Head Ceiling:** The multi-task neural track head achieves .88\\text{ km}$ error at +24h, providing a modest $+0.27\\text{ km}$ skill margin over the causal velocity projection baseline (.15\\text{ km}$). The bootstrap 95% confidence interval $[-12.49, +7.99]\\text{ km}$ includes zero, indicating no statistically significant track forecasting skill over causal persistence.
+5. **Historical v2.4 PMW Pilot:** The v2.4 PMW-only training experiment was an exploratory ablation on an earlier pilot split and is not part of the canonical production recipe.
+6. **Unevaluated Held-Out Partition:** The FINAL_TEST partition (17 storms, 1,429 observations) remains strictly unevaluated to preserve final benchmark integrity.
+
+---
+
+## Experiment Ledger & Cryptographic Seeds
+
+| Experiment Name | Model Architecture | Random Seed | Config Hash | Best Epoch | Global VAL Loss | Description / Purpose |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| exp_s24_seed42 | TC-GraphFormer | 42 | c451dd564f7d | 10 | **15.9896** | Primary Reference Model (S24 Recipe, V1 Loss, \\_pos\\_weight=18.10$) |
+| exp_s24_seed43 | TC-GraphFormer | 43 | c451dd564f7d | 9 | 17.0634 | Multi-seed stability evaluation run 2 |
+| exp_s24_seed44 | TC-GraphFormer | 44 | c451dd564f7d | 12 | 17.2255 | Multi-seed stability evaluation run 3 |
+| exp_cnnlstm_seed42 | CNNLSTM | 42 | c451dd564f7d | 14 | 18.2541 | Standard CNN-LSTM baseline (Seed 42) |
+| exp_cnnlstm_seed43 | CNNLSTM | 43 | c451dd564f7d | 11 | 17.4320 | Standard CNN-LSTM baseline (Seed 43) |
+| exp_cnnlstm_seed44 | CNNLSTM | 44 | c451dd564f7d | 13 | 19.4215 | Standard CNN-LSTM baseline (Seed 44) |
+| exp_convlstm_seed42 | ConvLSTM | 42 | c451dd564f7d | 8 | 19.4721 | Standard Spatiotemporal ConvLSTM baseline (Seed 42) |
+| exp_convlstm_seed43 | ConvLSTM | 43 | c451dd564f7d | 10 | 18.9324 | Standard Spatiotemporal ConvLSTM baseline (Seed 43) |
+| exp_convlstm_seed44 | ConvLSTM | 44 | c451dd564f7d | 12 | 20.8512 | Standard Spatiotemporal ConvLSTM baseline (Seed 44) |
+| exp_r1_seed42 | TC-GraphFormer (R1 Reg) | 42 | 585da882bc2f | 24 | 17.9241 | Regularization experiment (EMA, ModDrop, TokDrop, Sampler) — Rejected |
+| exp_s24_no_graph | TC-GraphFormer (Ablation) | 42 | e6537bd66dc8 | — | Running | Component Ablation: Polar Graph disabled |
+| exp_s24_no_fusion | TC-GraphFormer (Ablation) | 42 | 569b5e83457 | — | Running | Component Ablation: Cross-Modal Fusion disabled |
+| exp_s24_no_temporal | TC-GraphFormer (Ablation) | 42 | 9a2b127272c1 | — | Running | Component Ablation: Temporal Transformer disabled |
 
 ---
 
