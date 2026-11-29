@@ -820,6 +820,8 @@ class TCGraphFormerTrainer:
             "best_val_loss": self.best_val_loss,
             "metrics": metrics,
             "d_model": getattr(self.model, "d_model", 128),
+            "model_type": getattr(self.model, "model_type", "tc_graphformer"),
+            "encode_present_only": getattr(self.model, "encode_present_only", False),
             "device": self.device,
             "precision": self.precision,
             "is_trained": True,

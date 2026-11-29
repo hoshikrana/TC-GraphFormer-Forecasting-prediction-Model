@@ -10,7 +10,7 @@ Primary architecture unifying:
 
 import torch
 import torch.nn as nn
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from .encoders.ir_encoder import IREncoder
 from .encoders.pmw_encoder import PMWEncoder
@@ -42,14 +42,17 @@ class TCGraphFormer(nn.Module):
         modality_dropout_prob: float = 0.0,
         sector_token_dropout: float = 0.0,
         drop_path_rate: float = 0.0,
+        encode_present_only: bool = False,
     ):
         super().__init__()
         self.d_model = d_model
+        self.model_type = "tc_graphformer"
         self.min_sector_coverage = min_sector_coverage
         self.head_dropout = float(head_dropout)
         self.modality_dropout_prob = float(modality_dropout_prob)
         self.sector_token_dropout = float(sector_token_dropout)
         self.drop_path_rate = float(drop_path_rate)
+        self.encode_present_only = bool(encode_present_only)
         if not (0.0 <= self.modality_dropout_prob < 1.0):
             raise ValueError(f"modality_dropout_prob must be in [0.0, 1.0), got {modality_dropout_prob}")
         if not (0.0 <= self.sector_token_dropout < 1.0):
@@ -164,6 +167,52 @@ class TCGraphFormer(nn.Module):
 
         return out_masks
 
+    def _encode_modality_present_only(
+        self,
+        encoder: nn.Module,
+        x: torch.Tensor,
+        m: torch.Tensor,
+        channel_mask: Optional[torch.Tensor] = None,
+        pixel_mask: Optional[torch.Tensor] = None,
+        is_radar: bool = False,
+    ) -> torch.Tensor:
+        """
+        Runs the modality encoder only on frames where modality mask > 0.5.
+        Gathers present frames, encodes them, and scatters back into a zero-initialized tensor.
+        If no frames are present in this batch, skips the encoder entirely and returns all zeros.
+        """
+        B = x.size(0)
+
+        if not self.encode_present_only:
+            if is_radar:
+                return encoder(x, m, voxel_mask=pixel_mask, return_spatial_map=True)
+            elif channel_mask is not None:
+                return encoder(x, m, channel_mask=channel_mask, pixel_mask=pixel_mask, return_spatial_map=True)
+            else:
+                return encoder(x, m, pixel_mask=pixel_mask, return_spatial_map=True)
+
+        present_idx = torch.nonzero(m > 0.5, as_tuple=True)[0]
+        if len(present_idx) == 0:
+            H_out = x.shape[-2] if is_radar else (x.shape[-2] // 2)
+            W_out = x.shape[-1] if is_radar else (x.shape[-1] // 2)
+            return torch.zeros((B, self.d_model, H_out, W_out), dtype=x.dtype, device=x.device)
+
+        x_present = x[present_idx]
+        m_present = m[present_idx]
+        ch_present = channel_mask[present_idx] if channel_mask is not None else None
+        pix_present = pixel_mask[present_idx] if pixel_mask is not None else None
+
+        if is_radar:
+            feat_present = encoder(x_present, m_present, voxel_mask=pix_present, return_spatial_map=True)
+        elif channel_mask is not None:
+            feat_present = encoder(x_present, m_present, channel_mask=ch_present, pixel_mask=pix_present, return_spatial_map=True)
+        else:
+            feat_present = encoder(x_present, m_present, pixel_mask=pix_present, return_spatial_map=True)
+
+        out = torch.zeros((B, self.d_model, feat_present.shape[-2], feat_present.shape[-1]), dtype=feat_present.dtype, device=x.device)
+        out[present_idx] = feat_present
+        return out
+
     def extract_overpass_features(
         self,
         ir: torch.Tensor,
@@ -200,11 +249,11 @@ class TCGraphFormer(nn.Module):
         pix_env = pixel_masks.get("env") if pixel_masks else None
 
         # 1. Modality Spatial 2D Feature Extraction
-        feat_ir = self.ir_encoder(ir, m_ir, pixel_mask=pix_ir, return_spatial_map=True)
-        feat_pmw = self.pmw_encoder(pmw, m_pmw, channel_mask=ch_pmw, pixel_mask=pix_pmw, return_spatial_map=True)
-        feat_gprof = self.gprof_encoder(gprof, m_gprof, channel_mask=ch_gprof, pixel_mask=pix_gprof, return_spatial_map=True)
-        feat_radar = self.radar_encoder(radar, m_radar, voxel_mask=pix_radar, return_spatial_map=True)
-        feat_env = self.env_encoder(env, m_env, channel_mask=ch_env, pixel_mask=pix_env, return_spatial_map=True)
+        feat_ir = self._encode_modality_present_only(self.ir_encoder, ir, m_ir, pixel_mask=pix_ir)
+        feat_pmw = self._encode_modality_present_only(self.pmw_encoder, pmw, m_pmw, channel_mask=ch_pmw, pixel_mask=pix_pmw)
+        feat_gprof = self._encode_modality_present_only(self.gprof_encoder, gprof, m_gprof, channel_mask=ch_gprof, pixel_mask=pix_gprof)
+        feat_radar = self._encode_modality_present_only(self.radar_encoder, radar, m_radar, pixel_mask=pix_radar, is_radar=True)
+        feat_env = self._encode_modality_present_only(self.env_encoder, env, m_env, channel_mask=ch_env, pixel_mask=pix_env)
 
         # 2. Polar Sector Pooling: Explicitly invoked in TCGraphFormer
         # Aggregates 2D feature maps into 16 physical storm-centered polar sectors (4 concentric rings x 4 azimuthal quadrants)
@@ -336,6 +385,9 @@ class TCGraphFormer(nn.Module):
             radar_flat = radar.reshape(B * T, *radar.shape[2:])
             env_flat = env.reshape(B * T, *env.shape[2:])
             masks_flat = modality_masks.reshape(B * T, *modality_masks.shape[2:])
+            if seq_pad_mask is not None:
+                pad_flat = seq_pad_mask.reshape(B * T)
+                masks_flat = masks_flat * (~pad_flat).unsqueeze(-1)
 
             ch_flat = None
             if channel_masks:

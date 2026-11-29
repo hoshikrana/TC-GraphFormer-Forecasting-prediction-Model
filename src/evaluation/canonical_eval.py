@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../.
 from src.data.dataset import TCPRIMEDSequenceDataset
 from src.data.collate import collate_sequence_batch
 from src.models.tc_graphformer import TCGraphFormer
+from src.models.baselines import CNNLSTM, ConvLSTM
 from src.training.losses import MultiTaskLoss
 
 
@@ -160,7 +161,32 @@ def evaluate(
         raise ValueError(f"Expected dict checkpoint at {ckpt_path_str}, got {type(ckpt)}")
 
     d_model = int(ckpt.get("d_model", 128))
-    model = TCGraphFormer(d_model=d_model, num_stages=5, head_dropout=0.0).to(device)
+    model_type = str(ckpt.get("model_type", ckpt.get("config", {}).get("model_type", "tc_graphformer"))).lower()
+    encode_present_only = bool(ckpt.get("encode_present_only", ckpt.get("config", {}).get("encode_present_only", False)))
+
+    if model_type == "cnnlstm":
+        model = CNNLSTM(
+            d_model=d_model,
+            num_stages=5,
+            head_dropout=0.0,
+            encode_present_only=encode_present_only,
+        ).to(device)
+    elif model_type == "convlstm":
+        hidden_channels = int(ckpt.get("hidden_channels", ckpt.get("config", {}).get("hidden_channels", 64)))
+        model = ConvLSTM(
+            d_model=d_model,
+            hidden_channels=hidden_channels,
+            num_stages=5,
+            head_dropout=0.0,
+            encode_present_only=encode_present_only,
+        ).to(device)
+    else:
+        model = TCGraphFormer(
+            d_model=d_model,
+            num_stages=5,
+            head_dropout=0.0,
+            encode_present_only=encode_present_only,
+        ).to(device)
 
     if use_ema:
         ema_state = ckpt.get("ema_state_dict") or ckpt.get("model_ema_state_dict") or ckpt.get("ema_model_state_dict")
