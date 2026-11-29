@@ -126,6 +126,65 @@ SENSOR_PMW_CHANNEL_MAP = {
     },
 }
 
+SENSOR_PMW_CHANNEL_MAP_V23 = SENSOR_PMW_CHANNEL_MAP
+
+SENSOR_PMW_CHANNEL_MAP_V24 = {
+    "SSMI": {
+        0: ("S1", "TB_19.35V"),
+        1: ("S1", "TB_19.35H"),
+        2: ("S1", "TB_37.0V"),
+        3: ("S2", "TB_85.5V"),
+    },
+    "SSMIS": {
+        0: ("S1", "TB_19.35V"),
+        1: ("S1", "TB_19.35H"),
+        2: ("S2", "TB_37.0V"),
+        3: ("S4", "TB_91.665V"),
+    },
+    "GMI": {
+        0: ("S1", "TB_18.7V"),
+        1: ("S1", "TB_18.7H"),
+        2: ("S1", "TB_36.64V"),
+        3: ("S1", "TB_89.0V"),
+    },
+    "TMI": {
+        0: ("S2", "TB_19.35V"),
+        1: ("S2", "TB_19.35H"),
+        2: ("S2", "TB_37.0V"),
+        3: ("S3", "TB_85.5V"),
+    },
+    "AMSR2": {
+        0: ("S2", "TB_18.7V"),
+        1: ("S2", "TB_18.7H"),
+        2: ("S4", "TB_36.5V"),
+        3: [("S5", "TB_A89.0V"), ("S6", "TB_B89.0V")],
+    },
+    "AMSRE": {
+        0: ("S2", "TB_18.7V"),
+        1: ("S2", "TB_18.7H"),
+        2: ("S4", "TB_36.5V"),
+        3: [("S5", "TB_A89.0V"), ("S6", "TB_B89.0V")],
+    },
+    "ATMS": {
+        0: None,
+        1: None,
+        2: None,
+        3: ("S3", "TB_88.2QV"),
+    },
+    "AMSUB": {
+        0: None,
+        1: None,
+        2: None,
+        3: ("S1", "TB_89.0V"),
+    },
+    "MHS": {
+        0: None,
+        1: None,
+        2: None,
+        3: ("S1", "TB_89.0V"),
+    },
+}
+
 
 def compute_tangent_plane_displacement_km(
     lat0: float, lon0: float, lat1: float, lon1: float
@@ -173,9 +232,11 @@ class TCPRIMEDDataset(Dataset):
     DEFAULT_MAX_CACHE_ENTRIES: int = 2048
     DEFAULT_DISK_CACHE_DIR: str = "data/cache/resampled_64x64"
     CACHE_PREPROCESSING_VERSION: str = "v3_strict_causal_kin_cappi16_grid64"
+    CACHE_PREPROCESSING_VERSION_V24: str = "v4_pmw_s3s6_recovered_cappi16_grid64"
 
     def __new__(cls, *args, **kwargs):
         instance = super().__new__(cls)
+        instance.partition = None
         instance.geospatial_policy = "nominal_fallback"
         instance.strict_mode = False
         instance._query_pts_cache = {}
@@ -204,10 +265,13 @@ class TCPRIMEDDataset(Dataset):
         raw_data_dir: Optional[str] = "data/raw/pilot",
         max_cache_entries: int = DEFAULT_MAX_CACHE_ENTRIES,
         disk_cache_dir: Optional[str] = DEFAULT_DISK_CACHE_DIR,
+        pmw_schema_version: str = "v2.3",
+        **kwargs,
     ):
         super().__init__()
         self.sample_index_csv = sample_index_csv
         self.partition = partition.upper() if partition else None
+        self.pmw_schema_version = pmw_schema_version
         self.grid_size = grid_size
         self.strict_mode = strict_mode
         # Geospatial policy: "raise", "exclude_modality", "exclude_sample", or "nominal_fallback"
@@ -230,7 +294,14 @@ class TCPRIMEDDataset(Dataset):
         }
         self.transform = transform
         self.basin = basin
-        self.raw_data_dir = raw_data_dir if (raw_data_dir and os.path.exists(raw_data_dir)) else None
+        if raw_data_dir and os.path.exists(raw_data_dir):
+            self.raw_data_dir = raw_data_dir
+        elif os.path.exists("data/raw/tcprimed_100gb"):
+            self.raw_data_dir = "data/raw/tcprimed_100gb"
+        elif os.path.exists("data/raw/pilot"):
+            self.raw_data_dir = "data/raw/pilot"
+        else:
+            self.raw_data_dir = None
         self._raw_radar_coord_cache: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
         self._query_pts_cache: Dict[Tuple[int, int, bool], np.ndarray] = {}
         self._grp_resample_cache: Dict[Tuple[Any, ...], Any] = {}
@@ -804,7 +875,7 @@ class TCPRIMEDDataset(Dataset):
                     nc_size_bytes = int(st_nc.st_size)
                 except OSError:
                     pass
-            part_label = str(row.get("partition", self.partition or "ALL")).strip().upper()
+            part_label = str(row.get("partition", getattr(self, "partition", "ALL") or "ALL")).strip().upper()
             cache_key = (
                 self.CACHE_PREPROCESSING_VERSION,
                 part_label,
@@ -1001,27 +1072,74 @@ class TCPRIMEDDataset(Dataset):
                         if has_pmw and "passive_microwave" in curr_grp.groups:
                             try:
                                 pmw_grp = curr_grp.groups["passive_microwave"]
-                                ch_map = SENSOR_PMW_CHANNEL_MAP.get(instrument, {})
+                                is_v24 = getattr(self, "pmw_schema_version", "v2.3") == "v2.4"
+                                active_map = SENSOR_PMW_CHANNEL_MAP_V24 if is_v24 else SENSOR_PMW_CHANNEL_MAP
+                                ch_map = active_map.get(instrument, {})
                                 pmw_dist_thresh = self.resampling_thresholds.get("pmw", 35.0)
+                                ds_raw_op = None
 
-                                for ch_idx in range(4):
-                                    mapping = ch_map.get(ch_idx)
-                                    if mapping is not None:
-                                        sw_name, var_name = mapping
-                                        if sw_name in pmw_grp.groups and var_name in pmw_grp.groups[sw_name].variables:
-                                            sw_grp = pmw_grp.groups[sw_name]
-                                            raw_tb = np.ma.filled(sw_grp.variables[var_name][:], np.nan)
-                                            # Raw valid range check: [50, 360] K before arithmetic
-                                            valid_tb = (~np.isnan(raw_tb)) & (raw_tb > -9000.0) & (raw_tb > 50.0) & (raw_tb < 360.0)
-                                            norm_tb = np.where(valid_tb, np.clip((raw_tb - 100.0) / 220.0, 0.0, 1.0), np.nan)
-                                            t_ch, m_ch, ch_src = self._resample_swath_with_coords(
-                                                norm_tb, sw_grp, storm_lat, storm_lon, (H, W), max_dist_km=pmw_dist_thresh
-                                            )
-                                            if m_ch.sum() > 0:
-                                                pmw_tensor[ch_idx] = t_ch.squeeze(0)
-                                                pmw_pixel_mask[ch_idx] = m_ch.squeeze(0)
-                                                pmw_channel_mask[ch_idx] = 1.0
-                                                pmw_srcs.append(ch_src)
+                                try:
+                                    for ch_idx in range(4):
+                                        mapping = ch_map.get(ch_idx)
+                                        if mapping is None:
+                                            continue
+                                        candidates = mapping if isinstance(mapping, list) else [mapping]
+                                        for sw_name, var_name in candidates:
+                                            sw_grp = None
+                                            if sw_name in pmw_grp.groups and var_name in pmw_grp.groups[sw_name].variables:
+                                                sw_grp = pmw_grp.groups[sw_name]
+                                            elif is_v24:
+                                                if ds_raw_op is None:
+                                                    obs_id_str = str(row.get("observation_id", sample_id.replace("SMP_", "")))
+                                                    raw_op_rel = getattr(self, "_raw_overpass_path_map", {}).get(obs_id_str)
+                                                    raw_op_cand = None
+                                                    if raw_op_rel:
+                                                        if os.path.exists(raw_op_rel):
+                                                            raw_op_cand = raw_op_rel
+                                                        else:
+                                                            alt_r = raw_op_rel.replace("\\", "/")
+                                                            if os.path.exists(alt_r):
+                                                                raw_op_cand = alt_r
+                                                    if raw_op_cand is None and getattr(self, "raw_data_dir", None):
+                                                        import glob
+                                                        tm_str = obs_id_str.split("_")[-1]
+                                                        season_s = storm_id[4:8] if len(storm_id) >= 8 else ""
+                                                        basin_s = storm_id[:2] if len(storm_id) >= 2 else ""
+                                                        num_s = storm_id[2:4] if len(storm_id) >= 4 else ""
+                                                        g_cands = glob.glob(os.path.join(self.raw_data_dir, season_s, basin_s, num_s, f"*{instrument}*{tm_str}*.nc"))
+                                                        if g_cands:
+                                                            raw_op_cand = g_cands[0]
+                                                    if raw_op_cand and os.path.exists(raw_op_cand):
+                                                        ds_raw_op = nc.Dataset(raw_op_cand, "r")
+                                                if (
+                                                    ds_raw_op is not None
+                                                    and "passive_microwave" in ds_raw_op.groups
+                                                    and sw_name in ds_raw_op.groups["passive_microwave"].groups
+                                                    and var_name in ds_raw_op.groups["passive_microwave"].groups[sw_name].variables
+                                                ):
+                                                    sw_grp = ds_raw_op.groups["passive_microwave"].groups[sw_name]
+
+                                            if sw_grp is not None:
+                                                raw_tb = np.ma.filled(sw_grp.variables[var_name][:], np.nan)
+                                                # Raw valid range check: [50, 360] K before arithmetic
+                                                valid_tb = (~np.isnan(raw_tb)) & (raw_tb > -9000.0) & (raw_tb > 50.0) & (raw_tb < 360.0)
+                                                if np.any(valid_tb):
+                                                    norm_tb = np.where(valid_tb, np.clip((raw_tb - 100.0) / 220.0, 0.0, 1.0), np.nan)
+                                                    t_ch, m_ch, ch_src = self._resample_swath_with_coords(
+                                                        norm_tb, sw_grp, storm_lat, storm_lon, (H, W), max_dist_km=pmw_dist_thresh
+                                                    )
+                                                    if m_ch.sum() > 0:
+                                                        pmw_tensor[ch_idx] = t_ch.squeeze(0)
+                                                        pmw_pixel_mask[ch_idx] = m_ch.squeeze(0)
+                                                        pmw_channel_mask[ch_idx] = 1.0
+                                                        pmw_srcs.append(ch_src)
+                                                        break
+                                finally:
+                                    if ds_raw_op is not None:
+                                        try:
+                                            ds_raw_op.close()
+                                        except Exception:
+                                            pass
 
                                 if pmw_channel_mask.sum() == 0:
                                     has_pmw = False
@@ -1410,8 +1528,12 @@ class TCPRIMEDSequenceDataset(Dataset):
         strict_mode: bool = False,
         basin: Optional[str] = None,
         df: Optional[pd.DataFrame] = None,
+        pmw_schema_version: str = "v2.3",
+        disk_cache_dir: Optional[str] = None,
+        **kwargs,
     ):
         super().__init__()
+        self.pmw_schema_version = pmw_schema_version
         self.base_dataset = TCPRIMEDDataset(
             sample_index_csv=sample_index_csv,
             partition=partition,
@@ -1419,6 +1541,9 @@ class TCPRIMEDSequenceDataset(Dataset):
             strict_mode=strict_mode,
             basin=basin,
             df=df,
+            pmw_schema_version=pmw_schema_version,
+            disk_cache_dir=disk_cache_dir,
+            **kwargs,
         )
         self.max_history_len = max_history_len
         self.max_history_hours = max_history_hours

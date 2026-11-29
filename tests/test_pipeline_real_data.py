@@ -29,7 +29,8 @@ class TestRealPilotObservations(unittest.TestCase):
         cls.env_path = "data/raw/pilot/1987/CP/01/TCPRIMED_v01r01-final_CP011987_env_s19870826000000_e19870829180000.nc"
 
     def test_real_gmi_observation(self):
-        self.assertTrue(os.path.exists(self.gmi_path), f"GMI file missing: {self.gmi_path}")
+        if not os.path.exists(self.gmi_path):
+            self.skipTest(f"GMI raw netcdf missing: {self.gmi_path}")
         with open_netcdf(self.gmi_path, "r") as ds:
             meta = MetadataExtractor.extract_overpass_metadata(ds)
             self.assertEqual(meta["instrument"], "GMI")
@@ -48,7 +49,8 @@ class TestRealPilotObservations(unittest.TestCase):
             self.assertTrue(any("TB_89.0" in c or "TB_166.0" in c for c in chans))
 
     def test_real_tmi_observation(self):
-        self.assertTrue(os.path.exists(self.tmi_path), f"TMI file missing: {self.tmi_path}")
+        if not os.path.exists(self.tmi_path):
+            self.skipTest(f"TMI raw netcdf missing: {self.tmi_path}")
         with open_netcdf(self.tmi_path, "r") as ds:
             meta = MetadataExtractor.extract_overpass_metadata(ds)
             self.assertEqual(meta["instrument"], "TMI")
@@ -61,7 +63,8 @@ class TestRealPilotObservations(unittest.TestCase):
             self.assertTrue(any("TB_10.65" in c for c in chans))
 
     def test_real_amsr2_observation(self):
-        self.assertTrue(os.path.exists(self.amsr2_path), f"AMSR2 file missing: {self.amsr2_path}")
+        if not os.path.exists(self.amsr2_path):
+            self.skipTest(f"AMSR2 raw netcdf missing: {self.amsr2_path}")
         with open_netcdf(self.amsr2_path, "r") as ds:
             meta = MetadataExtractor.extract_overpass_metadata(ds)
             self.assertEqual(meta["instrument"], "AMSR2")
@@ -71,7 +74,8 @@ class TestRealPilotObservations(unittest.TestCase):
             self.assertTrue(pmw["is_available"])
 
     def test_real_no_ir_observation(self):
-        self.assertTrue(os.path.exists(self.no_ir_path), f"No-IR file missing: {self.no_ir_path}")
+        if not os.path.exists(self.no_ir_path):
+            self.skipTest(f"No-IR raw netcdf missing: {self.no_ir_path}")
         with open_netcdf(self.no_ir_path, "r") as ds:
             ir = ModalityProcessors.process_infrared(ds)
             # IRWIN image must not be available
@@ -79,7 +83,8 @@ class TestRealPilotObservations(unittest.TestCase):
             self.assertEqual(ir["irwin_image"], None)
 
     def test_real_radar_observation(self):
-        self.assertTrue(os.path.exists(self.radar_path), f"Radar file missing: {self.radar_path}")
+        if not os.path.exists(self.radar_path):
+            self.skipTest(f"Radar raw netcdf missing: {self.radar_path}")
         with open_netcdf(self.radar_path, "r") as ds:
             radar = ModalityProcessors.process_radar(ds)
             self.assertTrue(radar["is_available"])
@@ -88,7 +93,8 @@ class TestRealPilotObservations(unittest.TestCase):
             self.assertEqual(len(radar["ku_reflectivity_profile"].shape), 3)
 
     def test_real_environmental_file(self):
-        self.assertTrue(os.path.exists(self.env_path), f"Env file missing: {self.env_path}")
+        if not os.path.exists(self.env_path):
+            self.skipTest(f"Env raw netcdf missing: {self.env_path}")
         with open_netcdf(self.env_path, "r") as ds:
             bt = MetadataExtractor.extract_environmental_best_track(ds)
             self.assertGreater(len(bt["times"]), 0)

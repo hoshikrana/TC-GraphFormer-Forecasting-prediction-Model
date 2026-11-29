@@ -35,3 +35,4 @@ COPY Makefile ./
 
 # Entrypoint default runs canonical validation reproduction
 CMD ["make", "reproduce-val"]
+

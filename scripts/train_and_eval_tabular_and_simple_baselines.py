@@ -277,3 +277,4 @@ def run_tabular_and_simple_baselines():
 
 if __name__ == "__main__":
     run_tabular_and_simple_baselines()
+

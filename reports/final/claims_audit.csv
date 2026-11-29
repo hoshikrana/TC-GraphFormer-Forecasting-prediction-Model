@@ -1,0 +1,73 @@
+claim,number,source_file,status
+NOAA TC-PRIMED global storm count,109,reports/pipeline_100gb/data_quality_report.json,VERIFIED
+NOAA TC-PRIMED global sequence count,"13,789",reports/pipeline_100gb/data_quality_report.json,VERIFIED
+TRAIN partition storm count,75,reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
+TRAIN partition sequence count,"10,545",reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
+VAL partition storm count,17,reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
+VAL partition sequence count,"1,815",reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
+FINAL_TEST partition storm count (unevaluated),17,reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
+FINAL_TEST partition sequence count (unevaluated),"1,429",reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
+TC-GraphFormer total parameter count,"2,977,797",reports/final/baseline_comparison.csv,VERIFIED
+CNNLSTM baseline parameter count,"2,245,508",reports/final/baseline_comparison.csv,VERIFIED
+ConvLSTM baseline parameter count,"2,382,980",reports/final/baseline_comparison.csv,VERIFIED
+S24 Ep10 global validation loss,15.9896,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 wind MAE,6.85 kt,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 major hurricane MAE,7.68 kt,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 central pressure MAE,5.75 hPa,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 balanced stage accuracy,71.42%,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 multi-horizon dV24h MAE,9.86 kt,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 Rapid Intensification PR-AUC,0.5511,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 Rapid Intensification Brier score,0.0393,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 +24h track displacement error,212.88 km,reports/canonical/val_table.csv,VERIFIED
+S24 Ep10 track skill over causal velocity,+0.27 km,reports/canonical/val_table.csv,VERIFIED
+S24 Ep7 composite relative error,0.5531,reports/canonical/val_table.csv,VERIFIED
+S24 Ep7 Rapid Intensification PR-AUC,0.6356,reports/canonical/val_table.csv,VERIFIED
+S24 Ep7 Rapid Intensification Brier score,0.0359,reports/canonical/val_table.csv,VERIFIED
+S24 Ep7 global validation loss,16.1483,reports/canonical/val_table.csv,VERIFIED
+S24 3-seed mean validation loss,16.76 +- 0.67,reports/canonical/s24_seeds_and_ensembles_val_table.csv,VERIFIED
+S24 3-seed mean wind MAE,7.28 +- 0.39 kt,reports/canonical/s24_seeds_and_ensembles_val_table.csv,VERIFIED
+S24 3-seed mean major hurricane MAE,7.91 +- 0.27 kt,reports/canonical/s24_seeds_and_ensembles_val_table.csv,VERIFIED
+S24 3-seed ensemble global loss,15.2303,reports/canonical/s24_seeds_and_ensembles_val_table.csv,VERIFIED
+S24 3-seed ensemble major hurricane MAE,7.21 kt,reports/canonical/s24_seeds_and_ensembles_val_table.csv,VERIFIED
+S24 3-seed ensemble RI PR-AUC,0.6015,reports/canonical/s24_seeds_and_ensembles_val_table.csv,VERIFIED
+Causal velocity baseline +24h track error,213.15 km,reports/final/baseline_comparison.csv,VERIFIED
+CNNLSTM 3-seed ensemble global loss,17.4629,reports/final/baseline_comparison.csv,VERIFIED
+CNNLSTM 3-seed ensemble wind MAE,8.21 kt,reports/final/baseline_comparison.csv,VERIFIED
+CNNLSTM 3-seed ensemble major MAE,8.27 kt,reports/final/baseline_comparison.csv,VERIFIED
+CNNLSTM 3-seed ensemble track error,212.31 km,reports/final/baseline_comparison.csv,VERIFIED
+ConvLSTM 3-seed ensemble global loss,18.5718,reports/final/baseline_comparison.csv,VERIFIED
+ConvLSTM 3-seed ensemble wind MAE,8.75 kt,reports/final/baseline_comparison.csv,VERIFIED
+ConvLSTM 3-seed ensemble major MAE,9.03 kt,reports/final/baseline_comparison.csv,VERIFIED
+Tabular GBDT wind MAE,1.15 kt,reports/final/baseline_comparison.csv,VERIFIED
+Tabular GBDT RI PR-AUC,0.3171,reports/final/baseline_comparison.csv,VERIFIED
+Persistence baseline wind MAE,1.61 kt,reports/final/baseline_comparison.csv,VERIFIED
+Climatology baseline wind MAE,24.71 kt,reports/final/baseline_comparison.csv,VERIFIED
+TC-GraphFormer major MAE dropping all satellite,15.67 kt (+7.99 kt delta),reports/final/missing_sensor_robustness.csv,VERIFIED
+CNNLSTM major MAE dropping all satellite,49.88 kt (+40.18 kt delta),reports/final/missing_sensor_robustness.csv,VERIFIED
+ConvLSTM major MAE dropping all satellite,42.85 kt (+33.89 kt delta),reports/final/missing_sensor_robustness.csv,VERIFIED
+Top-3 storms share of weighted wind loss,58.12%,reports/final/top3_storm_loss_share.csv,VERIFIED
+WP102018 Mangkhut share of weighted wind loss,26.69%,reports/final/top3_storm_loss_share.csv,VERIFIED
+EP072014 Genevieve share of weighted wind loss,18.37%,reports/final/top3_storm_loss_share.csv,VERIFIED
+WP262003 Melor share of weighted wind loss,13.06%,reports/final/top3_storm_loss_share.csv,VERIFIED
+Major hurricane overpass count in VAL,245,reports/final/saffir_simpson_breakdown.csv,VERIFIED
+Rapid Intensification sequence count in VAL,92,reports/final/ri_vs_non_ri_breakdown.csv,VERIFIED
+Non-RI sequence count in VAL,"1,484",reports/final/ri_vs_non_ri_breakdown.csv,VERIFIED
+RI subgroup wind MAE,12.69 kt,reports/final/ri_vs_non_ri_breakdown.csv,VERIFIED
+Non-RI subgroup wind MAE,6.35 kt,reports/final/ri_vs_non_ri_breakdown.csv,VERIFIED
+East Pacific basin wind MAE,5.16 kt,reports/final/basin_breakdown.csv,VERIFIED
+North Atlantic basin wind MAE,6.63 kt,reports/final/basin_breakdown.csv,VERIFIED
+West Pacific basin wind MAE,8.49 kt,reports/final/basin_breakdown.csv,VERIFIED
+RI loss positive class weight,18.10,src/training/losses.py,VERIFIED
+Maximum regime weight scaling,11.0,src/training/losses.py,VERIFIED
+Optimizer steps per epoch for S24,165,reports/phase2e4_100gb/exp_s24_longer_schedule_summary.json,VERIFIED
+R1 EMA weight half-life in epochs,4.2 epochs,src/training/trainer.py,VERIFIED
+s24_no_graph_seed42 validation loss,16.4930,reports/final/ablation_table.csv,VERIFIED
+s24_no_graph_seed42 wind MAE,7.21 kt,reports/final/ablation_table.csv,VERIFIED
+s24_no_graph_seed42 major hurricane MAE,8.47 kt,reports/final/ablation_table.csv,VERIFIED
+s24_no_fusion_seed42 validation loss,16.0701,reports/final/ablation_table.csv,VERIFIED
+s24_no_fusion_seed42 wind MAE,7.43 kt,reports/final/ablation_table.csv,VERIFIED
+s24_no_fusion_seed42 dV24h MAE delta vs S24 Ep10,"+0.54 kt [+0.14, +1.16]*",reports/final/ablation_bootstrap_vs_s24_ep10.json,VERIFIED
+s24_no_temporal_seed42 validation loss,17.8388,reports/final/ablation_table.csv,VERIFIED
+s24_no_temporal_seed42 wind MAE delta vs S24 Ep10,"+0.82 kt [+0.27, +1.26]*",reports/final/ablation_bootstrap_vs_s24_ep10.json,VERIFIED
+s24_no_temporal_seed42 major hurricane MAE delta vs S24 Ep10,"+1.85 kt [+0.79, +4.22]*",reports/final/ablation_bootstrap_vs_s24_ep10.json,VERIFIED
+s24_no_temporal_seed42 dV24h MAE delta vs S24 Ep10,"+0.63 kt [+0.19, +1.21]*",reports/final/ablation_bootstrap_vs_s24_ep10.json,VERIFIED
