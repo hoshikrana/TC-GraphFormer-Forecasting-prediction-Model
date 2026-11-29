@@ -34,6 +34,7 @@ from torch.utils.data import DataLoader, WeightedRandomSampler, Subset
 from src.data.dataset import TCPRIMEDDataset, TCPRIMEDSequenceDataset
 from src.data.collate import collate_multimodal_batch, collate_sequence_batch
 from src.models.tc_graphformer import TCGraphFormer
+from src.models.baselines import CNNLSTM, ConvLSTM
 from src.training.losses import MultiTaskLoss
 from src.training.trainer import (
     TCGraphFormerTrainer,
@@ -45,7 +46,7 @@ from src.training.trainer import (
 
 def validate_checkpoint_compatibility(
     checkpoint_path: str,
-    model: TCGraphFormer,
+    model: Any,
     strict: bool = True,
     device: str = "cpu",
 ) -> Dict[str, Any]:
@@ -119,7 +120,7 @@ def validate_checkpoint_compatibility(
 
 
 def load_pretrained_backbone(
-    model: TCGraphFormer, checkpoint_path: str, device: str = "cpu"
+    model: Any, checkpoint_path: str, device: str = "cpu"
 ) -> Dict[str, Any]:
     """
     Explicitly validate and transfer pretrained encoder and fusion weights.
@@ -253,6 +254,9 @@ def run_multitask_training(
     train_eval_subset_size: int = 0,
     full_train_eval_on_best: bool = False,
     experiment_name: Optional[str] = None,
+    encode_present_only: bool = False,
+    model_type: str = "tc_graphformer",
+    hidden_channels: int = 64,
 ) -> Dict[str, Any]:
     """
     Execute multi-task training and validation with full configuration validation,
@@ -302,7 +306,7 @@ def run_multitask_training(
         pin_memory = device.startswith("cuda")
 
     lw = loss_weights or {}
-    ri_pos_weight = float(lw.get("ri_pos_weight", 33.53))
+    ri_pos_weight = float(lw.get("ri_pos_weight", 18.10))
     if ri_pos_weight <= 0:
         raise ValueError(f"ri_pos_weight must be positive, got {ri_pos_weight}")
 
@@ -335,6 +339,8 @@ def run_multitask_training(
         "early_stop_patience": early_stop_patience,
         "loss_weights": lw,
     }
+    if encode_present_only:
+        config_payload_for_hash["encode_present_only"] = True
     config_hash = hashlib.sha256(json.dumps(config_payload_for_hash, sort_keys=True).encode("utf-8")).hexdigest()[:12]
 
     software_versions = {
@@ -477,14 +483,32 @@ def run_multitask_training(
         )
 
     # 3. Model & Checkpoint Loading
-    model = TCGraphFormer(
-        d_model=d_model,
-        num_stages=5,
-        head_dropout=head_dropout,
-        modality_dropout_prob=modality_dropout_prob,
-        sector_token_dropout=sector_token_dropout,
-        drop_path_rate=drop_path_rate,
-    )
+    model_type_clean = str(model_type).lower()
+    if model_type_clean == "cnnlstm":
+        model = CNNLSTM(
+            d_model=d_model,
+            num_stages=5,
+            head_dropout=head_dropout,
+            encode_present_only=encode_present_only,
+        )
+    elif model_type_clean == "convlstm":
+        model = ConvLSTM(
+            d_model=d_model,
+            hidden_channels=hidden_channels,
+            num_stages=5,
+            head_dropout=head_dropout,
+            encode_present_only=encode_present_only,
+        )
+    else:
+        model = TCGraphFormer(
+            d_model=d_model,
+            num_stages=5,
+            head_dropout=head_dropout,
+            modality_dropout_prob=modality_dropout_prob,
+            sector_token_dropout=sector_token_dropout,
+            drop_path_rate=drop_path_rate,
+            encode_present_only=encode_present_only,
+        )
     init_provenance = "random_scratch"
     transfer_info = {}
 
@@ -821,6 +845,8 @@ def run_multitask_training(
         "config_hash": config_hash,
         "software_versions": software_versions,
         "initialization": init_provenance,
+        "model_type": model_type_clean,
+        "hidden_channels": hidden_channels if model_type_clean == "convlstm" else None,
         "transfer_info": transfer_info,
         "use_sequences": use_sequences,
         "epochs": epochs,
@@ -900,6 +926,10 @@ def build_parser():
     parser.add_argument("--use-amp", dest="use_amp", action="store_true", default=None, help="Enable automatic mixed precision")
     parser.add_argument("--no-amp", dest="use_amp", action="store_false", help="Disable automatic mixed precision")
     parser.add_argument("--seed", type=int, default=None, help="Random seed for reproducibility")
+    parser.add_argument("--model-type", default=None, choices=["tc_graphformer", "cnnlstm", "convlstm"], help="Model architecture")
+    parser.add_argument("--hidden-channels", type=int, default=None, help="Hidden channels for ConvLSTM")
+    parser.add_argument("--encode-present-only", dest="encode_present_only", action="store_true", default=None, help="Encode only present frames")
+    parser.add_argument("--no-encode-present-only", dest="encode_present_only", action="store_false", help="Disable encode present only")
     parser.add_argument("--dry-run", action="store_true", help="Perform smoke test of data loading and 1 forward/backward pass without full training")
     return parser
 
@@ -1019,6 +1049,9 @@ def resolve_training_config(args, cfg=None):
         "train_eval_subset_size": int(tr_cfg.get("train_eval_subset_size", 0)),
         "full_train_eval_on_best": bool(tr_cfg.get("full_train_eval_on_best", False)),
         "experiment_name": exp_cfg.get("name") or tr_cfg.get("experiment_name"),
+        "encode_present_only": bool(resolve_val(getattr(args, "encode_present_only", None), tr_cfg.get("encode_present_only"), False)),
+        "model_type": str(resolve_val(getattr(args, "model_type", None), tr_cfg.get("model_type"), "tc_graphformer")),
+        "hidden_channels": int(resolve_val(getattr(args, "hidden_channels", None), tr_cfg.get("hidden_channels"), 64)),
     }
 
 
@@ -1076,6 +1109,9 @@ def main():
         train_eval_subset_size=resolved["train_eval_subset_size"],
         full_train_eval_on_best=resolved["full_train_eval_on_best"],
         experiment_name=resolved["experiment_name"],
+        encode_present_only=resolved["encode_present_only"],
+        model_type=resolved["model_type"],
+        hidden_channels=resolved["hidden_channels"],
     )
 
 

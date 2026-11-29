@@ -29,7 +29,7 @@ class MultiTaskLoss(nn.Module):
         weight_intensity_change: float = 1.0,
         weight_ri: float = 2.0,
         weight_track: float = 1.0,
-        ri_pos_weight: float = 33.53, # Fitted strictly on TRAIN partition (1207 neg / 36 pos; 18.10 on 100GB TRAIN)
+        ri_pos_weight: float = 18.10, # Fitted strictly on 100GB TRAIN partition (9016 neg / 498 pos = 18.10)
         regime_max_extra_weight: float = 2.5,
         regime_power: float = 2.0,
         ri_prior_shift_factor: float = 0.85,
@@ -37,6 +37,8 @@ class MultiTaskLoss(nn.Module):
         intensity_std_scale: float = 1.0,
     ):
         super().__init__()
+        if ri_pos_weight is None or ri_pos_weight <= 0:
+            raise ValueError(f"ri_pos_weight must be a positive float, got {ri_pos_weight}")
         self.w_v = weight_intensity
         self.w_p = weight_pressure
         self.w_s = weight_stage

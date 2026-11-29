@@ -53,7 +53,7 @@ Forecasting tropical cyclones from space is one of the most demanding problems i
 | **Polar Spatial Graph GNN** | Cyclone domain structured into 16 polar nodes across 4 radial shells (0–500 km) and 4 quadrants. | 8D geometric edge attributes [Δr, Δθ, sin(Δθ), cos(Δθ), ru, rv, \|Δr\|, dist] preserve physical cyclone wind and convective dynamics. |
 | **Continuous-Time Causal Transformer** | Trajectory model with upper-triangular causal attention and continuous elapsed-time (Δt) encodings. | Accommodates arbitrary, irregular satellite revisit intervals with zero future-time or cross-storm data leakage. |
 | **Geodesic Tangent-Plane Track Forecasting** | Projects storm translation into kilometers (Δx, Δy in km) on local geodesic tangent planes. | Eliminates high-latitude spherical distortion and flawlessly handles antimeridian (180°) boundary wrapping. |
-| **Calibrated Rapid Intensification Optimization** | Class-weighted loss formulation (pos_weight = 33.53) tailored to ~2.9% event prevalence. | Elevates Rapid Intensification recall from **0.0% to 73.08%** (PR-AUC: 0.1873). |
+| **Calibrated Rapid Intensification Optimization** | Class-weighted loss formulation (`ri_pos_weight = 18.10`, fitted on 100GB TRAIN: 9,016 neg / 498 pos) tailored to ~5.2% event prevalence. | Achieves RI PR-AUC of **0.5511** (single seed) and **0.6015** (3-seed ensemble), substantially outperforming climatology. |
 | **Enterprise Data Pipeline** | Ingests raw NetCDF-4 overpasses and outputs compressed HDF5 containers with zero float32 precision loss. | Achieves **13.7x storage compression** (20.7 GB raw pilot → 1.51 GB processed) with atomic checkpoint resumption. |
 | **Two-Machine Compute Split** | Clear operational separation between Machine A (ingestion & QC) and Machine B (GPU node training). | Cryptographic SHA-256 shard verification guarantees bitwise dataset consistency between environments. |
 | **Rigorous Verification** | Comprehensive test suite of **266 automated unit and integration tests**. | 100% pass rate covering geospatial grids, loss masking, checkpointing, and graph geometry. |
@@ -109,7 +109,7 @@ flowchart TD
         H_P["Pressure Head: P_min at t0 (hPa)"]
         H_S["Development Stage Head: 5 WMO Classes (TD, TS, TY, EX, DIST)"]
         H_DV["Intensity Change Head: dV at +6h, +12h, +18h, +24h (kt)"]
-        H_RI["Rapid Intensification Head: dV_24h >= 30 kt (pos_weight = 33.53)"]
+        H_RI["Rapid Intensification Head: dV_24h >= 30 kt (pos_weight = 18.10)"]
         H_TR["Track Head: Geodesic Displacement (dx, dy in km) at +6h..+24h"]
     end
 
@@ -234,9 +234,9 @@ python -m tcprimed_pipeline --config configs/pilot.yaml --resume
 
 ### Dataset Partitioning Policy
 To guarantee true generalization, splits are conducted **strictly at the tropical cyclone level** (not by individual overpasses), ensuring that no storm seen during training ever appears in validation or testing:
-- **`TRAIN`:** 56 storms (70%) — e.g., Katrina, Rita, Haiyan historical counterparts.
-- **`VAL`:** 12 storms (15%) — Hyperparameter tuning and model checkpointing.
-- **`TEST`:** 12 storms (15%) — Final holdout benchmark evaluation.
+- **`TRAIN`:** 75 storms (10,545 observations, causally sequenced to $T \le 4$) — e.g., Katrina, Rita, Haiyan historical counterparts.
+- **`VAL`:** 17 storms (1,815 observations, 1,815 sequences) — Validation benchmarking, hyperparameter verification, and model selection.
+- **`FINAL_TEST`:** 17 storms (1,429 observations) — Final held-out test partition (**strictly unevaluated** during model development to prevent data snooping / winner's curse).
 
 ---
 
@@ -273,25 +273,23 @@ python src/training/finetune_task.py --task nio_adaptation --epochs 5
 
 ## Evaluation & Scientific Benchmarks
 
-TC-GraphFormer is continuously evaluated against operational meteorological baselines on the holdout **Test Partition** (12 storms, 400+ observations):
+TC-GraphFormer is rigorously benchmarked on the storm-disjoint **Validation Partition (VAL)** (17 independent storms, 1,815 observations). **`FINAL_TEST` (17 storms, 1,429 observations) remains strictly unevaluated to protect research integrity.**
 
-| Model / Benchmark | Prediction Task | Target Metric | Test Performance | Meteorological Context |
-|:---|:---|:---:|:---:|:---|
-| **Climatology Baseline** | Current Intensity (V_max) | MAE | 12.31 kt | Historical training split mean (52.6 kt) |
-| **Linear Regression** | Current Intensity (V_max) | MAE | 12.75 kt | Fit on storm translation speed (R² ≈ 0.04) |
-| **Climatology Baseline** | Min Central Pressure (P_min) | MAE | 7.11 hPa | Historical training split mean (990.2 hPa) |
-| **Linear Wind-Pressure Fit** | Min Central Pressure (P_min) | MAE | 2.87 hPa | Operational Atkinson-Holliday empirical curve |
-| **Majority Class Baseline** | Development Stage | Accuracy | 22.45% | Naive prediction of most frequent class (TS) |
-| **TC-GraphFormer** | Development Stage | Accuracy | **50.20%** | **+27.75% over majority baseline** |
-| **Persistence Baseline** | Intensity Change (+6h) | MAE | 2.80 kt | Assumes storm intensity remains unchanged |
-| **Persistence Baseline** | Intensity Change (+24h) | MAE | 7.57 kt | Assumes storm intensity remains unchanged |
-| **Persistence Baseline** | Track Displacement (+6h) | Geodesic MAE | 117.40 km | Assumes stationary storm center |
-| **Persistence Baseline** | Track Displacement (+24h) | Geodesic MAE | 452.89 km | Assumes stationary storm center |
-| **TC-GraphFormer (Class-Ratio BCE)** | Rapid Intensification (≥ 30 kt / 24h) | Recall | **73.08%** | **PR-AUC: 0.1873** (Elevates recall from 0.0% to 73.08%) |
+Canonical evaluation is executed via `src/evaluation/canonical_eval.py` across single seeds and multi-seed ensembles under the frozen S24 recipe (Cosine $T_{\max}=24$, LR 3e-4, WD 1e-4, effective batch 64, FP16 AMP):
 
-To reproduce these baseline comparisons:
+| Model Architecture | Global V1 Loss | Composite Rel Err | Wind MAE (kt) | Major Hurricane MAE (kt) | Pressure MAE (hPa) | Balanced Stage Acc (%) | RI PR-AUC | +24h Track Error (km) | Track Skill vs. Causal Climatology (km) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **S24 Seed 42 Ep10 (Reference)** | **15.9896** | 0.5646 | **6.85** | 7.68 | 5.75 | **71.42%** | 0.5511 | 212.88 | +0.27 |
+| **S24 Seed 43 (Best Global Loss)** | 17.0634 | 0.5894 | 7.60 | 8.21 | 6.42 | 66.01% | 0.5075 | 214.19 | -1.04 |
+| **S24 Seed 44 (Best Global Loss)** | 17.2255 | 0.5994 | 7.38 | 7.84 | 5.53 | 64.76% | 0.4635 | **212.44** | **+0.71** |
+| **S24 Single-Seed Mean ± Std** | 16.7595 ± 0.6717 | 0.5845 ± 0.0179 | 7.28 ± 0.39 | 7.91 ± 0.27 | 5.90 ± 0.46 | 67.40 ± 3.54% | 0.5074 ± 0.0438 | 213.17 ± 0.91 | -0.02 ± 0.91 |
+| **Ensemble S24 3-Seeds (42+43+44)** | **15.2303** | **0.5545** | **6.86** | **7.21** | **5.51** | **68.04%** | **0.6015** | 212.99 | +0.17 |
+
+*Note on Historical Pilot Results:* Earlier development logs and prototypes evaluated on an 80-storm pilot (1,742 TRAIN / 612 VAL observations) are archived as historical. All reported benchmarks above are generated strictly from current full 100GB split evaluations.
+
+To reproduce canonical validation:
 ```bash
-python src/evaluation/evaluate_baselines.py
+python src/evaluation/canonical_eval.py --checkpoint checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt --split val
 ```
 
 ---
