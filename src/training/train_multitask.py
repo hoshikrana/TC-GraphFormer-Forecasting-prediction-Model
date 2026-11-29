@@ -257,6 +257,9 @@ def run_multitask_training(
     encode_present_only: bool = False,
     model_type: str = "tc_graphformer",
     hidden_channels: int = 64,
+    no_graph: bool = False,
+    no_fusion: bool = False,
+    no_temporal: bool = False,
 ) -> Dict[str, Any]:
     """
     Execute multi-task training and validation with full configuration validation,
@@ -341,6 +344,12 @@ def run_multitask_training(
     }
     if encode_present_only:
         config_payload_for_hash["encode_present_only"] = True
+    if no_graph:
+        config_payload_for_hash["no_graph"] = True
+    if no_fusion:
+        config_payload_for_hash["no_fusion"] = True
+    if no_temporal:
+        config_payload_for_hash["no_temporal"] = True
     config_hash = hashlib.sha256(json.dumps(config_payload_for_hash, sort_keys=True).encode("utf-8")).hexdigest()[:12]
 
     software_versions = {
@@ -484,6 +493,7 @@ def run_multitask_training(
 
     # 3. Model & Checkpoint Loading
     model_type_clean = str(model_type).lower()
+
     if model_type_clean == "cnnlstm":
         model = CNNLSTM(
             d_model=d_model,
@@ -508,6 +518,9 @@ def run_multitask_training(
             sector_token_dropout=sector_token_dropout,
             drop_path_rate=drop_path_rate,
             encode_present_only=encode_present_only,
+            no_graph=no_graph,
+            no_fusion=no_fusion,
+            no_temporal=no_temporal,
         )
     init_provenance = "random_scratch"
     transfer_info = {}
@@ -930,6 +943,9 @@ def build_parser():
     parser.add_argument("--hidden-channels", type=int, default=None, help="Hidden channels for ConvLSTM")
     parser.add_argument("--encode-present-only", dest="encode_present_only", action="store_true", default=None, help="Encode only present frames")
     parser.add_argument("--no-encode-present-only", dest="encode_present_only", action="store_false", help="Disable encode present only")
+    parser.add_argument("--no-graph", dest="no_graph", action="store_true", default=None, help="Ablation: disable spatial polar graph and use sector mean pooling")
+    parser.add_argument("--no-fusion", dest="no_fusion", action="store_true", default=None, help="Ablation: disable cross-modal transformer fusion and use modality mean pooling")
+    parser.add_argument("--no-temporal", dest="no_temporal", action="store_true", default=None, help="Ablation: disable temporal transformer and use anchor overpass only")
     parser.add_argument("--dry-run", action="store_true", help="Perform smoke test of data loading and 1 forward/backward pass without full training")
     return parser
 
@@ -1052,6 +1068,9 @@ def resolve_training_config(args, cfg=None):
         "encode_present_only": bool(resolve_val(getattr(args, "encode_present_only", None), tr_cfg.get("encode_present_only"), False)),
         "model_type": str(resolve_val(getattr(args, "model_type", None), tr_cfg.get("model_type"), "tc_graphformer")),
         "hidden_channels": int(resolve_val(getattr(args, "hidden_channels", None), tr_cfg.get("hidden_channels"), 64)),
+        "no_graph": bool(resolve_val(getattr(args, "no_graph", None), tr_cfg.get("no_graph"), False)),
+        "no_fusion": bool(resolve_val(getattr(args, "no_fusion", None), tr_cfg.get("no_fusion"), False)),
+        "no_temporal": bool(resolve_val(getattr(args, "no_temporal", None), tr_cfg.get("no_temporal"), False)),
     }
 
 
@@ -1112,6 +1131,9 @@ def main():
         encode_present_only=resolved["encode_present_only"],
         model_type=resolved["model_type"],
         hidden_channels=resolved["hidden_channels"],
+        no_graph=resolved["no_graph"],
+        no_fusion=resolved["no_fusion"],
+        no_temporal=resolved["no_temporal"],
     )
 
 

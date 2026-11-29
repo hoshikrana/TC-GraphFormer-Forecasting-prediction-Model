@@ -43,6 +43,9 @@ class TCGraphFormer(nn.Module):
         sector_token_dropout: float = 0.0,
         drop_path_rate: float = 0.0,
         encode_present_only: bool = False,
+        no_graph: bool = False,
+        no_fusion: bool = False,
+        no_temporal: bool = False,
     ):
         super().__init__()
         self.d_model = d_model
@@ -53,6 +56,9 @@ class TCGraphFormer(nn.Module):
         self.sector_token_dropout = float(sector_token_dropout)
         self.drop_path_rate = float(drop_path_rate)
         self.encode_present_only = bool(encode_present_only)
+        self.no_graph = bool(no_graph)
+        self.no_fusion = bool(no_fusion)
+        self.no_temporal = bool(no_temporal)
         if not (0.0 <= self.modality_dropout_prob < 1.0):
             raise ValueError(f"modality_dropout_prob must be in [0.0, 1.0), got {modality_dropout_prob}")
         if not (0.0 <= self.sector_token_dropout < 1.0):
@@ -300,30 +306,46 @@ class TCGraphFormer(nn.Module):
         t_env = t_env * val_env
         val_env = val_env.squeeze(-1)
 
-        # 3. Mask-Aware Cross-Modal Fusion across 80 polar tokens (5 modalities x 16 polar sectors)
-        # Passes per-token validity masks as attention padding masks
-        fused = self.fusion(
-            [t_ir, t_pmw, t_gprof, t_radar, t_env],
-            modality_masks=modality_masks,
-            token_masks=[val_ir, val_pmw, val_gprof, val_radar, val_env],
-        )
+        if self.no_fusion:
+            # Skip cross-modal transformer: mean pool tokens across modalities for each sector
+            mod_tokens_stacked = torch.stack([t_ir, t_pmw, t_gprof, t_radar, t_env], dim=1)  # (B, 5, 16, d_model)
+            mod_val_stacked = torch.stack([val_ir, val_pmw, val_gprof, val_radar, val_env], dim=1).unsqueeze(-1)  # (B, 5, 16, 1)
+            val_counts = mod_val_stacked.sum(dim=1).clamp(min=1e-6)  # (B, 16, 1)
+            spatial_nodes = (mod_tokens_stacked * mod_val_stacked).sum(dim=1) / val_counts  # (B, 16, d_model)
+            node_validity = (mod_val_stacked.sum(dim=1) > 0.5).float()  # (B, 16, 1)
+            spatial_nodes = spatial_nodes * node_validity
+        else:
+            # 3. Mask-Aware Cross-Modal Fusion across 80 polar tokens (5 modalities x 16 polar sectors)
+            # Passes per-token validity masks as attention padding masks
+            fused = self.fusion(
+                [t_ir, t_pmw, t_gprof, t_radar, t_env],
+                modality_masks=modality_masks,
+                token_masks=[val_ir, val_pmw, val_gprof, val_radar, val_env],
+            )
 
-        # 4. Reshape and aggregate 5 modalities per polar sector into 16 polar graph nodes:
-        # (B, 5, 16, d_model) -> (B, 16, 5 * d_model) -> (B, 16, d_model)
-        # Node 0 represents Ring 0 (Eye) Quadrant 0 (NE)
-        fused_reshaped = fused.view(B, 5, 16, self.d_model).permute(0, 2, 1, 3).reshape(B, 16, 5 * self.d_model)
-        spatial_nodes = self.spatial_aggregator(fused_reshaped)  # (B, 16, d_model)
+            # 4. Reshape and aggregate 5 modalities per polar sector into 16 polar graph nodes:
+            # (B, 5, 16, d_model) -> (B, 16, 5 * d_model) -> (B, 16, d_model)
+            # Node 0 represents Ring 0 (Eye) Quadrant 0 (NE)
+            fused_reshaped = fused.view(B, 5, 16, self.d_model).permute(0, 2, 1, 3).reshape(B, 16, 5 * self.d_model)
+            spatial_nodes = self.spatial_aggregator(fused_reshaped)  # (B, 16, d_model)
 
-        # Construct spatial node validity: sector p is valid if ANY modality has valid observation in sector p
-        node_validity = (
-            (val_ir > 0.5) | (val_pmw > 0.5) | (val_gprof > 0.5) | (val_radar > 0.5) | (val_env > 0.5)
-        ).float().unsqueeze(-1)  # (B, 16, 1)
+            # Construct spatial node validity: sector p is valid if ANY modality has valid observation in sector p
+            node_validity = (
+                (val_ir > 0.5) | (val_pmw > 0.5) | (val_gprof > 0.5) | (val_radar > 0.5) | (val_env > 0.5)
+            ).float().unsqueeze(-1)  # (B, 16, 1)
 
-        # Suppress aggregator linear layer & LayerNorm bias revival for entirely unobserved sectors
-        spatial_nodes = spatial_nodes * node_validity
+            # Suppress aggregator linear layer & LayerNorm bias revival for entirely unobserved sectors
+            spatial_nodes = spatial_nodes * node_validity
 
-        # 5. Spatial Polar Graph Message Passing with node-validity gating
-        graph_latent = self.spatial_graph(spatial_nodes, node_validity=node_validity)  # (B, d_model)
+        if self.no_graph:
+            # Replace polar graph with mean pooling over the 16 sector tokens before passing to temporal tower
+            valid_counts = node_validity.sum(dim=1).clamp(min=1e-6)  # (B, 1)
+            pooled = (spatial_nodes * node_validity).sum(dim=1) / valid_counts  # (B, d_model)
+            all_invalid = (node_validity.sum(dim=1) < 0.5)
+            graph_latent = torch.where(all_invalid, torch.zeros_like(pooled), pooled)
+        else:
+            # 5. Spatial Polar Graph Message Passing with node-validity gating
+            graph_latent = self.spatial_graph(spatial_nodes, node_validity=node_validity)  # (B, d_model)
         return graph_latent
 
     def _encode_kinematic_context(self, kinematic_state: torch.Tensor, target_dim: int, dtype: torch.dtype) -> torch.Tensor:
@@ -423,8 +445,12 @@ class TCGraphFormer(nn.Module):
             if delta_times_hours is None:
                 delta_times_hours = torch.zeros((B, T), device=ir.device, dtype=torch.float32)
 
-            # Continuous-time causal temporal transformer
-            temporal_out = self.temporal_transformer(seq_latent, delta_times_hours, mask=seq_pad_mask) # (B, T, d_model)
+            if self.no_temporal:
+                # Ablation: feed only the anchor overpass (latest valid frame) to the task heads
+                temporal_out = seq_latent
+            else:
+                # Continuous-time causal temporal transformer
+                temporal_out = self.temporal_transformer(seq_latent, delta_times_hours, mask=seq_pad_mask) # (B, T, d_model)
 
             # Anchor selection: select representation corresponding to anchor observation
             # (the last valid, non-padded historical observation in each sequence)

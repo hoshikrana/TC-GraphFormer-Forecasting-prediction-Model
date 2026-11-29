@@ -130,6 +130,7 @@ def evaluate(
     checkpoint_path: Union[str, Path],
     split: str = "val",
     use_ema: bool = False,
+    drop_modality: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Canonical single-code-path evaluation for TC-GraphFormer checkpoints.
@@ -163,6 +164,9 @@ def evaluate(
     d_model = int(ckpt.get("d_model", 128))
     model_type = str(ckpt.get("model_type", ckpt.get("config", {}).get("model_type", "tc_graphformer"))).lower()
     encode_present_only = bool(ckpt.get("encode_present_only", ckpt.get("config", {}).get("encode_present_only", False)))
+    no_graph = bool(ckpt.get("no_graph", ckpt.get("config", {}).get("no_graph", False)))
+    no_fusion = bool(ckpt.get("no_fusion", ckpt.get("config", {}).get("no_fusion", False)))
+    no_temporal = bool(ckpt.get("no_temporal", ckpt.get("config", {}).get("no_temporal", False)))
 
     if model_type == "cnnlstm":
         model = CNNLSTM(
@@ -186,6 +190,9 @@ def evaluate(
             num_stages=5,
             head_dropout=0.0,
             encode_present_only=encode_present_only,
+            no_graph=no_graph,
+            no_fusion=no_fusion,
+            no_temporal=no_temporal,
         ).to(device)
 
     if use_ema:
@@ -271,6 +278,32 @@ def evaluate(
             kin_s = batch["kinematic_state"].to(device) if batch.get("kinematic_state") is not None else None
 
             targets = {k: v.to(device) for k, v in batch["targets"].items() if isinstance(v, torch.Tensor)}
+
+            if drop_modality:
+                dm = str(drop_modality).lower().strip()
+                if dm == "ir":
+                    ir = torch.zeros_like(ir)
+                    masks[..., 0] = 0.0
+                elif dm == "pmw":
+                    pmw = torch.zeros_like(pmw)
+                    masks[..., 1] = 0.0
+                elif dm == "gprof":
+                    gprof = torch.zeros_like(gprof)
+                    masks[..., 2] = 0.0
+                elif dm == "radar":
+                    radar = torch.zeros_like(radar)
+                    masks[..., 3] = 0.0
+                elif dm == "env":
+                    env = torch.zeros_like(env)
+                    masks[..., 4] = 0.0
+                elif dm in ("all_satellite", "satellite"):
+                    ir = torch.zeros_like(ir)
+                    pmw = torch.zeros_like(pmw)
+                    gprof = torch.zeros_like(gprof)
+                    radar = torch.zeros_like(radar)
+                    masks[..., 0:4] = 0.0
+                else:
+                    raise ValueError(f"Unknown drop_modality: {drop_modality}")
 
             preds = model(
                 ir=ir,
