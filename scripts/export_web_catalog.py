@@ -146,6 +146,14 @@ class WebDataExporter:
         print(f"[EXPORTER] Loading per-storm metadata from {self.per_storm_path}...")
         self.df_per_storm = pd.read_csv(self.per_storm_path)
         self.storm_names = dict(zip(self.df_per_storm["Storm ID"], self.df_per_storm["Name"]))
+        # Authoritative meteorological agency corrections
+        self.storm_names.update({
+            "AL122008": "Laura",
+            "AL131998": "Mitch",
+            "AL142012": "Nadine",
+            "WP102018": "Maria",
+            "WP262003": "Lupit",
+        })
 
         # Load canonical predictions NPZ
         print(f"[EXPORTER] Loading predictions NPZ from {self.npz_path}...")

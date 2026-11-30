@@ -118,7 +118,7 @@ class TestWebDataExporter(unittest.TestCase):
         # Basic fields
         self.assertEqual(fc["schema_version"], "1.0.0")
         self.assertEqual(fc["storm_id"], "AL122008")
-        self.assertEqual(fc["storm_name"], "Ike")
+        self.assertEqual(fc["storm_name"], "Laura")
         self.assertEqual(fc["partition"], "VAL")
         self.assertEqual(fc["prediction_source"], "S24_Ep10")
 

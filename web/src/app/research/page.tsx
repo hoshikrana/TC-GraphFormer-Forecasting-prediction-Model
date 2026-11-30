@@ -153,47 +153,46 @@ export default function ResearchPage() {
             </thead>
             <tbody className="divide-y divide-slate-800/50 font-mono">
               {currentTable?.map((row, idx) => {
-                const isHeader = !row.type && row.task;
+                const prevTask = idx > 0 ? (currentTable[idx - 1] as any)?.task : null;
+                const showTaskHeader = Boolean(row.task && row.task !== prevTask);
                 const isPrimary =
                   row.model?.includes("TC-GraphFormer S24 3-Seed Ensemble") ||
                   row.model?.includes("Primary");
                 const isSubSeed = row.model?.startsWith("  ├─");
 
-                if (isHeader) {
-                  return (
-                    <tr key={idx} className="bg-slate-950/60 font-sans">
-                      <td colSpan={9} className="py-2.5 px-4 font-bold text-cyan-300 text-xs">
-                        {row.task}
-                      </td>
-                    </tr>
-                  );
-                }
-
                 return (
-                  <tr
-                    key={idx}
-                    className={cn(
-                      "transition-colors",
-                      isPrimary
-                        ? "bg-cyan-950/30 text-white font-semibold"
-                        : isSubSeed
-                        ? "text-slate-400 text-[11px]"
-                        : "hover:bg-slate-800/40 text-slate-300"
+                  <React.Fragment key={idx}>
+                    {showTaskHeader && (
+                      <tr className="bg-slate-950/90 font-sans border-t-2 border-slate-700/80">
+                        <td colSpan={9} className="py-2.5 px-4 font-bold text-cyan-300 text-xs tracking-wide">
+                          {row.task}
+                        </td>
+                      </tr>
                     )}
-                  >
-                    <td className="py-2.5 px-4 font-sans flex items-center gap-1.5">
-                      {isPrimary && <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0" />}
-                      <span className={cn(isPrimary ? "font-bold text-white" : "")}>{row.model}</span>
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-400 text-[11px] font-sans">{row.type || "—"}</td>
-                    <td className="py-2.5 px-3 text-right">{row.wind_mae_kt || "—"}</td>
-                    <td className="py-2.5 px-3 text-right">{row.major_mae_kt || "—"}</td>
-                    <td className="py-2.5 px-3 text-right">{row.pressure_mae_hpa || "—"}</td>
-                    <td className="py-2.5 px-3 text-right">{row.balanced_stage_acc_pct || "—"}</td>
-                    <td className="py-2.5 px-3 text-right">{row.dv_24h_mae_kt || "—"}</td>
-                    <td className="py-2.5 px-3 text-right font-bold text-amber-400">{row.ri_pr_auc || "—"}</td>
-                    <td className="py-2.5 px-3 text-right">{row.track_24h_km || "—"}</td>
-                  </tr>
+                    <tr
+                      className={cn(
+                        "transition-colors",
+                        isPrimary
+                          ? "bg-cyan-950/30 text-white font-semibold"
+                          : isSubSeed
+                          ? "text-slate-400 text-[11px]"
+                          : "hover:bg-slate-800/40 text-slate-300"
+                      )}
+                    >
+                      <td className="py-2.5 px-4 font-sans flex items-center gap-1.5">
+                        {isPrimary && <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0" />}
+                        <span className={cn(isPrimary ? "font-bold text-white" : "")}>{row.model}</span>
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-400 text-[11px] font-sans">{row.type || "—"}</td>
+                      <td className="py-2.5 px-3 text-right">{row.wind_mae_kt || "—"}</td>
+                      <td className="py-2.5 px-3 text-right">{row.major_mae_kt || "—"}</td>
+                      <td className="py-2.5 px-3 text-right">{row.pressure_mae_hpa || "—"}</td>
+                      <td className="py-2.5 px-3 text-right">{row.balanced_stage_acc_pct || "—"}</td>
+                      <td className="py-2.5 px-3 text-right">{row.dv_24h_mae_kt || "—"}</td>
+                      <td className="py-2.5 px-3 text-right font-bold text-amber-400">{row.ri_pr_auc || "—"}</td>
+                      <td className="py-2.5 px-3 text-right">{row.track_24h_km || "—"}</td>
+                    </tr>
+                  </React.Fragment>
                 );
               })}
             </tbody>

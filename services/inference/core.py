@@ -90,9 +90,18 @@ class InferenceService:
         print(f"[INFERENCE] Instantiating TCGraphFormer (d_model=128, num_stages=5)...")
         self.model = TCGraphFormer(d_model=128, num_stages=5).to(self.device)
 
-        ckpt = torch.load(self.checkpoint_path, map_location=self.device)
-        state_dict = ckpt.get("model_state_dict", ckpt)
-        self.model.load_state_dict(state_dict, strict=True)
+        if str(self.checkpoint_path).endswith(".safetensors"):
+            from safetensors.torch import load_file
+            state_dict = load_file(str(self.checkpoint_path))
+        else:
+            ckpt = torch.load(self.checkpoint_path, map_location=self.device)
+            state_dict = ckpt.get("model_state_dict", ckpt)
+
+        # Strip module. prefix if present
+        clean_dict = {
+            (k[7:] if k.startswith("module.") else k): v for k, v in state_dict.items()
+        }
+        self.model.load_state_dict(clean_dict, strict=True)
         self.model.eval()
 
         self.is_ready = True

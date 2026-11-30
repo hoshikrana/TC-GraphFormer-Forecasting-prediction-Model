@@ -480,7 +480,16 @@ function ForecastStudioContent() {
 
               {/* Horizon Details Bar */}
               {currentHorizonData && (
-                <div className="pt-2 border-t border-slate-800/80 grid grid-cols-3 gap-3 text-xs">
+                <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-semibold text-cyan-300 bg-cyan-950/60 border border-cyan-700/50 px-2 py-0.5 rounded">
+                      {currentHorizonData.label}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-mono">
+                      {activeHorizon === 0 ? "Initial Overpass Fix" : `Forecast Horizon +${activeHorizon}h`}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-xs">
                   <div>
                     <span className="text-slate-500 block text-[11px]">Est. Intensity:</span>
                     <span className="font-mono font-semibold text-cyan-400">
@@ -502,17 +511,18 @@ function ForecastStudioContent() {
                     </span>
                   </div>
 
-                  <div>
-                    <span className="text-slate-500 block text-[11px]">Track Error:</span>
-                    {studioState === "revealed" ? (
-                      <span className="font-mono font-semibold text-amber-400">
-                        {currentHorizonData.trackError !== null
-                          ? `${Math.round(currentHorizonData.trackError)} km`
-                          : "N/A"}
-                      </span>
-                    ) : (
-                      <span className="text-slate-500 font-mono">Hidden</span>
-                    )}
+                    <div>
+                      <span className="text-slate-500 block text-[11px]">Track Error:</span>
+                      {studioState === "revealed" ? (
+                        <span className="font-mono font-semibold text-amber-400">
+                          {currentHorizonData.trackError !== null
+                            ? `${Math.round(currentHorizonData.trackError)} km`
+                            : "N/A"}
+                        </span>
+                      ) : (
+                        <span className="text-slate-500 font-mono">Hidden</span>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -619,7 +629,7 @@ function ForecastStudioContent() {
               <div className="flex items-start gap-1.5 text-[11px] text-slate-500 leading-tight">
                 <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Scientific Notice:</strong> Model score output. Not independently calibrated as an operational probability.
+                  <strong>Scientific Notice:</strong> Uncalibrated model output; not an operational probability.
                 </span>
               </div>
 

@@ -48,3 +48,4 @@
 - **Single-Sample Inference Latency (Intel/AMD x86_64, 4 cores):**
   - Warm inference: **50–70 ms** per observation fix.
   - Multi-task output computation: $< 5$ ms.
+

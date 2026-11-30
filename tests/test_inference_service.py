@@ -204,6 +204,24 @@ class TestInferenceService(unittest.TestCase):
         print(f"  p95 Latency: {p95:.2f} ms")
         self.assertLess(p50, 250.0, f"Inference p50 latency too high: {p50:.2f} ms")
 
+    def test_08_safetensors_parity(self):
+        """Verify model.safetensors loads cleanly and produces exact predictions."""
+        sf_path = REPO_ROOT / "services" / "inference" / "model.safetensors"
+        self.assertTrue(sf_path.exists(), "Missing model.safetensors")
+
+        sf_service = InferenceService(checkpoint_path=str(sf_path), strict_sha=False)
+        self.assertTrue(sf_service.is_ready)
+
+        # Test first fixture
+        sample_id = self.service.list_supported_samples()[0]["sample_id"]
+        res_pt = self.service.predict(sample_id)
+        res_sf = sf_service.predict(sample_id)
+
+        self.assertAlmostEqual(res_pt["current_estimates"]["wind_kt"], res_sf["current_estimates"]["wind_kt"], places=4)
+        self.assertAlmostEqual(res_pt["current_estimates"]["pressure_hpa"], res_sf["current_estimates"]["pressure_hpa"], places=4)
+        self.assertAlmostEqual(res_pt["forecast"]["ri_probability_next_24h"], res_sf["forecast"]["ri_probability_next_24h"], places=4)
+
 
 if __name__ == "__main__":
     unittest.main()
+
