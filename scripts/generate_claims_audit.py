@@ -21,8 +21,24 @@ def build_claims_audit():
         {"claim": "TRAIN partition sequence count", "number": "10,545", "source_file": "reports/pipeline_100gb/storm_split_manifest.csv", "status": "VERIFIED"},
         {"claim": "VAL partition storm count", "number": "17", "source_file": "reports/pipeline_100gb/storm_split_manifest.csv", "status": "VERIFIED"},
         {"claim": "VAL partition sequence count", "number": "1,815", "source_file": "reports/pipeline_100gb/storm_split_manifest.csv", "status": "VERIFIED"},
-        {"claim": "FINAL_TEST partition storm count (unevaluated)", "number": "17", "source_file": "reports/pipeline_100gb/storm_split_manifest.csv", "status": "VERIFIED"},
-        {"claim": "FINAL_TEST partition sequence count (unevaluated)", "number": "1,429", "source_file": "reports/pipeline_100gb/storm_split_manifest.csv", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST partition storm count (evaluated)", "number": "17", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST partition sequence count (evaluated)", "number": "1,429", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        
+        # FINAL_TEST Out-of-Sample Benchmark Claims
+        {"claim": "TC-GraphFormer S24 3-seed ensemble FINAL_TEST global loss", "number": "16.1952", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "TC-GraphFormer S24 3-seed ensemble FINAL_TEST wind MAE", "number": "9.09 kt", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "TC-GraphFormer S24 3-seed ensemble FINAL_TEST major hurricane MAE", "number": "6.27 kt", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "TC-GraphFormer S24 3-seed ensemble FINAL_TEST central pressure MAE", "number": "4.90 hPa", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "TC-GraphFormer S24 3-seed ensemble FINAL_TEST balanced stage accuracy", "number": "57.23%", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "TC-GraphFormer S24 3-seed ensemble FINAL_TEST RI PR-AUC", "number": "0.3222", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "TC-GraphFormer S24 3-seed ensemble FINAL_TEST +24h track displacement", "number": "186.76 km", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "TC-GraphFormer S24 3-seed ensemble FINAL_TEST track skill over causal velocity", "number": "+7.31 km", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "TC-GraphFormer S24 3-seed mean FINAL_TEST global loss", "number": "17.54 +- 0.52", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "CNNLSTM 3-seed ensemble FINAL_TEST global loss", "number": "17.6146", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "ConvLSTM 3-seed ensemble FINAL_TEST global loss", "number": "20.2013", "source_file": "reports/final/final_test_benchmark.csv", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST pressure MAE delta vs CNNLSTM Ensemble", "number": "-1.14 hPa [-2.44, -0.20]*", "source_file": "reports/canonical_test/test_bootstrap_comparisons.json", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST pressure MAE delta vs ConvLSTM Ensemble", "number": "-0.91 hPa [-2.06, -0.16]*", "source_file": "reports/canonical_test/test_bootstrap_comparisons.json", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST wind MAE delta vs ConvLSTM Ensemble", "number": "-2.00 kt [-3.47, -0.74]*", "source_file": "reports/canonical_test/test_bootstrap_comparisons.json", "status": "VERIFIED"},
         
         # Architecture parameters
         {"claim": "TC-GraphFormer total parameter count", "number": "2,977,797", "source_file": "reports/final/baseline_comparison.csv", "status": "VERIFIED"},

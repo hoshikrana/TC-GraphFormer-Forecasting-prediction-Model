@@ -39,7 +39,7 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
-from src.data.dataset import TCPRIMEDSequenceDataset
+from src.data.dataset import TCPRIMEDSequenceDataset, DEFAULT_DISK_CACHE_DIR
 from src.data.collate import collate_sequence_batch
 from src.models.tc_graphformer import TCGraphFormer
 from src.models.baselines import CNNLSTM, ConvLSTM
@@ -113,6 +113,7 @@ def _get_cached_dataloader(
             grid_size=64,
             max_history_len=4,
             max_history_hours=72.0,
+            disk_cache_dir=DEFAULT_DISK_CACHE_DIR,
         )
         loader = DataLoader(
             dataset,
@@ -131,26 +132,31 @@ def evaluate(
     split: str = "val",
     use_ema: bool = False,
     drop_modality: Optional[str] = None,
+    allow_final_test: bool = False,
 ) -> Dict[str, Any]:
     """
     Canonical single-code-path evaluation for TC-GraphFormer checkpoints.
 
     Args:
         checkpoint_path: Path to saved PyTorch checkpoint (.pt).
-        split: Dataset partition ("val" or "train"). "test" / "final_test" is strictly blocked.
+        split: Dataset partition ("val", "train", or "test"). "test" requires allow_final_test=True.
         use_ema: If True, load exponential moving average weights (`ema_state_dict` / `model_ema_state_dict`)
                  when present in the checkpoint (raises ValueError if requested but absent).
+        drop_modality: Optional sensor modality to zero out for ablation/robustness testing.
+        allow_final_test: Guardrail override to evaluate on quarantined FINAL_TEST split.
 
     Returns:
         Dictionary containing canonical metrics, per-storm table, and raw prediction arrays.
     """
     part_upper = str(split).strip().upper()
     if part_upper in ("TEST", "FINAL_TEST"):
-        raise PermissionError(
-            "Strictly forbidden: FINAL_TEST ('test') must NEVER be accessed during development or canonical VAL benchmarking."
-        )
-    if part_upper not in ("VAL", "TRAIN"):
-        raise ValueError(f"Unsupported split '{split}'; expected 'val' or 'train'.")
+        if not allow_final_test:
+            raise PermissionError(
+                "Strictly forbidden: FINAL_TEST ('test') must NEVER be accessed during development or canonical VAL benchmarking."
+            )
+        part_upper = "TEST"
+    if part_upper not in ("VAL", "TRAIN", "TEST"):
+        raise ValueError(f"Unsupported split '{split}'; expected 'val', 'train', or 'test'.")
 
     ckpt_path_str = str(checkpoint_path)
     if not os.path.exists(ckpt_path_str):
@@ -957,5 +963,24 @@ def run_canonical_val_benchmark(output_dir: Union[str, Path] = "reports/canonica
 
 
 if __name__ == "__main__":
-    run_canonical_val_benchmark()
+    import argparse
+    parser = argparse.ArgumentParser(description="Canonical evaluation script")
+    parser.add_argument("--checkpoint", type=str, default=None, help="Path to checkpoint .pt")
+    parser.add_argument("--split", type=str, default="val", help="Dataset partition (val, train, test)")
+    parser.add_argument("--allow-final-test", action="store_true", help="Authorize evaluation on FINAL_TEST split")
+    parser.add_argument("--use-ema", action="store_true", help="Use EMA weights if present")
+    parser.add_argument("--drop-modality", type=str, default=None, help="Optional modality to drop")
+    parser.add_argument("--output-dir", type=str, default="reports/canonical", help="Output directory")
+    args = parser.parse_args()
+
+    if args.checkpoint is not None:
+        evaluate(
+            args.checkpoint,
+            split=args.split,
+            use_ema=args.use_ema,
+            drop_modality=args.drop_modality,
+            allow_final_test=args.allow_final_test,
+        )
+    else:
+        run_canonical_val_benchmark(output_dir=args.output_dir)
 

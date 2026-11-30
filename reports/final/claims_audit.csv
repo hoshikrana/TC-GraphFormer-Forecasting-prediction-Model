@@ -5,8 +5,22 @@ TRAIN partition storm count,75,reports/pipeline_100gb/storm_split_manifest.csv,V
 TRAIN partition sequence count,"10,545",reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
 VAL partition storm count,17,reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
 VAL partition sequence count,"1,815",reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
-FINAL_TEST partition storm count (unevaluated),17,reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
-FINAL_TEST partition sequence count (unevaluated),"1,429",reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
+FINAL_TEST partition storm count (evaluated),17,reports/final/final_test_benchmark.csv,VERIFIED
+FINAL_TEST partition sequence count (evaluated),"1,429",reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST global loss,16.1952,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST wind MAE,9.09 kt,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST major hurricane MAE,6.27 kt,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST central pressure MAE,4.90 hPa,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST balanced stage accuracy,57.23%,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST RI PR-AUC,0.3222,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST +24h track displacement,186.76 km,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST track skill over causal velocity,+7.31 km,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed mean FINAL_TEST global loss,17.54 +- 0.52,reports/final/final_test_benchmark.csv,VERIFIED
+CNNLSTM 3-seed ensemble FINAL_TEST global loss,17.6146,reports/final/final_test_benchmark.csv,VERIFIED
+ConvLSTM 3-seed ensemble FINAL_TEST global loss,20.2013,reports/final/final_test_benchmark.csv,VERIFIED
+FINAL_TEST pressure MAE delta vs CNNLSTM Ensemble,"-1.14 hPa [-2.44, -0.20]*",reports/canonical_test/test_bootstrap_comparisons.json,VERIFIED
+FINAL_TEST pressure MAE delta vs ConvLSTM Ensemble,"-0.91 hPa [-2.06, -0.16]*",reports/canonical_test/test_bootstrap_comparisons.json,VERIFIED
+FINAL_TEST wind MAE delta vs ConvLSTM Ensemble,"-2.00 kt [-3.47, -0.74]*",reports/canonical_test/test_bootstrap_comparisons.json,VERIFIED
 TC-GraphFormer total parameter count,"2,977,797",reports/final/baseline_comparison.csv,VERIFIED
 CNNLSTM baseline parameter count,"2,245,508",reports/final/baseline_comparison.csv,VERIFIED
 ConvLSTM baseline parameter count,"2,382,980",reports/final/baseline_comparison.csv,VERIFIED

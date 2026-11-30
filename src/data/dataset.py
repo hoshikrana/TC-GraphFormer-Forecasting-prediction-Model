@@ -43,6 +43,8 @@ DEFAULT_RESAMPLING_THRESHOLDS_KM: Dict[str, float] = {
     "env": 40.0,    # ERA5 0.25 deg grid spacing ~28 km at tropics
 }
 
+DEFAULT_DISK_CACHE_DIR: str = "data/cache/resampled_64x64"
+
 
 class SampleExclusionError(RuntimeError):
     """Raised when an observation cannot be processed under an exclude_sample policy."""
@@ -1529,7 +1531,7 @@ class TCPRIMEDSequenceDataset(Dataset):
         basin: Optional[str] = None,
         df: Optional[pd.DataFrame] = None,
         pmw_schema_version: str = "v2.3",
-        disk_cache_dir: Optional[str] = None,
+        disk_cache_dir: Optional[str] = DEFAULT_DISK_CACHE_DIR,
         **kwargs,
     ):
         super().__init__()
