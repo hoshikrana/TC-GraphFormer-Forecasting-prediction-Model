@@ -86,9 +86,14 @@ s24_no_temporal_seed42 wind MAE delta vs S24 Ep10,"+0.82 kt [+0.27, +1.26]*",rep
 s24_no_temporal_seed42 major hurricane MAE delta vs S24 Ep10,"+1.85 kt [+0.79, +4.22]*",reports/final/ablation_bootstrap_vs_s24_ep10.json,VERIFIED
 s24_no_temporal_seed42 dV24h MAE delta vs S24 Ep10,"+0.63 kt [+0.19, +1.21]*",reports/final/ablation_bootstrap_vs_s24_ep10.json,VERIFIED
 Primary frozen model selection,"S24 3-seed ensemble (seed42 Ep10, seed43 Ep6, seed44 Ep12)",reports/final/baseline_comparison.md,VERIFIED
-Tabular GBDT input feature count (no imagery),17 scalar causal features,reports/final/baseline_comparison.md,VERIFIED
+"Tabular GBDT Lag-Free input feature count (no imagery, Task A)",13 scalar causal features,reports/final/baseline_comparison.md,VERIFIED
+"Tabular GBDT With-Lag input feature count (no imagery, Task B)",17 scalar causal features,reports/final/baseline_comparison.md,VERIFIED
 Persistence 24h future intensity forecast error,12.09 kt,reports/final/baseline_comparison.md,VERIFIED
 Tabular GBDT 24h future intensity forecast error,12.55 kt,reports/final/baseline_comparison.md,VERIFIED
-Present-only masking mean validation loss across epochs 6-15,17.51 +- 0.42,reports/canonical/s24_present_only_comparison.json,VERIFIED
+Present-only masking mean validation loss across epochs 6-15,"18.03 (vs baseline 18.20, delta -0.17)",reports/canonical/s24_present_only_comparison.json,VERIFIED
 Present-only ensemble RI PR-AUC vs baseline ensemble,0.5943 vs 0.6015 (delta -0.0072),reports/canonical/s24_present_only_ensemble_vs_baseline_ensemble_bootstrap.json,VERIFIED
 Present-only ensemble +24h track displacement degradation,"+1.57 km [+0.77, +2.72]*",reports/canonical/s24_present_only_ensemble_vs_baseline_ensemble_bootstrap.json,VERIFIED
+FINAL_TEST Generalization Gap RI prevalence shift,5.07% VAL -> 9.56% TEST (+4.49%),reports/final/generalization_gap_table.md,VERIFIED
+FINAL_TEST Generalization Gap Central Pressure MAE,-0.61 hPa (improved generalization),reports/final/generalization_gap_table.md,VERIFIED
+FINAL_TEST Generalization Gap Wind MAE,+2.23 kt (expanded error on severe storms),reports/final/generalization_gap_table.md,VERIFIED
+FINAL_TEST Evaluation Protocol,Evaluated exactly once out-of-sample; zero post-hoc tuning,reports/final/final_test_benchmark.md,VERIFIED

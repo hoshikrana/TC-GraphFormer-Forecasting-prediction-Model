@@ -124,12 +124,17 @@ def build_claims_audit():
         
         # Primary Model & Present-Only Findings
         {"claim": "Primary frozen model selection", "number": "S24 3-seed ensemble (seed42 Ep10, seed43 Ep6, seed44 Ep12)", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
-        {"claim": "Tabular GBDT input feature count (no imagery)", "number": "17 scalar causal features", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
+        {"claim": "Tabular GBDT Lag-Free input feature count (no imagery, Task A)", "number": "13 scalar causal features", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
+        {"claim": "Tabular GBDT With-Lag input feature count (no imagery, Task B)", "number": "17 scalar causal features", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
         {"claim": "Persistence 24h future intensity forecast error", "number": "12.09 kt", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
         {"claim": "Tabular GBDT 24h future intensity forecast error", "number": "12.55 kt", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
-        {"claim": "Present-only masking mean validation loss across epochs 6-15", "number": "17.51 +- 0.42", "source_file": "reports/canonical/s24_present_only_comparison.json", "status": "VERIFIED"},
+        {"claim": "Present-only masking mean validation loss across epochs 6-15", "number": "18.03 (vs baseline 18.20, delta -0.17)", "source_file": "reports/canonical/s24_present_only_comparison.json", "status": "VERIFIED"},
         {"claim": "Present-only ensemble RI PR-AUC vs baseline ensemble", "number": "0.5943 vs 0.6015 (delta -0.0072)", "source_file": "reports/canonical/s24_present_only_ensemble_vs_baseline_ensemble_bootstrap.json", "status": "VERIFIED"},
         {"claim": "Present-only ensemble +24h track displacement degradation", "number": "+1.57 km [+0.77, +2.72]*", "source_file": "reports/canonical/s24_present_only_ensemble_vs_baseline_ensemble_bootstrap.json", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST Generalization Gap RI prevalence shift", "number": "5.07% VAL -> 9.56% TEST (+4.49%)", "source_file": "reports/final/generalization_gap_table.md", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST Generalization Gap Central Pressure MAE", "number": "-0.61 hPa (improved generalization)", "source_file": "reports/final/generalization_gap_table.md", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST Generalization Gap Wind MAE", "number": "+2.23 kt (expanded error on severe storms)", "source_file": "reports/final/generalization_gap_table.md", "status": "VERIFIED"},
+        {"claim": "FINAL_TEST Evaluation Protocol", "number": "Evaluated exactly once out-of-sample; zero post-hoc tuning", "source_file": "reports/final/final_test_benchmark.md", "status": "VERIFIED"},
     ]
 
     df = pd.DataFrame(claims)

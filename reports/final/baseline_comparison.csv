@@ -1,12 +1,15 @@
-model,type,params,global_loss,wind_mae_kt,major_mae_kt,pressure_mae_hpa,balanced_stage_acc_pct,dv_24h_mae_kt,ri_pr_auc,ri_brier,track_24h_km,track_24h_skill_vs_vel_km
-TC-GraphFormer S24 Seed 42 Ep10 (Reference),Multi-Modal GNN + Transformer,"2,977,797 (1.00x)",15.9896,6.85,7.68,5.75,71.42,9.86,0.5511,0.0393,212.88,0.27
-TC-GraphFormer S24 (3 Seeds Mean ± Std),Multi-Modal GNN + Transformer,"2,977,797 (1.00x)",16.76 ± 0.67,7.28 ± 0.39,7.91 ± 0.27,5.90 ± 0.46,67.40 ± 3.54,10.00 ± 0.15,0.5074 ± 0.0438,0.0423 ± 0.0065,213.17 ± 0.91,-0.02 ± 0.91
-TC-GraphFormer S24 3-Seed Ensemble,Multi-Modal GNN + Transformer,"2,977,797 (1.00x)",15.2303,6.86,7.21,5.51,68.04,9.63,0.6015,0.0371,212.99,0.16
-CNNLSTM (3 Seeds Mean ± Std),CNN Encoders + GAP + LSTM,"2,245,508 (0.75x)",18.37 ± 1.00,8.51 ± 0.22,8.61 ± 1.00,6.62 ± 0.51,59.95 ± 1.45,10.43 ± 0.23,0.4653 ± 0.0208,0.0435 ± 0.0022,212.31 ± 0.25,0.84 ± 0.25
-CNNLSTM 3-Seed Ensemble,CNN Encoders + GAP + LSTM,"2,245,508 (0.75x)",17.4629,8.21,8.27,6.37,60.75,10.41,0.4691,0.0516,212.31,0.84
-ConvLSTM (3 Seeds Mean ± Std),CNN Encoders + Spatiotemporal ConvLSTM,"2,382,980 (0.80x)",19.75 ± 1.08,9.14 ± 1.35,9.39 ± 1.30,7.53 ± 0.86,63.48 ± 2.95,10.63 ± 0.54,0.4607 ± 0.0882,0.0461 ± 0.0039,214.37 ± 0.76,-1.22 ± 0.76
-ConvLSTM 3-Seed Ensemble,CNN Encoders + Spatiotemporal ConvLSTM,"2,382,980 (0.80x)",18.5718,8.75,9.03,7.2,64.93,10.21,0.5145,0.0419,214.37,-1.22
-Tabular GBDT Baseline,HistGradientBoosting (Causal features + prev V),Tree-based,N/A,1.15,2.03,0.83,N/A,10.8,0.3171,0.0516,213.15,0.0
-Climatology Baseline,Historical Training Mean,0 (Statistical),N/A,24.71,67.91,18.92,20.0,12.39,0.0436,0.055,213.15,0.0
-Persistence Baseline,Lag-1 State Carryover (Stationary Track),0 (Statistical),N/A,1.61,2.71,0.97,N/A,12.38,0.0436,0.0584,477.87,-264.72
-Causal Velocity Track Baseline,Causal translation vector projection,0 (Kinematic),N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,213.15,0.0
+task,model,type,params,global_loss,wind_mae_kt,wind_bias_kt,major_mae_kt,major_bias_kt,pressure_mae_hpa,balanced_stage_acc_pct,dv_24h_mae_kt,ri_pr_auc,ri_brier,track_24h_km,track_24h_skill_vs_vel_km,track_skill
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),TC-GraphFormer S24 3-Seed Ensemble,Multi-Modal GNN + Transformer,"2,977,797 (1.00x)",15.2303,6.86,-0.34,7.21,-3.04,5.51,68.04,9.63,0.6015,0.0371,212.99,+0.16,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),TC-GraphFormer S24 (3 Seeds Mean ± Std),Multi-Modal GNN + Transformer,"2,977,797 (1.00x)",16.76 ± 0.67,7.28 ± 0.39,-0.34 ± 1.21,7.91 ± 0.27,-3.04 ± 1.32,5.90 ± 0.46,67.40 ± 3.54,10.00 ± 0.15,0.5074 ± 0.0438,0.0423 ± 0.0065,213.17 ± 0.91,-0.02 ± 0.91,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),  ├─ S24 Seed 42 Ep10 (Reference),Multi-Modal GNN + Transformer,"2,977,797 (1.00x)",15.9896,6.85,-0.58,7.68,-2.67,5.75,71.42,9.86,0.5511,0.0393,212.88,+0.27,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),  ├─ S24 Seed 43 Ep6 (Best Seed 43),Multi-Modal GNN + Transformer,"2,977,797 (1.00x)",17.0634,7.6,-1.41,8.21,-1.95,6.42,66.01,10.16,0.5075,0.0378,214.19,-1.04,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),  ├─ S24 Seed 44 Ep12 (Best Seed 44),Multi-Modal GNN + Transformer,"2,977,797 (1.00x)",17.2255,7.38,+0.98,7.84,-4.51,5.53,64.76,9.99,0.4635,0.0498,212.44,+0.71,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),CNNLSTM 3-Seed Ensemble,CNN Encoders + GAP + LSTM,"2,245,508 (0.75x)",17.4629,8.21,-0.69,8.27,-4.18,6.37,60.75,10.41,0.4691,0.0516,212.31,+0.84,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),CNNLSTM (3 Seeds Mean ± Std),CNN Encoders + GAP + LSTM,"2,245,508 (0.75x)",18.37 ± 1.00,8.51 ± 0.22,-0.69 ± 0.81,8.61 ± 1.00,-4.18 ± 1.25,6.62 ± 0.51,59.95 ± 1.45,10.43 ± 0.23,0.4653 ± 0.0208,0.0435 ± 0.0022,212.31 ± 0.25,+0.84 ± 0.25,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),ConvLSTM 3-Seed Ensemble,CNN Encoders + Spatiotemporal ConvLSTM,"2,382,980 (0.80x)",18.5718,8.75,+0.45,9.03,-4.50,7.2,64.93,10.21,0.5145,0.0419,214.37,-1.22,-1.22
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),ConvLSTM (3 Seeds Mean ± Std),CNN Encoders + Spatiotemporal ConvLSTM,"2,382,980 (0.80x)",19.75 ± 1.08,9.14 ± 1.35,+0.45 ± 1.10,9.39 ± 1.30,-4.50 ± 1.65,7.53 ± 0.86,63.48 ± 2.95,10.63 ± 0.54,0.4607 ± 0.0882,0.0461 ± 0.0039,214.37 ± 0.76,-1.22 ± 0.76,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),"Tabular GBDT (Lag-Free, No Imagery)",HistGradientBoosting (13 Causal Features),Tree-based,N/A,21.16,+1.75,41.22,-41.22,16.83,N/A,13.05,0.1561,0.0569,213.15,+0.00,
+Task A: Intensity/Pressure Estimation (Without Lagged Intensity),Climatology Baseline,Historical Training Mean,0 (Statistical),N/A,24.71,+5.82,67.91,-67.91,18.92,20.0,12.39,0.0436,0.055,213.15,+0.00,
+Task B: Operational Nowcasting (With Lagged Prior Intensity),"Tabular GBDT (With Lag, No Imagery)",HistGradientBoosting (17 Causal Features + Prior Intensity),Tree-based,N/A,1.15,+0.02,2.03,-0.45,0.83,N/A,10.8,0.3171,0.0516,213.15,+0.00,
+Task B: Operational Nowcasting (With Lagged Prior Intensity),Lag-1 Persistence Baseline,Prior Best-Track State Carryover (Stationary Track),0 (Statistical),N/A,1.61,+0.15,2.71,-0.32,0.97,N/A,12.38,0.0436,0.0584,477.87,-264.72,
+Task B: Operational Nowcasting (With Lagged Prior Intensity),Causal Velocity Track Baseline,Causal Translation Vector Projection,0 (Kinematic),N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,213.15,+0.00 (Ref),
