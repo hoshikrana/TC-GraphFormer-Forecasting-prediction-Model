@@ -224,3 +224,4 @@ export default function SensorExplorerPage() {
     </div>
   );
 }
+
