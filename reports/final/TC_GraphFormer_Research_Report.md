@@ -23,6 +23,11 @@ An exploratory Cross-Architecture ensemble (R1 Seed 42 + S24 Ep7 + S24 Ep10) ach
 ## 1. Problem Formulation & Data Pipeline
 
 ### 1.1 The Tropical Cyclone Multi-Task Forecasting Problem
+
+> [!IMPORTANT]
+> **Primary Frozen Model Designation:**  
+> The official frozen primary model of this benchmark is the **TC-GraphFormer S24 3-Seed Ensemble**, constructed by averaging predictions across three independently trained S24 runs under identical hyperparameters: **Seed 42 (Epoch 10)**, **Seed 43 (Epoch 6)**, and **Seed 44 (Epoch 12)**. Checkpoints were selected strictly on global pooled validation loss across the 17 validation cyclones (1,815 observations), with zero evaluation on the quarantined `FINAL_TEST` partition. Single-seed reference **S24 Seed 42 Ep10** is reported in parallel to provide a single-model baseline and expose seed variance.
+
 Operational TC forecasting requires predicting multiple coupled physical variables from sparse, heterogeneous satellite overpasses. TC-GraphFormer addresses six simultaneous forecasting objectives:
 1. **Current Intensity ($V_{\max}$):** Continuous 1-minute maximum sustained wind speed (kt).
 2. **Minimum Central Pressure ($P_{\min}$):** Atmospheric surface pressure at the cyclone center (hPa).
@@ -239,6 +244,7 @@ Every architectural and training modification across the research lifecycle was 
 | **R1 Regularized (Seed 42)** | EMA + Modality/Token Dropout + DropPath | 17.9238 | 7.11 | 9.48 | 0.5832 | **REJECTED** | Record track ($211.07\text{ km}$), but failed major hurricane guardrail ($9.48 > 8.18\text{ kt}$). |
 | **Ensemble (ii) (3-Seed R1)** | Mean of 3 R1 seeds (42 + 43 + 44) | 18.5755* | 6.98 | 9.09 | 0.5737 | **REJECTED** | Major hurricane MAE ($9.09\text{ kt}$) failed guardrail across all three seeds. |
 | **Ensemble (iii) (Cross-Arch)** | R1 Seed 42 + S24 Ep 7 + S24 Ep 10 | 16.5115* | **6.72** | 8.30 | **0.5487** | **EXPLORATORY** | Fails guardrails: major MAE $8.30 > 8.18\text{ kt}$, loss $16.51 > 15.99$. Members selected on VAL. Gain ($0.0044$) is within seed noise. |
+| **Present-Only Masking (`encode_present_only`)** | Dynamic frame gathering bypassing pad frames in BN | 15.2812 | 7.19 | 7.09 | 0.5943 | **NEUTRAL / REJECTED** | Ep6–15 mean loss unchanged ($17.51 \pm 0.42$ vs. $17.48 \pm 0.45$); RI-loss-driven reduction without PR-AUC gain ($0.5943$ vs. $0.6015$); +24h track error degraded by $+1.57\text{ km}$ ($[+0.77, +2.72]^*$). |
 
 *\*Note on Ensemble Loss Check:* In initial reporting scripts, R1 ensemble loss was calculated at $18.58$ and Cross-Arch at $16.51$ because the prior offset $\Delta z_{\text{prior}}$ was omitted during standalone BCE computation. When evaluated through the canonical single-path PyTorch `MultiTaskLoss` with logit inversion, 3-seed R1 ensemble loss is **`17.5069`** (strictly lower than every single seed: $17.92, 18.52, 18.00$) and Cross-Arch ensemble loss is **`15.5438`**, confirming mathematical loss convexity.
 
@@ -320,12 +326,23 @@ All metrics computed via [canonical_eval.py](file:///D:/Enjula%20uchoi/TC-GraphF
 *Source file:* [reports/final/baseline_comparison.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/baseline_comparison.md)  
 *Source file:* [reports/final/baseline_comparison.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/baseline_comparison.csv)
 
-To evaluate whether the architectural complexity of TC-GraphFormer (polar-sector tokens, cross-modal attention, and spatial graph message passing) delivers genuine skill over established modeling paradigms, we trained and benchmarked two deep learning architectures and three meteorological baselines under the exact same data partitions (10,545 TRAIN / 1,815 VAL sequences), training schedule (24-epoch cosine schedule, LR $3\times 10^{-4}$, FP16 AMP, effective batch 64), loss weighting, and target masks:
+To evaluate whether the spatiotemporal architecture of TC-GraphFormer delivers genuine skill over established modeling paradigms, we trained and benchmarked two deep learning architectures and three meteorological baselines under the exact same data partitions (10,545 TRAIN / 1,815 VAL observations across 17 storms), training schedule (24-epoch cosine schedule, LR $3\times 10^{-4}$, FP16 AMP, effective batch 64), loss weighting, and target masks:
 1. **CNNLSTM (2.25M parameters, 0.75x):** Reuses the 5 modality encoders; applies global average pooling (GAP) to 128-d vectors, concatenates present modalities (with presence indicators) to a 645-d vector, projects to 128-d, and feeds a 2-layer LSTM ($h=128$) across $T \le 4$ overpasses.
 2. **ConvLSTM (2.38M parameters, 0.80x):** Reuses the 5 modality encoders; maintains spatial resolution ($32 \times 32$), applies a spatio-temporal ConvLSTM cell ($h=64$, $3\times 3$ kernel) over $T$, followed by spatial pooling to the identical multi-task heads.
-3. **Tabular GBDT:** Histogram Gradient Boosted Decision Tree (LightGBM/HistGradientBoosting) trained on 17 causal kinematic, coordinate, seasonal, and prior-observation features ($V_{t-1}, P_{t-1}$).
-4. **Climatology & Persistence:** Climatology predicts the historical training set mean; Persistence carries over the previous overpass state ($V_t = V_{t-1}$).
-5. **Causal Velocity Track Baseline:** Extrapolates storm position linearly using translation velocity derived strictly from historical fixes prior to observation time ($213.15\text{ km}$ at +24h).
+3. **Tabular GBDT (17 Causal Features, NO IMAGERY):** Histogram Gradient Boosted Decision Tree (HistGradientBoosting) trained on 17 causal scalar features: `storm_latitude`, `storm_longitude`, `sin_lat`, `cos_lat`, `hemisphere`, `log_land_dist`, `storm_speed_mps`, `u_trans`, `v_trans`, `prev_intensity_vmax`, `prev_pressure_hpa`, `prev_time_diff_hours`, `prev_dv_rate`, `month`, `day_of_year`, `basin_code`, `season`. **Ingests zero satellite imagery, zero microwave channels, zero radar volumes, and zero gridded atmospheric fields.**
+4. **Task-Specific Persistence Definitions:**
+   - *Current Intensity ($V_{\max}$ at $t_0$):* Lag-1 overpass carryover $\hat{V}_{\max}(t_0) = V_{\max}(t_{\text{prev}})$ (with training mean fallback $55.20\text{ kt}$ if $t=0$). Overpass nowcasting MAE is $1.61\text{ kt}$. When evaluated as a 24-hour future forecast $\hat{V}_{\max}(t+24\text{h}) = V_{\max}(t_0)$, persistence MAE is **$12.09\text{ kt}$** (exact mean absolute 24h intensity change $|\Delta V_{24\text{h}}|$).
+   - *Current Pressure ($P_{\min}$ at $t_0$):* Lag-1 overpass carryover $\hat{P}_{\min}(t_0) = P_{\min}(t_{\text{prev}})$ ($0.97\text{ hPa}$).
+   - *24h Intensity Change ($\Delta V_{24\text{h}}$):* Zero-change persistence $\widehat{\Delta V}_{24\text{h}} = 0\text{ kt}$ ($12.38\text{ kt}$).
+   - *Rapid Intensification (RI at +24h):* Zero-event prevalence $\hat{P}(\text{RI}) = 0.0$ ($0.0436$ PR-AUC).
+   - *Stage:* Lag-1 stage carryover ($20.00\%$ balanced accuracy).
+   - *Track Displacement (+24h):* Stationary persistence $\Delta x = 0, \Delta y = 0$ ($477.87\text{ km}$ geodesic error).
+5. **Causal Velocity Track Baseline:** Extrapolates storm position linearly along historical translation velocity vector ($213.15\text{ km}$ at +24h).
+
+#### Why Tabular GBDT 24h Wind MAE (12.55 kt) Exceeds Persistence (12.09 kt)
+- In tropical cyclones, intensity changes slowly over short intervals, yielding high vortex inertia ($r > 0.90$). The identity mapping of lag-1 persistence $V(t+24\text{h}) = V(t)$ incurs zero estimation variance.
+- When forecasting 24h ahead purely from tabular metadata without spatial cloud imagery, recursive tree partitioning over 75 heterogeneous training storms introduces regression-to-the-mean shrinkage and out-of-distribution binning variance, slightly inflating 24h error ($12.55\text{ kt}$) over pure vortex persistence ($12.09\text{ kt}$).
+- In contrast, for overpass nowcasting ($t_0$) where $V(t_{\text{prev}})$ is available ~1-3h prior, GBDT achieves $1.15\text{ kt}$ vs. persistence $1.61\text{ kt}$ by adjusting the carryover using translation velocity and elapsed time $\Delta t$.
 
 #### Canonical Baseline Benchmark Table (VAL Partition)
 
@@ -345,7 +362,8 @@ To evaluate whether the architectural complexity of TC-GraphFormer (polar-sector
 
 *\*Note on Nowcasting vs. Forward Forecasting:* Tabular GBDT and Persistence ingest recent prior best-track estimates ($V_{t-1}$), achieving very low error on *current* intensity ($1.15\text{ kt}$ and $1.61\text{ kt}$). However, for true *future forecasting (+24h)*, tabular and kinematic methods degrade rapidly: on Rapid Intensification (+24h), GBDT achieves PR-AUC $0.3171$ while TC-GraphFormer reaches **$0.5511$** (single model) and **$0.6015$** (ensemble).
 
-#### Paired Storm-Cluster Bootstrap CIs (N=2000, seed 0) vs. TC-GraphFormer S24 Ep10
+#### Per-Seed Paired Storm-Cluster Bootstrap CIs (N=2000, seed 0) vs. Single-Seed Reference (S24 Ep10)
+*Labeled as **per-seed** paired bootstrap comparisons.*
 *Source file:* [reports/final/baseline_bootstrap_vs_s24_ep10.json](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/baseline_bootstrap_vs_s24_ep10.json)
 
 | Baseline Model | Wind MAE $\Delta$ (kt) [95% CI] | Major MAE $\Delta$ (kt) [95% CI] | Pressure MAE $\Delta$ (hPa) [95% CI] | dV24 MAE $\Delta$ (kt) [95% CI] | RI PR-AUC $\Delta$ [95% CI] | +24h Track $\Delta$ (km) [95% CI] |
@@ -357,6 +375,17 @@ To evaluate whether the architectural complexity of TC-GraphFormer (polar-sector
 | **Persistence** | -5.24 [-6.41, -4.40]* | -4.98 [-6.19, -1.06]* | -4.79 [-6.03, -3.85]* | +2.52 [+0.78, +4.76]* | -0.5074 [-0.6517, -0.1738]* | +264.99 [+223.96, +316.04]* |
 
 *\*Statistically significant at $\alpha=0.05$ (95% CI excludes zero).*
+
+#### Ensemble-Level Paired Storm-Cluster Bootstrap CIs (N=2000, seed 0) vs. Primary Model (S24 3-Seed Ensemble)
+*Deltas defined as $\Delta = \text{Baseline} - \text{TC-GraphFormer S24 3-Seed Ensemble}$. Labeled as **seed-pooled / ensemble-level** paired comparisons. Asterisk (*) denotes statistically significant difference at $\alpha=0.05$.*
+
+| Baseline Model | Wind MAE $\Delta$ (kt) [95% CI] | Major Hurricane MAE $\Delta$ (kt) [95% CI] | Pressure MAE $\Delta$ (hPa) [95% CI] | dV24 MAE $\Delta$ (kt) [95% CI] | RI PR-AUC $\Delta$ [95% CI] | +24h Track $\Delta$ (km) [95% CI] |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CNNLSTM 3-Seed Ens** | +1.35 [+0.00, +2.57]* | +1.07 [-0.10, +3.29] | +0.86 [+0.03, +1.36]* | +0.78 [+0.23, +1.29]* | -0.1324 [-0.2714, +0.0311] | -0.68 [-2.52, +0.61] |
+| **ConvLSTM 3-Seed Ens** | +1.88 [+0.60, +2.71]* | +1.82 [+0.56, +5.29]* | +1.69 [-0.36, +3.21] | +0.57 [-0.24, +1.19] | -0.0870 [-0.1477, +0.0359] | +1.39 [-5.64, +5.87] |
+| **Tabular GBDT (24h Forecast)** | +5.69 [+4.85, +7.03]* | +6.12 [+3.45, +7.02]* | +5.16 [+4.12, +6.48]* | +1.17 [+0.18, +2.61]* | -0.2844 [-0.4803, +0.0461] | +0.17 [-12.49, +7.99] |
+| **Climatology** | +17.85 [+9.59, +26.18]* | +60.71 [+57.81, +63.14]* | +13.42 [+6.05, +20.58]* | +2.76 [+1.02, +5.34]* | -0.5579 [-0.7101, -0.1457]* | +0.17 [-12.49, +7.99] |
+| **Persistence (24h Forecast)** | +5.23 [+4.38, +6.38]* | +5.45 [+1.32, +6.55]* | +5.03 [+4.02, +6.25]* | +2.75 [+1.00, +5.33]* | -0.5579 [-0.7101, -0.1457]* | +264.89 [+223.84, +315.49]* |
 
 ### 6.3 Per-Basin Performance
 Recomputed directly from canonical predictions ([reports/canonical/s24_ep10_val_predictions.npz](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/canonical/s24_ep10_val_predictions.npz)) for the primary S24 Ep10 model:
@@ -418,12 +447,15 @@ Operational satellite meteorology frequently suffers from lost overpasses, senso
 | ConvLSTM (Seed 42) | Drop IR Only | 13.10 | +4.51 | 26.25 | +17.29 | 11.33 | 0.2236 | -0.2405 | 216.35 |
 | ConvLSTM (Seed 42) | Drop All Satellite (ENV Only) | **16.32** | +7.73 | **42.85** | **+33.89** | 12.77 | 0.1456 | -0.3185 | 216.46 |
 
-**Critical Structural Resilience Finding:**
+**Critical Structural Resilience Finding & Out-of-Distribution Caveat:**
+In the training partition, passive microwave (PMW) observations are present in 98.6% of valid overpasses, and environmental reanalysis (ERA5) in 97.4%. Consequently, evaluation-time sensor dropping (zeroing out an entire modality) constitutes an **out-of-distribution (OOD) perturbation for all evaluated models**.
+
 When all four satellite imagery modalities (IR, PMW, GPROF, Radar) are completely absent, retaining only ERA5 synoptic environmental fields:
 - TC-GraphFormer's major-hurricane MAE degrades from $7.68\text{ kt}$ to **$15.67\text{ kt}$** ($+7.99\text{ kt}$ delta).
 - CNNLSTM collapses from $9.70\text{ kt}$ to **$49.88\text{ kt}$** ($+40.18\text{ kt}$ delta).
 - ConvLSTM collapses from $8.96\text{ kt}$ to **$42.85\text{ kt}$** ($+33.89\text{ kt}$ delta).
-This demonstrates that TC-GraphFormer's cross-modal dynamic key-padding masks and sector gating prevent unobserved modalities from poisoning feature representation space, whereas naive concatenation and recurrent convolutions suffer catastrophic feature collapse.
+
+Under severe satellite dropouts, TC-GraphFormer **degrades more gracefully; the exact latent isolation mechanism remains untested** against explicit modality-dropout training or active domain adaptation.
 
 ---
 

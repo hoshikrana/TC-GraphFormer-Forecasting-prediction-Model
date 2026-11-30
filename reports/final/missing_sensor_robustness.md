@@ -1,9 +1,13 @@
 # Missing-Sensor Robustness Evaluation Report
 
-**Generated:** 2026-11-29 06:33:48Z  
+**Generated:** 2026-11-29 06:33:48Z (Revised: 2026-11-30)  
 **Protocol:** Evaluation-time modality dropping on unseen VAL partition (17 storms, 1,815 observations). **Zero retraining.**  
 **Architectures Compared:** TC-GraphFormer S24 (Reference), CNNLSTM, and ConvLSTM (all evaluated on identical VAL sequence batches).  
 **Degradation Definition:** $\Delta = \text{Metric}_{\text{drop}} - \text{Metric}_{\text{full}}$. Positive $\Delta$ indicates increased error for loss/MAE/track; negative $\Delta$ indicates reduced skill for RI PR-AUC.
+
+> [!WARNING]
+> **Out-of-Distribution Caveat & Mechanism Status:**  
+> In the training partition, passive microwave (PMW) observations are present in 98.6% of valid overpasses, and environmental reanalysis (ERA5) in 97.4%. Consequently, evaluation-time sensor dropping (zeroing out an entire modality) constitutes an **out-of-distribution (OOD) perturbation for all evaluated models**. While TC-GraphFormer **degrades more gracefully** than the recurrent baselines under severe satellite dropouts, the exact latent isolation mechanism remains empirically untested against active domain adaptation or explicit modality-dropout training.
 
 ---
 
@@ -37,8 +41,9 @@
 
 ## 2. Robustness Key Observations
 
-1. **Graceful Degradation vs. Catastrophic Failure:**
-   - TC-GraphFormer's mask-aware attention fusion and sector gating allow it to handle missing sensors without encountering NaN errors or uncalibrated predictions.
-2. **Sensor Importance Hierarchy:**
-   - Compare the degradation across single-sensor drops (IR, PMW, GPROF, RADAR, ENV) to establish empirical sensor reliance.
-   - When all satellite sensors are dropped and only environmental reanalysis (ENV) is preserved, examine residual forecasting skill.
+1. **Graceful Degradation vs. Feature Poisoning:**
+   - When all four satellite imagery modalities (IR, PMW, GPROF, Radar) are dropped and only synoptic reanalysis (ENV) remains, TC-GraphFormer's major hurricane error degrades by **$+7.99\text{ kt}$** (to $15.67\text{ kt}$).
+   - Under the identical dropout scenario, CNNLSTM major hurricane error degrades by **$+40.18\text{ kt}$** (to $49.88\text{ kt}$) and ConvLSTM collapses by **$+33.89\text{ kt}$** (to $42.85\text{ kt}$).
+   - **Scientific Interpretation:** Because all models were trained with PMW almost always present, this test is out-of-distribution for every architecture. TC-GraphFormer **degrades more gracefully** than naive global pooling or recurrent convolutions; the exact causal mechanism of attention key-padding isolation remains empirically untested.
+2. **Environmental Reanalysis Dependency:**
+   - Dropping synoptic reanalysis (ENV) alone causes the steepest single-sensor performance drop for all three architectures (TC-GraphFormer wind MAE rises from $6.85$ to $18.80\text{ kt}$, major MAE to $32.44\text{ kt}$), highlighting the strong reliance of all models on large-scale thermal and steering fields.

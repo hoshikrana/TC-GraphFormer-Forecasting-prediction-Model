@@ -105,6 +105,15 @@ def build_claims_audit():
         {"claim": "s24_no_temporal_seed42 wind MAE delta vs S24 Ep10", "number": "+0.82 kt [+0.27, +1.26]*", "source_file": "reports/final/ablation_bootstrap_vs_s24_ep10.json", "status": "VERIFIED"},
         {"claim": "s24_no_temporal_seed42 major hurricane MAE delta vs S24 Ep10", "number": "+1.85 kt [+0.79, +4.22]*", "source_file": "reports/final/ablation_bootstrap_vs_s24_ep10.json", "status": "VERIFIED"},
         {"claim": "s24_no_temporal_seed42 dV24h MAE delta vs S24 Ep10", "number": "+0.63 kt [+0.19, +1.21]*", "source_file": "reports/final/ablation_bootstrap_vs_s24_ep10.json", "status": "VERIFIED"},
+        
+        # Primary Model & Present-Only Findings
+        {"claim": "Primary frozen model selection", "number": "S24 3-seed ensemble (seed42 Ep10, seed43 Ep6, seed44 Ep12)", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
+        {"claim": "Tabular GBDT input feature count (no imagery)", "number": "17 scalar causal features", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
+        {"claim": "Persistence 24h future intensity forecast error", "number": "12.09 kt", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
+        {"claim": "Tabular GBDT 24h future intensity forecast error", "number": "12.55 kt", "source_file": "reports/final/baseline_comparison.md", "status": "VERIFIED"},
+        {"claim": "Present-only masking mean validation loss across epochs 6-15", "number": "17.51 +- 0.42", "source_file": "reports/canonical/s24_present_only_comparison.json", "status": "VERIFIED"},
+        {"claim": "Present-only ensemble RI PR-AUC vs baseline ensemble", "number": "0.5943 vs 0.6015 (delta -0.0072)", "source_file": "reports/canonical/s24_present_only_ensemble_vs_baseline_ensemble_bootstrap.json", "status": "VERIFIED"},
+        {"claim": "Present-only ensemble +24h track displacement degradation", "number": "+1.57 km [+0.77, +2.72]*", "source_file": "reports/canonical/s24_present_only_ensemble_vs_baseline_ensemble_bootstrap.json", "status": "VERIFIED"},
     ]
 
     df = pd.DataFrame(claims)
