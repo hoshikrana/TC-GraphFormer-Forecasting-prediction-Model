@@ -1,0 +1,439 @@
+{
+  "schema_version": "1.0.0",
+  "sample_id": "SMP_EP072014_SSMIS_F17_20140805171323",
+  "storm_id": "EP072014",
+  "storm_name": "Genevieve",
+  "basin": "EP",
+  "season": 2014,
+  "issue_time_utc": "2014-08-05 17:13:23 UTC",
+  "timestamp_epoch": 1407258803,
+  "partition": "VAL",
+  "prediction_source": "S24_Ep10",
+  "checkpoint_sha256": "352c2dbcfd46d46653904900f9f527547e09769ca165739071ebee41e62da836",
+  "model_input_schema": "v4_pmw_s3s6_recovered_cappi16_grid64",
+  "source_files": [
+    "data/processed/tcprimed_100gb\\2014\\EP\\EP072014\\EP072014_processed.nc",
+    "/overpasses/obs_20140805171323_SSMIS"
+  ],
+  "instrument": "SSMIS",
+  "platform": "F17",
+  "issue_center": {
+    "lat": 11.15,
+    "lon": -172.009995
+  },
+  "history": [
+    {
+      "sample_id": "SMP_EP072014_ATMS_NPP_20140805132124",
+      "observation_id": "EP072014_ATMS_NPP_20140805132124",
+      "timestamp_utc": "2014-08-05 13:21:24 UTC",
+      "timestamp_epoch": 1407244884,
+      "dt_hours": -3.87,
+      "lat": 10.89,
+      "lon": -171.039993,
+      "vmax_kt": 36.0,
+      "pmin_hpa": 1004.0,
+      "stage_raw": "TS",
+      "available_modalities": [
+        "IR",
+        "PMW",
+        "GPROF",
+        "ERA5"
+      ],
+      "instrument": "ATMS",
+      "platform": "NPP"
+    },
+    {
+      "sample_id": "SMP_EP072014_MHS_NOAA18_20140805153941",
+      "observation_id": "EP072014_MHS_NOAA18_20140805153941",
+      "timestamp_utc": "2014-08-05 15:39:41 UTC",
+      "timestamp_epoch": 1407253181,
+      "dt_hours": -1.56,
+      "lat": 11.05,
+      "lon": -171.619995,
+      "vmax_kt": 38.0,
+      "pmin_hpa": 1003.0,
+      "stage_raw": "TS",
+      "available_modalities": [
+        "IR",
+        "PMW",
+        "GPROF",
+        "ERA5"
+      ],
+      "instrument": "MHS",
+      "platform": "NOAA18"
+    },
+    {
+      "sample_id": "SMP_EP072014_SSMIS_F16_20140805163112",
+      "observation_id": "EP072014_SSMIS_F16_20140805163112",
+      "timestamp_utc": "2014-08-05 16:31:12 UTC",
+      "timestamp_epoch": 1407256272,
+      "dt_hours": -0.7,
+      "lat": 11.1,
+      "lon": -171.839996,
+      "vmax_kt": 39.0,
+      "pmin_hpa": 1003.0,
+      "stage_raw": "TS",
+      "available_modalities": [
+        "IR",
+        "PMW",
+        "GPROF",
+        "ERA5"
+      ],
+      "instrument": "SSMIS",
+      "platform": "F16"
+    },
+    {
+      "sample_id": "SMP_EP072014_SSMIS_F17_20140805171323",
+      "observation_id": "EP072014_SSMIS_F17_20140805171323",
+      "timestamp_utc": "2014-08-05 17:13:23 UTC",
+      "timestamp_epoch": 1407258803,
+      "dt_hours": -0.0,
+      "lat": 11.15,
+      "lon": -172.009995,
+      "vmax_kt": 39.0,
+      "pmin_hpa": 1003.0,
+      "stage_raw": "TS",
+      "available_modalities": [
+        "IR",
+        "PMW",
+        "GPROF",
+        "ERA5"
+      ],
+      "instrument": "SSMIS",
+      "platform": "F17"
+    }
+  ],
+  "current_estimates": {
+    "wind_kt": 40.99,
+    "pressure_hpa": 1000.3,
+    "stage_class": 1,
+    "stage_label": "TS",
+    "stage_name": "Tropical Storm (TS/SS)",
+    "stage_probabilities": [
+      0.112,
+      0.8825,
+      0.0035,
+      0.0001,
+      0.0018
+    ]
+  },
+  "forecast": {
+    "horizons_hours": [
+      6,
+      12,
+      18,
+      24
+    ],
+    "intensity_change_kt": [
+      5.43,
+      12.26,
+      19.86,
+      26.82
+    ],
+    "forecast_intensity_kt": [
+      46.42,
+      53.25,
+      60.85,
+      67.81
+    ],
+    "track_displacement_east_north_km": [
+      [
+        -169.79,
+        41.86
+      ],
+      [
+        -328.24,
+        79.67
+      ],
+      [
+        -469.78,
+        120.2
+      ],
+      [
+        -622.18,
+        169.68
+      ]
+    ],
+    "forecast_centers": [
+      {
+        "horizon_hours": 6,
+        "lat": 11.5265,
+        "lon": -173.56633,
+        "dx_east_km": -169.79,
+        "dy_north_km": 41.86
+      },
+      {
+        "horizon_hours": 12,
+        "lat": 11.8665,
+        "lon": -175.01872,
+        "dx_east_km": -328.24,
+        "dy_north_km": 79.67
+      },
+      {
+        "horizon_hours": 18,
+        "lat": 12.231,
+        "lon": -176.316109,
+        "dx_east_km": -469.78,
+        "dy_north_km": 120.2
+      },
+      {
+        "horizon_hours": 24,
+        "lat": 12.676,
+        "lon": -177.713043,
+        "dx_east_km": -622.18,
+        "dy_north_km": 169.68
+      }
+    ],
+    "ri_probability_next_24h": 0.6435
+  },
+  "observed_outcomes": {
+    "available": true,
+    "current_wind_kt": 39.0,
+    "current_pressure_hpa": 1003.0,
+    "current_stage_raw": "TS",
+    "current_stage_class": 1,
+    "current_stage_label": "TS",
+    "intensity_change_kt": [
+      5.0,
+      14.0,
+      24.0,
+      34.0
+    ],
+    "future_intensity_kt": [
+      44.0,
+      53.0,
+      63.0,
+      73.0
+    ],
+    "track_displacement_east_north_km": [
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ]
+    ],
+    "observed_centers": [
+      {
+        "horizon_hours": 6,
+        "lat": null,
+        "lon": null,
+        "dx_east_km": null,
+        "dy_north_km": null
+      },
+      {
+        "horizon_hours": 12,
+        "lat": null,
+        "lon": null,
+        "dx_east_km": null,
+        "dy_north_km": null
+      },
+      {
+        "horizon_hours": 18,
+        "lat": null,
+        "lon": null,
+        "dx_east_km": null,
+        "dy_north_km": null
+      },
+      {
+        "horizon_hours": 24,
+        "lat": null,
+        "lon": null,
+        "dx_east_km": null,
+        "dy_north_km": null
+      }
+    ],
+    "track_error_model_km": [
+      174.88,
+      337.77,
+      484.91,
+      644.91
+    ],
+    "track_error_causal_velocity_km": [
+      170.53,
+      341.07,
+      511.6,
+      682.14
+    ],
+    "ri_observed_next_24h": 1.0
+  },
+  "validity": {
+    "wind": true,
+    "pressure": true,
+    "stage": true,
+    "ri": true,
+    "delta_v_horizons": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "track_horizons": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "sensor_availability": {
+    "modalities": [
+      "IR",
+      "PMW",
+      "GPROF",
+      "ERA5"
+    ],
+    "has_ir": true,
+    "has_pmw": true,
+    "has_gprof": true,
+    "has_radar": false,
+    "has_causal_env": true
+  },
+  "geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -172.009995,
+            11.15
+          ]
+        },
+        "properties": {
+          "feature_type": "issue_center",
+          "sample_id": "SMP_EP072014_SSMIS_F17_20140805171323",
+          "storm_id": "EP072014",
+          "timestamp_utc": "2014-08-05 17:13:23 UTC",
+          "estimated_vmax_kt": 40.99,
+          "observed_vmax_kt": 39.0
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              -172.009995,
+              11.15
+            ],
+            [
+              -173.56633,
+              11.5265
+            ],
+            [
+              -175.01872,
+              11.8665
+            ],
+            [
+              -176.316109,
+              12.231
+            ],
+            [
+              -177.713043,
+              12.676
+            ]
+          ]
+        },
+        "properties": {
+          "feature_type": "forecast_track",
+          "model": "S24_Ep10",
+          "horizons": [
+            6,
+            12,
+            18,
+            24
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -173.56633,
+            11.5265
+          ]
+        },
+        "properties": {
+          "feature_type": "forecast_horizon_center",
+          "horizon_hours": 6,
+          "intensity_change_kt": 5.43,
+          "forecast_intensity_kt": 46.42,
+          "dx_east_km": -169.79,
+          "dy_north_km": 41.86
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -175.01872,
+            11.8665
+          ]
+        },
+        "properties": {
+          "feature_type": "forecast_horizon_center",
+          "horizon_hours": 12,
+          "intensity_change_kt": 12.26,
+          "forecast_intensity_kt": 53.25,
+          "dx_east_km": -328.24,
+          "dy_north_km": 79.67
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -176.316109,
+            12.231
+          ]
+        },
+        "properties": {
+          "feature_type": "forecast_horizon_center",
+          "horizon_hours": 18,
+          "intensity_change_kt": 19.86,
+          "forecast_intensity_kt": 60.85,
+          "dx_east_km": -469.78,
+          "dy_north_km": 120.2
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -177.713043,
+            12.676
+          ]
+        },
+        "properties": {
+          "feature_type": "forecast_horizon_center",
+          "horizon_hours": 24,
+          "intensity_change_kt": 26.82,
+          "forecast_intensity_kt": 67.81,
+          "dx_east_km": -622.18,
+          "dy_north_km": 169.68
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "exporter_version": "1.0.0",
+    "canonical_metrics_source": "reports/canonical/val_table.csv",
+    "prediction_npz": "reports/canonical/s24_ep10_val_predictions.npz"
+  }
+}

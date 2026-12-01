@@ -1,7 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
-# Source code
+# Source code and data assets (canonical LF for cross-platform SHA-256 manifest parity)
 *.py text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=crlf
@@ -11,11 +11,15 @@
 *.csv text eol=lf
 *.md text eol=lf
 *.toml text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
 
 # Binaries
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.webp binary
 *.gz binary
 *.pt binary
-
+*.safetensors binary

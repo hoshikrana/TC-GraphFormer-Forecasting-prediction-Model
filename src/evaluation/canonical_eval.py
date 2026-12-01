@@ -79,12 +79,20 @@ def _compute_canonical_pr_auc(y_true: np.ndarray, y_prob: np.ndarray) -> float:
     n_pos = int(np.sum(pos_mask))
     if n_pos == 0 or len(y_true) == 0:
         return float("nan")
+    # Tie-grouped Average Precision (matches sklearn.metrics.average_precision_score)
+    # so constant/tied predictions yield exact prevalence (positives / valid) rather
+    # than an array-order mergesort artifact.
     order = np.argsort(-y_prob, kind="mergesort")
     y_sorted = y_true[order]
-    tps = np.cumsum(y_sorted == 1.0)
-    fps = np.cumsum(y_sorted == 0.0)
-    prec_curve = tps / np.maximum(1.0, tps + fps)
-    return float(np.sum(prec_curve[y_sorted == 1.0]) / float(n_pos))
+    p_sorted = y_prob[order]
+    distinct_idx = np.where(np.diff(p_sorted))[0]
+    threshold_idxs = np.r_[distinct_idx, y_sorted.size - 1]
+    tps = np.cumsum(y_sorted == 1.0)[threshold_idxs]
+    fps = (1 + threshold_idxs) - tps
+    prec = tps / np.maximum(1.0, tps + fps)
+    rec = tps / float(n_pos)
+    rec_prev = np.r_[0.0, rec[:-1]]
+    return float(np.sum((rec - rec_prev) * prec))
 
 
 def _compute_balanced_stage_acc_pct(y_true: np.ndarray, y_pred: np.ndarray) -> float:
@@ -100,11 +108,32 @@ def _compute_balanced_stage_acc_pct(y_true: np.ndarray, y_pred: np.ndarray) -> f
     return float(np.mean(recalls) * 100.0) if recalls else float("nan")
 
 
+class _RAMCachedLoader:
+    """Caches collated batches in RAM after the first full pass for fast repeated evaluation."""
+    def __init__(self, loader: DataLoader):
+        self._loader = loader
+        self._cached: Optional[List[Dict[str, Any]]] = None
+
+    def __iter__(self):
+        if self._cached is None:
+            buf: List[Dict[str, Any]] = []
+            for batch in self._loader:
+                buf.append(batch)
+                yield batch
+            self._cached = buf
+        else:
+            for batch in self._cached:
+                yield batch
+
+    def __len__(self):
+        return len(self._cached) if self._cached is not None else len(self._loader)
+
+
 def _get_cached_dataloader(
     sample_index_csv: str,
     partition: str,
     batch_size: int = 32,
-) -> Tuple[TCPRIMEDSequenceDataset, DataLoader]:
+) -> Tuple[TCPRIMEDSequenceDataset, Any]:
     key = (os.path.abspath(sample_index_csv), partition, int(batch_size))
     if key not in _DATASET_LOADER_CACHE:
         dataset = TCPRIMEDSequenceDataset(
@@ -115,7 +144,7 @@ def _get_cached_dataloader(
             max_history_hours=72.0,
             disk_cache_dir=DEFAULT_DISK_CACHE_DIR,
         )
-        loader = DataLoader(
+        raw_loader = DataLoader(
             dataset,
             batch_size=batch_size,
             shuffle=False,
@@ -123,6 +152,7 @@ def _get_cached_dataloader(
             collate_fn=collate_sequence_batch,
             pin_memory=torch.cuda.is_available(),
         )
+        loader: Any = _RAMCachedLoader(raw_loader) if partition == "VAL" else raw_loader
         _DATASET_LOADER_CACHE[key] = (dataset, loader)
     return _DATASET_LOADER_CACHE[key]
 
@@ -276,7 +306,7 @@ def evaluate(
             gprof = batch["gprof"].to(device)
             radar = batch["radar"].to(device)
             env = batch["env"].to(device)
-            masks = batch["modality_masks"].to(device)
+            masks = batch["modality_masks"].to(device).clone()
             dt = batch["delta_times_hours"].to(device) if batch.get("delta_times_hours") is not None else None
             pad_m = batch["seq_pad_mask"].to(device) if batch.get("seq_pad_mask") is not None else None
             ch_m = {k: v.to(device) for k, v in batch["channel_masks"].items()} if batch.get("channel_masks") else None

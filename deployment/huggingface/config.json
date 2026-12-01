@@ -1,0 +1,70 @@
+{
+  "architecture": "TCGraphFormer",
+  "d_model": 128,
+  "num_stages": 5,
+  "input_channels": 4,
+  "modalities": [
+    "IR",
+    "PMW",
+    "RADAR",
+    "ENVIRONMENT"
+  ],
+  "tasks": {
+    "vmax": {
+      "type": "regression",
+      "target": "vmax_kt",
+      "dim": 1
+    },
+    "pmin": {
+      "type": "regression",
+      "target": "pmin_hpa",
+      "dim": 1
+    },
+    "stage": {
+      "type": "classification",
+      "target": "wmo_stage",
+      "classes": 5
+    },
+    "dv": {
+      "type": "regression",
+      "target": "intensity_change_kt",
+      "dim": 4,
+      "horizons_h": [
+        6,
+        12,
+        18,
+        24
+      ]
+    },
+    "ri": {
+      "type": "binary_classification",
+      "target": "ri_24h",
+      "threshold_kt": 30
+    },
+    "track_delta": {
+      "type": "regression",
+      "target": "displacement_km_xy",
+      "dim": 8,
+      "horizons_h": [
+        6,
+        12,
+        18,
+        24
+      ]
+    }
+  },
+  "spatial_tower": {
+    "type": "PolarSpatialGraphNetwork",
+    "backbone": "ResNet18-Stem",
+    "polar_grid": {
+      "rings": 8,
+      "sectors": 16
+    }
+  },
+  "temporal_tower": {
+    "type": "BidirectionalTransformerTower",
+    "max_seq_len": 4,
+    "nhead": 4,
+    "dim_feedforward": 256
+  }
+}

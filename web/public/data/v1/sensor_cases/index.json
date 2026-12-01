@@ -1,0 +1,1498 @@
+{
+  "schema_version": "1.0.0",
+  "source_dataset": "NOAA TC-PRIMED 100 GB Processed NetCDF-4 Containers (VAL Partition)",
+  "provenance_note": "All imagery is rendered directly from calibrated physical variables in local processed TC-PRIMED NetCDF-4 containers (IRWIN K, PMW K, GPROF mm/hr, Ku-band Radar dBZ, ERA5 PW/MSLP/SST). Hatched areas indicate genuinely unmeasured / out-of-swath pixels. Radar is never synthesized when absent.",
+  "total_png_files": 88,
+  "total_size_kb": 6462.0,
+  "storms": [
+    {
+      "storm_id": "AL131998",
+      "storm_name": "Mitch",
+      "basin": "AL",
+      "season": 1998,
+      "highlight": "Category 5 Atlantic hurricane with TRMM PR Ku-band radar overpasses",
+      "availability_summary": {
+        "total_overpasses": 94,
+        "ir_count": 91,
+        "pmw_count": 94,
+        "gprof_count": 94,
+        "radar_count": 24,
+        "era5_count": 93
+      },
+      "observations": [
+        {
+          "sample_id": "SMP_AL131998_TMI_TRMM_19981025020441",
+          "storm_id": "AL131998",
+          "timestamp_utc": "1998-10-25 02:04:41 UTC",
+          "instrument": "TMI",
+          "platform": "TRMM",
+          "lat": 15.69,
+          "lon": -78.55,
+          "vmax_kt": 102.0,
+          "pmin_hpa": 960.0,
+          "stage_raw": "HU",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981025020441/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 194.0,
+              "value_max": 293.2,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_19981025020441_TMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981025020441/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 168.6,
+              "value_max": 279.1,
+              "valid_coverage_pct": 74.8,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_19981025020441_TMI/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981025020441/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.01,
+              "value_max": 32.18,
+              "valid_coverage_pct": 74.5,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_19981025020441_TMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981025020441/radar.png",
+              "variable": "radar_radiometer/correctedReflectFactor_Ku (col-max)",
+              "units": "dBZ",
+              "value_min": 15.5,
+              "value_max": 49.4,
+              "valid_coverage_pct": 13.4,
+              "spatial_extent": "\u00b1350 km storm-centered (narrow ~250 km swath; hatched = not observed)",
+              "colormap_label": "nipy_spectral (12\u201355 dBZ)",
+              "provenance": "overpasses/obs_19981025020441_TMI/radar_radiometer/correctedReflectFactor_Ku"
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981025020441/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 8.9,
+              "value_max": 71.0,
+              "mean_sst_c": 27.8,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_19981025020441_TMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_AL131998_SSMI_F13_19981026231331",
+          "storm_id": "AL131998",
+          "timestamp_utc": "1998-10-26 23:13:31 UTC",
+          "instrument": "SSMI",
+          "platform": "F13",
+          "lat": 17.17,
+          "lon": -83.71,
+          "vmax_kt": 155.0,
+          "pmin_hpa": 909.0,
+          "stage_raw": "HU",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_SSMI_F13_19981026231331/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 193.0,
+              "value_max": 289.4,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_19981026231331_SSMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_SSMI_F13_19981026231331/pmw.png",
+              "variable": "passive_microwave/S2/TB_85.5H",
+              "units": "K",
+              "value_min": 175.9,
+              "value_max": 287.9,
+              "valid_coverage_pct": 98.6,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_19981026231331_SSMI/passive_microwave/S2/TB_85.5H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_SSMI_F13_19981026231331/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.01,
+              "value_max": 35.01,
+              "valid_coverage_pct": 77.8,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_19981026231331_SSMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_SSMI_F13_19981026231331/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 9.3,
+              "value_max": 75.8,
+              "mean_sst_c": 27.6,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_19981026231331_SSMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_AL131998_TMI_TRMM_19981030085656",
+          "storm_id": "AL131998",
+          "timestamp_utc": "1998-10-30 08:56:56 UTC",
+          "instrument": "TMI",
+          "platform": "TRMM",
+          "lat": 15.31,
+          "lon": -85.98,
+          "vmax_kt": 48.0,
+          "pmin_hpa": 996.0,
+          "stage_raw": "TS",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981030085656/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 185.7,
+              "value_max": 287.0,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_19981030085656_TMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981030085656/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 174.1,
+              "value_max": 285.5,
+              "valid_coverage_pct": 57.5,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_19981030085656_TMI/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981030085656/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.02,
+              "value_max": 32.59,
+              "valid_coverage_pct": 57.8,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_19981030085656_TMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981030085656/radar.png",
+              "variable": "radar_radiometer/correctedReflectFactor_Ku (col-max)",
+              "units": "dBZ",
+              "value_min": 17.4,
+              "value_max": 62.3,
+              "valid_coverage_pct": 8.4,
+              "spatial_extent": "\u00b1350 km storm-centered (narrow ~250 km swath; hatched = not observed)",
+              "colormap_label": "nipy_spectral (12\u201355 dBZ)",
+              "provenance": "overpasses/obs_19981030085656_TMI/radar_radiometer/correctedReflectFactor_Ku"
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981030085656/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 9.2,
+              "value_max": 69.7,
+              "mean_sst_c": 27.5,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_19981030085656_TMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_AL131998_SSMI_F11_19981106231759",
+          "storm_id": "AL131998",
+          "timestamp_utc": "1998-11-06 23:17:59 UTC",
+          "instrument": "SSMI",
+          "platform": "F11",
+          "lat": 38.76,
+          "lon": -58.57,
+          "vmax_kt": 50.0,
+          "pmin_hpa": 990.0,
+          "stage_raw": "EX",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_SSMI_F11_19981106231759/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 225.2,
+              "value_max": 293.0,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_19981106231759_SSMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_SSMI_F11_19981106231759/pmw.png",
+              "variable": "passive_microwave/S2/TB_85.5H",
+              "units": "K",
+              "value_min": 191.5,
+              "value_max": 280.2,
+              "valid_coverage_pct": 60.1,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_19981106231759_SSMI/passive_microwave/S2/TB_85.5H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_SSMI_F11_19981106231759/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.01,
+              "value_max": 7.16,
+              "valid_coverage_pct": 49.7,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_19981106231759_SSMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL131998/SMP_AL131998_SSMI_F11_19981106231759/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 2.6,
+              "value_max": 64.5,
+              "mean_sst_c": 20.9,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_19981106231759_SSMI/environmental_synoptic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "storm_id": "EP072014",
+      "storm_name": "Genevieve",
+      "basin": "EP",
+      "season": 2014,
+      "highlight": "Long-lived antimeridian-crossing Category 5 Pacific cyclone",
+      "availability_summary": {
+        "total_overpasses": 367,
+        "ir_count": 324,
+        "pmw_count": 367,
+        "gprof_count": 367,
+        "radar_count": 46,
+        "era5_count": 365
+      },
+      "observations": [
+        {
+          "sample_id": "SMP_EP072014_MHS_NOAA18_20140728134711",
+          "storm_id": "EP072014",
+          "timestamp_utc": "2014-07-28 13:47:11 UTC",
+          "instrument": "MHS",
+          "platform": "NOAA18",
+          "lat": 12.62,
+          "lon": -145.71,
+          "vmax_kt": 25.0,
+          "pmin_hpa": 1009.0,
+          "stage_raw": "LO",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_MHS_NOAA18_20140728134711/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 189.0,
+              "value_max": 291.2,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20140728134711_MHS/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_MHS_NOAA18_20140728134711/pmw.png",
+              "variable": "passive_microwave/S1/TB_89.0V",
+              "units": "K",
+              "value_min": 191.9,
+              "value_max": 279.1,
+              "valid_coverage_pct": 41.6,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20140728134711_MHS/passive_microwave/S1/TB_89.0V"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_MHS_NOAA18_20140728134711/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 38.31,
+              "valid_coverage_pct": 26.9,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20140728134711_MHS/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_MHS_NOAA18_20140728134711/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 7.2,
+              "value_max": 73.8,
+              "mean_sst_c": 26.4,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20140728134711_MHS/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_EP072014_GMI_GPM_20140802181611",
+          "storm_id": "EP072014",
+          "timestamp_utc": "2014-08-02 18:16:11 UTC",
+          "instrument": "GMI",
+          "platform": "GPM",
+          "lat": 10.67,
+          "lon": -156.85,
+          "vmax_kt": 35.0,
+          "pmin_hpa": 1005.0,
+          "stage_raw": "TS",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_GMI_GPM_20140802181611/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 192.0,
+              "value_max": 295.2,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20140802181611_GMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_GMI_GPM_20140802181611/pmw.png",
+              "variable": "passive_microwave/S1/TB_89.0H",
+              "units": "K",
+              "value_min": 133.3,
+              "value_max": 281.7,
+              "valid_coverage_pct": 53.1,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20140802181611_GMI/passive_microwave/S1/TB_89.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_GMI_GPM_20140802181611/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 41.49,
+              "valid_coverage_pct": 46.0,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20140802181611_GMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Radar swath did not intersect significant precipitating echoes within \u00b1350 km of vortex center."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_GMI_GPM_20140802181611/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 13.5,
+              "value_max": 69.1,
+              "mean_sst_c": 27.5,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20140802181611_GMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_EP072014_TMI_TRMM_20140807123157",
+          "storm_id": "EP072014",
+          "timestamp_utc": "2014-08-07 12:31:57 UTC",
+          "instrument": "TMI",
+          "platform": "TRMM",
+          "lat": 15.15,
+          "lon": 178.59,
+          "vmax_kt": 140.0,
+          "pmin_hpa": 918.0,
+          "stage_raw": "ST",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_TMI_TRMM_20140807123157/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 191.0,
+              "value_max": 293.0,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20140807123157_TMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_TMI_TRMM_20140807123157/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 161.3,
+              "value_max": 268.1,
+              "valid_coverage_pct": 69.7,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20140807123157_TMI/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_TMI_TRMM_20140807123157/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 28.23,
+              "valid_coverage_pct": 70.4,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20140807123157_TMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_TMI_TRMM_20140807123157/radar.png",
+              "variable": "radar_radiometer/correctedReflectFactor_Ku (col-max)",
+              "units": "dBZ",
+              "value_min": 17.3,
+              "value_max": 53.0,
+              "valid_coverage_pct": 6.3,
+              "spatial_extent": "\u00b1350 km storm-centered (narrow ~250 km swath; hatched = not observed)",
+              "colormap_label": "nipy_spectral (12\u201355 dBZ)",
+              "provenance": "overpasses/obs_20140807123157_TMI/radar_radiometer/correctedReflectFactor_Ku"
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_TMI_TRMM_20140807123157/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 27.8,
+              "value_max": 70.0,
+              "mean_sst_c": 28.9,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20140807123157_TMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_EP072014_SSMIS_F18_20140810210619",
+          "storm_id": "EP072014",
+          "timestamp_utc": "2014-08-10 21:06:19 UTC",
+          "instrument": "SSMIS",
+          "platform": "F18",
+          "lat": 32.43,
+          "lon": 170.94,
+          "vmax_kt": 65.0,
+          "pmin_hpa": 974.0,
+          "stage_raw": "TS",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_SSMIS_F18_20140810210619/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 207.8,
+              "value_max": 295.6,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20140810210619_SSMIS/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_SSMIS_F18_20140810210619/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 150.1,
+              "value_max": 267.9,
+              "valid_coverage_pct": 57.7,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20140810210619_SSMIS/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_SSMIS_F18_20140810210619/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 13.01,
+              "valid_coverage_pct": 75.1,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20140810210619_SSMIS/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/EP072014/SMP_EP072014_SSMIS_F18_20140810210619/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 12.3,
+              "value_max": 70.7,
+              "mean_sst_c": 24.6,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20140810210619_SSMIS/environmental_synoptic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "storm_id": "WP102018",
+      "storm_name": "Maria",
+      "basin": "WP",
+      "season": 2018,
+      "highlight": "Category 5 Western Pacific super typhoon with rapid intensification",
+      "availability_summary": {
+        "total_overpasses": 156,
+        "ir_count": 156,
+        "pmw_count": 156,
+        "gprof_count": 156,
+        "radar_count": 8,
+        "era5_count": 154
+      },
+      "observations": [
+        {
+          "sample_id": "SMP_WP102018_MHS_NOAA18_20180704092756",
+          "storm_id": "WP102018",
+          "timestamp_utc": "2018-07-04 09:27:56 UTC",
+          "instrument": "MHS",
+          "platform": "NOAA18",
+          "lat": 12.58,
+          "lon": 145.66,
+          "vmax_kt": 43.0,
+          "pmin_hpa": 995.0,
+          "stage_raw": "TS",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_NOAA18_20180704092756/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 189.0,
+              "value_max": 293.2,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20180704092756_MHS/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_NOAA18_20180704092756/pmw.png",
+              "variable": "passive_microwave/S1/TB_89.0V",
+              "units": "K",
+              "value_min": 207.1,
+              "value_max": 277.0,
+              "valid_coverage_pct": 18.9,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20180704092756_MHS/passive_microwave/S1/TB_89.0V"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_NOAA18_20180704092756/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 10.51,
+              "valid_coverage_pct": 9.5,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20180704092756_MHS/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_NOAA18_20180704092756/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 26.5,
+              "value_max": 66.7,
+              "mean_sst_c": 29.4,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20180704092756_MHS/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_WP102018_GMI_GPM_20180707234215",
+          "storm_id": "WP102018",
+          "timestamp_utc": "2018-07-07 23:42:15 UTC",
+          "instrument": "GMI",
+          "platform": "GPM",
+          "lat": 19.08,
+          "lon": 138.84,
+          "vmax_kt": 135.0,
+          "pmin_hpa": 920.0,
+          "stage_raw": "ST",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_GMI_GPM_20180707234215/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 193.0,
+              "value_max": 296.5,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20180707234215_GMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_GMI_GPM_20180707234215/pmw.png",
+              "variable": "passive_microwave/S1/TB_89.0H",
+              "units": "K",
+              "value_min": 125.7,
+              "value_max": 286.3,
+              "valid_coverage_pct": 69.4,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20180707234215_GMI/passive_microwave/S1/TB_89.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_GMI_GPM_20180707234215/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 71.19,
+              "valid_coverage_pct": 61.1,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20180707234215_GMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_GMI_GPM_20180707234215/radar.png",
+              "variable": "radar_radiometer/correctedReflectFactor_Ku (col-max)",
+              "units": "dBZ",
+              "value_min": 12.5,
+              "value_max": 66.2,
+              "valid_coverage_pct": 13.1,
+              "spatial_extent": "\u00b1350 km storm-centered (narrow ~250 km swath; hatched = not observed)",
+              "colormap_label": "nipy_spectral (12\u201355 dBZ)",
+              "provenance": "overpasses/obs_20180707234215_GMI/radar_radiometer/correctedReflectFactor_Ku"
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_GMI_GPM_20180707234215/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 27.0,
+              "value_max": 76.6,
+              "mean_sst_c": 28.8,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20180707234215_GMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_WP102018_MHS_METOPA_20180708120035",
+          "storm_id": "WP102018",
+          "timestamp_utc": "2018-07-08 12:00:35 UTC",
+          "instrument": "MHS",
+          "platform": "METOPA",
+          "lat": 20.5,
+          "lon": 136.5,
+          "vmax_kt": 145.0,
+          "pmin_hpa": 910.0,
+          "stage_raw": "ST",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_METOPA_20180708120035/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 194.0,
+              "value_max": 296.0,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20180708120035_MHS/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_METOPA_20180708120035/pmw.png",
+              "variable": "passive_microwave/S1/TB_89.0V",
+              "units": "K",
+              "value_min": 205.0,
+              "value_max": 279.8,
+              "valid_coverage_pct": 53.6,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20180708120035_MHS/passive_microwave/S1/TB_89.0V"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_METOPA_20180708120035/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 32.65,
+              "valid_coverage_pct": 36.7,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20180708120035_MHS/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_METOPA_20180708120035/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 19.8,
+              "value_max": 80.7,
+              "mean_sst_c": 28.6,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20180708120035_MHS/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_WP102018_MHS_METOPB_20180710122056",
+          "storm_id": "WP102018",
+          "timestamp_utc": "2018-07-10 12:20:56 UTC",
+          "instrument": "MHS",
+          "platform": "METOPB",
+          "lat": 25.35,
+          "lon": 123.91,
+          "vmax_kt": 95.0,
+          "pmin_hpa": 953.0,
+          "stage_raw": "TY",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_METOPB_20180710122056/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 200.0,
+              "value_max": 298.2,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20180710122056_MHS/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_METOPB_20180710122056/pmw.png",
+              "variable": "passive_microwave/S1/TB_89.0V",
+              "units": "K",
+              "value_min": 204.0,
+              "value_max": 288.4,
+              "valid_coverage_pct": 22.9,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20180710122056_MHS/passive_microwave/S1/TB_89.0V"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_METOPB_20180710122056/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 25.33,
+              "valid_coverage_pct": 12.2,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20180710122056_MHS/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP102018/SMP_WP102018_MHS_METOPB_20180710122056/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 28.4,
+              "value_max": 86.7,
+              "mean_sst_c": 27.7,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20180710122056_MHS/environmental_synoptic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "storm_id": "AL122008",
+      "storm_name": "Laura",
+      "basin": "AL",
+      "season": 2008,
+      "highlight": "North Atlantic cyclone with TRMM PR Ku-band radar and AMSR-E swaths",
+      "availability_summary": {
+        "total_overpasses": 128,
+        "ir_count": 56,
+        "pmw_count": 128,
+        "gprof_count": 128,
+        "radar_count": 7,
+        "era5_count": 125
+      },
+      "observations": [
+        {
+          "sample_id": "SMP_AL122008_SSMIS_F17_20080928092230",
+          "storm_id": "AL122008",
+          "timestamp_utc": "2008-09-28 09:22:30 UTC",
+          "instrument": "SSMIS",
+          "platform": "F17",
+          "lat": 37.09,
+          "lon": -41.9,
+          "vmax_kt": 52.0,
+          "pmin_hpa": 995.0,
+          "stage_raw": "EX",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_SSMIS_F17_20080928092230/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 215.5,
+              "value_max": 290.1,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20080928092230_SSMIS/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_SSMIS_F17_20080928092230/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 152.4,
+              "value_max": 251.2,
+              "valid_coverage_pct": 37.7,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20080928092230_SSMIS/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_SSMIS_F17_20080928092230/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 9.45,
+              "valid_coverage_pct": 44.9,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20080928092230_SSMIS/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_SSMIS_F17_20080928092230/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 9.8,
+              "value_max": 46.0,
+              "mean_sst_c": 22.3,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20080928092230_SSMIS/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_AL122008_TMI_TRMM_20080929013037",
+          "storm_id": "AL122008",
+          "timestamp_utc": "2008-09-29 01:30:37 UTC",
+          "instrument": "TMI",
+          "platform": "TRMM",
+          "lat": 36.76,
+          "lon": -46.07,
+          "vmax_kt": 50.0,
+          "pmin_hpa": 995.0,
+          "stage_raw": "EX",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929013037/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 207.0,
+              "value_max": 291.5,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20080929013037_TMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929013037/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 147.0,
+              "value_max": 259.1,
+              "valid_coverage_pct": 70.6,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20080929013037_TMI/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929013037/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 29.55,
+              "valid_coverage_pct": 68.1,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20080929013037_TMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929013037/radar.png",
+              "variable": "radar_radiometer/correctedReflectFactor_Ku (col-max)",
+              "units": "dBZ",
+              "value_min": 15.7,
+              "value_max": 52.2,
+              "valid_coverage_pct": 12.1,
+              "spatial_extent": "\u00b1350 km storm-centered (narrow ~250 km swath; hatched = not observed)",
+              "colormap_label": "nipy_spectral (12\u201355 dBZ)",
+              "provenance": "overpasses/obs_20080929013037_TMI/radar_radiometer/correctedReflectFactor_Ku"
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929013037/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 9.2,
+              "value_max": 52.8,
+              "mean_sst_c": 22.7,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20080929013037_TMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_AL122008_TMI_TRMM_20080929030823",
+          "storm_id": "AL122008",
+          "timestamp_utc": "2008-09-29 03:08:23 UTC",
+          "instrument": "TMI",
+          "platform": "TRMM",
+          "lat": 36.84,
+          "lon": -46.45,
+          "vmax_kt": 50.0,
+          "pmin_hpa": 995.0,
+          "stage_raw": "SS",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929030823/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 208.0,
+              "value_max": 292.2,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20080929030823_TMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929030823/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 143.4,
+              "value_max": 267.7,
+              "valid_coverage_pct": 66.6,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20080929030823_TMI/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929030823/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 31.38,
+              "valid_coverage_pct": 63.9,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20080929030823_TMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929030823/radar.png",
+              "variable": "radar_radiometer/correctedReflectFactor_Ku (col-max)",
+              "units": "dBZ",
+              "value_min": 16.6,
+              "value_max": 45.2,
+              "valid_coverage_pct": 11.6,
+              "spatial_extent": "\u00b1350 km storm-centered (narrow ~250 km swath; hatched = not observed)",
+              "colormap_label": "nipy_spectral (12\u201355 dBZ)",
+              "provenance": "overpasses/obs_20080929030823_TMI/radar_radiometer/correctedReflectFactor_Ku"
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_TMI_TRMM_20080929030823/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 9.2,
+              "value_max": 52.8,
+              "mean_sst_c": 22.7,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20080929030823_TMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_AL122008_MHS_NOAA18_20081001150451",
+          "storm_id": "AL122008",
+          "timestamp_utc": "2008-10-01 15:04:51 UTC",
+          "instrument": "MHS",
+          "platform": "NOAA18",
+          "lat": 46.59,
+          "lon": -46.55,
+          "vmax_kt": 40.0,
+          "pmin_hpa": 995.0,
+          "stage_raw": "LO",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_MHS_NOAA18_20081001150451/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 219.2,
+              "value_max": 289.0,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20081001150451_MHS/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_MHS_NOAA18_20081001150451/pmw.png",
+              "variable": "passive_microwave/S1/TB_89.0V",
+              "units": "K",
+              "value_min": 246.0,
+              "value_max": 273.0,
+              "valid_coverage_pct": 13.3,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20081001150451_MHS/passive_microwave/S1/TB_89.0V"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_MHS_NOAA18_20081001150451/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.01,
+              "value_max": 5.45,
+              "valid_coverage_pct": 5.3,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20081001150451_MHS/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/AL122008/SMP_AL122008_MHS_NOAA18_20081001150451/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 2.9,
+              "value_max": 51.0,
+              "mean_sst_c": 17.2,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20081001150451_MHS/environmental_synoptic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "storm_id": "WP262003",
+      "storm_name": "Lupit",
+      "basin": "WP",
+      "season": 2003,
+      "highlight": "Category 5 Western Pacific super typhoon with TRMM PR Ku-band radar",
+      "availability_summary": {
+        "total_overpasses": 153,
+        "ir_count": 153,
+        "pmw_count": 153,
+        "gprof_count": 153,
+        "radar_count": 26,
+        "era5_count": 152
+      },
+      "observations": [
+        {
+          "sample_id": "SMP_WP262003_SSMI_F14_20031118083402",
+          "storm_id": "WP262003",
+          "timestamp_utc": "2003-11-18 08:34:02 UTC",
+          "instrument": "SSMI",
+          "platform": "F14",
+          "lat": 10.9,
+          "lon": 164.81,
+          "vmax_kt": 22.0,
+          "pmin_hpa": 1003.0,
+          "stage_raw": "TD",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_SSMI_F14_20031118083402/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 184.0,
+              "value_max": 296.5,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20031118083402_SSMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_SSMI_F14_20031118083402/pmw.png",
+              "variable": "passive_microwave/S2/TB_85.5H",
+              "units": "K",
+              "value_min": 99.9,
+              "value_max": 281.6,
+              "valid_coverage_pct": 98.8,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20031118083402_SSMI/passive_microwave/S2/TB_85.5H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_SSMI_F14_20031118083402/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.01,
+              "value_max": 30.96,
+              "valid_coverage_pct": 77.7,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20031118083402_SSMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_SSMI_F14_20031118083402/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 17.4,
+              "value_max": 67.3,
+              "mean_sst_c": 28.8,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20031118083402_SSMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_WP262003_TMI_TRMM_20031125174154",
+          "storm_id": "WP262003",
+          "timestamp_utc": "2003-11-25 17:41:54 UTC",
+          "instrument": "TMI",
+          "platform": "TRMM",
+          "lat": 12.19,
+          "lon": 137.12,
+          "vmax_kt": 120.0,
+          "pmin_hpa": 922.0,
+          "stage_raw": "TY",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031125174154/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 186.8,
+              "value_max": 287.2,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20031125174154_TMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031125174154/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 167.8,
+              "value_max": 273.0,
+              "valid_coverage_pct": 83.9,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20031125174154_TMI/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031125174154/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 33.06,
+              "valid_coverage_pct": 84.7,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20031125174154_TMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031125174154/radar.png",
+              "variable": "radar_radiometer/correctedReflectFactor_Ku (col-max)",
+              "units": "dBZ",
+              "value_min": 16.5,
+              "value_max": 67.1,
+              "valid_coverage_pct": 28.7,
+              "spatial_extent": "\u00b1350 km storm-centered (narrow ~250 km swath; hatched = not observed)",
+              "colormap_label": "nipy_spectral (12\u201355 dBZ)",
+              "provenance": "overpasses/obs_20031125174154_TMI/radar_radiometer/correctedReflectFactor_Ku"
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031125174154/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 22.8,
+              "value_max": 74.6,
+              "mean_sst_c": 28.5,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20031125174154_TMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_WP262003_SSMI_F13_20031127094036",
+          "storm_id": "WP262003",
+          "timestamp_utc": "2003-11-27 09:40:36 UTC",
+          "instrument": "SSMI",
+          "platform": "F13",
+          "lat": 14.81,
+          "lon": 134.0,
+          "vmax_kt": 143.0,
+          "pmin_hpa": 894.0,
+          "stage_raw": "ST",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_SSMI_F13_20031127094036/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 193.0,
+              "value_max": 284.5,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20031127094036_SSMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_SSMI_F13_20031127094036/pmw.png",
+              "variable": "passive_microwave/S2/TB_85.5H",
+              "units": "K",
+              "value_min": 174.7,
+              "value_max": 280.4,
+              "valid_coverage_pct": 65.1,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20031127094036_SSMI/passive_microwave/S2/TB_85.5H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_SSMI_F13_20031127094036/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.01,
+              "value_max": 27.59,
+              "valid_coverage_pct": 54.1,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20031127094036_SSMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": false,
+              "reason": "Not observed \u2014 spaceborne Ku-band precipitation radar (TRMM PR / GPM DPR) did not cover this overpass."
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_SSMI_F13_20031127094036/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 14.2,
+              "value_max": 73.7,
+              "mean_sst_c": 27.8,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20031127094036_SSMI/environmental_synoptic"
+            }
+          }
+        },
+        {
+          "sample_id": "SMP_WP262003_TMI_TRMM_20031129171542",
+          "storm_id": "WP262003",
+          "timestamp_utc": "2003-11-29 17:15:42 UTC",
+          "instrument": "TMI",
+          "platform": "TRMM",
+          "lat": 20.98,
+          "lon": 131.6,
+          "vmax_kt": 101.0,
+          "pmin_hpa": 943.0,
+          "stage_raw": "TY",
+          "modalities": {
+            "irwin": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031129171542/irwin.png",
+              "variable": "infrared/IRWIN",
+              "units": "K",
+              "value_min": 195.5,
+              "value_max": 283.8,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "\u00b1400 km storm-centered",
+              "colormap_label": "inferno_r (190\u2013300 K; cold convective tops bright)",
+              "provenance": "overpasses/obs_20031129171542_TMI/infrared/IRWIN"
+            },
+            "pmw": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031129171542/pmw.png",
+              "variable": "passive_microwave/S2/TB_37.0H",
+              "units": "K",
+              "value_min": 163.0,
+              "value_max": 280.0,
+              "valid_coverage_pct": 78.1,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "turbo (140\u2013295 K)",
+              "provenance": "overpasses/obs_20031129171542_TMI/passive_microwave/S2/TB_37.0H"
+            },
+            "gprof": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031129171542/gprof.png",
+              "variable": "GPROF/surfacePrecipitation",
+              "units": "mm/hr",
+              "value_min": 0.0,
+              "value_max": 36.07,
+              "valid_coverage_pct": 77.7,
+              "spatial_extent": "\u00b1500 km storm-centered (hatched = out of swath)",
+              "colormap_label": "YlGnBu log-scale (0.2\u201335 mm/hr)",
+              "provenance": "overpasses/obs_20031129171542_TMI/GPROF/surfacePrecipitation"
+            },
+            "radar": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031129171542/radar.png",
+              "variable": "radar_radiometer/correctedReflectFactor_Ku (col-max)",
+              "units": "dBZ",
+              "value_min": 16.6,
+              "value_max": 68.3,
+              "valid_coverage_pct": 23.0,
+              "spatial_extent": "\u00b1350 km storm-centered (narrow ~250 km swath; hatched = not observed)",
+              "colormap_label": "nipy_spectral (12\u201355 dBZ)",
+              "provenance": "overpasses/obs_20031129171542_TMI/radar_radiometer/correctedReflectFactor_Ku"
+            },
+            "era5": {
+              "available": true,
+              "image_url": "/data/v1/sensor_cases/WP262003/SMP_WP262003_TMI_TRMM_20031129171542/era5.png",
+              "variable": "environmental_synoptic/precipitable_water + pressure_msl",
+              "units": "kg/m\u00b2 (shading), hPa (contours)",
+              "value_min": 3.5,
+              "value_max": 80.9,
+              "mean_sst_c": 26.1,
+              "valid_coverage_pct": 100.0,
+              "spatial_extent": "30\u00b0 \u00d7 30\u00b0 synoptic box (0.25\u00b0 ERA5 grid)",
+              "colormap_label": "viridis (15\u201375 kg/m\u00b2 PW) + MSLP isobars (hPa)",
+              "provenance": "overpasses/obs_20031129171542_TMI/environmental_synoptic"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

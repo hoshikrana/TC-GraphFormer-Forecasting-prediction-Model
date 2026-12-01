@@ -30,7 +30,7 @@ from src.evaluation.canonical_eval import (
 )
 from src.training.losses import MultiTaskLoss
 
-REPO_ROOT = Path("D:/Enjula uchoi/TC-GraphFormer-verified")
+REPO_ROOT = Path(__file__).resolve().parents[2]
 CANONICAL_DIR = REPO_ROOT / "reports/canonical"
 REPORTS_DIR = REPO_ROOT / "reports/phase2e4_100gb"
 CONFIGS_DIR = REPO_ROOT / "configs"

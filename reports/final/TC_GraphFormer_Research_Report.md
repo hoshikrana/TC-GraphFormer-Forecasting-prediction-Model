@@ -12,11 +12,11 @@
 
 ## Abstract
 
-Tropical cyclones (TCs) present complex, non-linear multi-scale atmospheric dynamics that challenge both traditional numerical weather prediction (NWP) and data-driven deep learning models. This report documents the design, controlled empirical optimization, loss verification, and rigorous canonical evaluation of **TC-GraphFormer**, a multimodal spatio-temporal neural architecture that integrates five distinct remote sensing and atmospheric reanalysis modalities (infrared, passive microwave, GPROF precipitation/latent heating, spaceborne radar, and ERA5 environmental fields) into an aligned polar coordinate framework. Across the NOAA TC-PRIMED 100 GB expansion dataset (109 storms; 13,789 observation sequences across 1988–2022), TC-GraphFormer processes irregular observation histories ($\le 4$ frames, $\le 72.0\text{ h}$) via a continuous-time temporal transformer, simultaneously optimizing six downstream forecasting heads: current intensity ($V_{\max}$), central pressure ($P_{\min}$), 5-class life stage, multi-horizon intensity change ($\Delta V$ at +6, +12, +18, +24h), rapid intensification (RI, $\ge 30\text{ kt} / 24\text{ h}$), and +24h storm-centered track displacement.
+Tropical cyclones (TCs) present complex, non-linear multi-scale atmospheric dynamics that challenge both traditional numerical weather prediction (NWP) and data-driven deep learning models. This report documents the design, controlled empirical optimization, loss verification, and rigorous canonical evaluation of **TC-GraphFormer**, a multimodal spatio-temporal neural architecture that integrates five distinct remote sensing and atmospheric reanalysis modalities (infrared, passive microwave, GPROF precipitation/latent heating, spaceborne radar, and ERA5 environmental fields) into an aligned polar coordinate framework. Across the NOAA TC-PRIMED 100 GB expansion dataset (109 storms; 13,789 observation sequences spanning seasons 1997–2025), TC-GraphFormer processes irregular observation histories ($\le 4$ frames, $\le 72.0\text{ h}$) via a continuous-time temporal transformer, simultaneously optimizing six downstream forecasting heads: current intensity ($V_{\max}$), central pressure ($P_{\min}$), 5-class life stage, multi-horizon intensity change ($\Delta V$ at +6, +12, +18, +24h), rapid intensification (RI, $\ge 30\text{ kt} / 24\text{ h}$), and +24h storm-centered track displacement.
 
-Through systematic controlled experimentation, we analyze the genuine generalization gap arising from storm-disjoint partitioning (75 training storms / 10,545 sequences vs. 17 validation storms / 1,815 sequences). The primary frozen model is the **TC-GraphFormer S24 3-Seed Ensemble** (combining best-validation checkpoints Seed 42 Ep10, Seed 43 Ep6, and Seed 44 Ep12, yielding global validation loss $15.2303$, wind MAE $6.86\text{ kt}$, pressure MAE $5.51\text{ hPa}$, and RI PR-AUC $0.6015$), with **S24 Epoch 10** reported as the single-seed reference ($15.9896$ loss, $6.85\text{ kt}$ wind MAE). In architectural ablations, the causal temporal transformer tower is the only component exhibiting statistically significant degradation upon removal (`no_temporal`, validation loss $17.84$, wind MAE $7.67\text{ kt}$ vs. the 3-seed baseline $16.76 \pm 0.67$), whereas removing the spatial polar graph (`no_graph`, loss $16.49$) or cross-modal attention fusion (`no_fusion`, loss $16.07$) produced validation losses fully within baseline seed noise.
+Through systematic controlled experimentation, we analyze the genuine generalization gap arising from storm-disjoint partitioning (75 training storms / 10,545 sequences, 1997–2025 vs. 17 validation storms / 1,815 sequences, 1998–2021). The primary frozen model is the **TC-GraphFormer S24 3-Seed Ensemble** (combining best-validation checkpoints Seed 42 Ep10, Seed 43 Ep6, and Seed 44 Ep12, yielding global validation loss $15.2303$, wind MAE $6.86\text{ kt}$, pressure MAE $5.51\text{ hPa}$, and RI PR-AUC $0.6015$), with **S24 Epoch 10** reported as the single-seed reference ($15.9896$ loss, $6.85\text{ kt}$ wind MAE). In architectural ablations, the causal temporal transformer tower is the only component exhibiting statistically significant degradation upon removal (`no_temporal`, validation loss $17.84$, wind MAE $7.67\text{ kt}$ vs. the 3-seed baseline $16.76 \pm 0.67$), whereas removing the spatial polar graph (`no_graph`, loss $16.49$) or cross-modal attention fusion (`no_fusion`, loss $16.07$) produced validation losses fully within baseline seed noise.
 
-Following validation development, the strictly quarantined `FINAL_TEST` partition (17 storms, 1,429 observations) was evaluated **strictly once out-of-sample with zero post-hoc tuning or model development**. The primary TC-GraphFormer S24 3-Seed Ensemble achieves the lowest global test loss ($16.1952$ vs. CNNLSTM $17.6146$ and ConvLSTM $20.2013$). Paired storm-cluster bootstrap analysis ($N=2000$, seed 0) confirms that statistically significant gains are achieved **strictly for central pressure estimation** ($\Delta = -1.14\text{ hPa}$ vs. CNNLSTM, 95% CI $[-2.44, -0.20]$; $\Delta = -0.91\text{ hPa}$ vs. ConvLSTM, 95% CI $[-2.06, -0.16]$) and overall wind MAE vs. ConvLSTM ($\Delta = -2.00\text{ kt}$, 95% CI $[-3.47, -0.74]$). Advantages in full-sample wind MAE vs. CNNLSTM ($-0.76\text{ kt}$, 95% CI $[-1.86, +0.17]$) and major hurricane MAE ($-1.97\text{ kt}$, 95% CI $[-5.88, +0.24]$) have bootstrap intervals crossing zero and are **not statistically significant**. In Rapid Intensification (RI) forecasting, standard baselines match or exceed TC-GraphFormer (CNNLSTM PR-AUC $0.3698$ and Tabular GBDT $0.3363$ vs. TC-GraphFormer $0.3222$, $\Delta = -0.0476$, 95% CI $[-0.2183, +0.1361]$). Across all models, the test cohort experienced a sharp increase in RI prevalence ($9.56\%$ on TEST vs. $5.07\%$ on VAL).
+Following validation development, the strictly quarantined `FINAL_TEST` partition (17 storms, 1,429 observations, 1998–2019) was evaluated **strictly once out-of-sample with zero post-hoc tuning or model development**. The primary TC-GraphFormer S24 3-Seed Ensemble achieves the lowest global test loss ($16.1952$ vs. CNNLSTM $17.6146$ and ConvLSTM $20.2013$). Paired storm-cluster bootstrap analysis ($N=2000$, seed 0) confirms that statistically significant gains are achieved **strictly for central pressure estimation** ($\Delta = -1.14\text{ hPa}$ vs. CNNLSTM, 95% CI $[-2.44, -0.20]$; $\Delta = -0.91\text{ hPa}$ vs. ConvLSTM, 95% CI $[-2.06, -0.16]$) and overall wind MAE vs. ConvLSTM ($\Delta = -2.00\text{ kt}$, 95% CI $[-3.47, -0.74]$). Advantages in full-sample wind MAE vs. CNNLSTM ($-0.76\text{ kt}$, 95% CI $[-1.86, +0.17]$) and major hurricane MAE ($-1.97\text{ kt}$, 95% CI $[-5.88, +0.24]$) have bootstrap intervals crossing zero and are **not statistically significant**. In Rapid Intensification (RI) forecasting, standard baselines match or exceed TC-GraphFormer (CNNLSTM PR-AUC $0.3698$ and Tabular GBDT $0.3363$ vs. TC-GraphFormer $0.3222$, $\Delta = -0.0476$, 95% CI $[-0.2183, +0.1361]$). On scored observations with valid +24h intensity labels, RI prevalence increased modestly from $5.84\%$ ($92 / 1,576$) on VAL to $7.09\%$ ($87 / 1,227$) on TEST (chance PR-AUC $0.0584 \to 0.0709$). On +24h track error ($n=219$), the primary ensemble records $186.76\text{ km}$ member-averaged ($186.54\text{ km}$ averaged-vector tangent-plane; $185.19\text{ km}$ great-circle geodesic).
 
 ---
 
@@ -37,17 +37,17 @@ Operational TC forecasting requires predicting multiple coupled physical variabl
 6. **Track Displacement ($\Delta x, \Delta y$):** Tangent-plane storm center displacement vector (km) at $\tau \in \{+6, +12, +18, +24\text{ h}\}$.
 
 ### 1.2 NOAA TC-PRIMED 100 GB Expansion Dataset
-Data are curated from the NOAA Tropical Cyclone PRe-conception to Inten-sification Multimodal Earth System Dataset (TC-PRIMED v01r01). The dataset covers global tropical cyclones spanning 1988 through 2022.
+Data are curated from the NOAA Tropical Cyclone PRecipitation, Infrared, Microwave, and Environmental Dataset (TC-PRIMED v01r01). Regenerated directly from `reports/pipeline_100gb/storm_split_manifest.csv`, the 109 storms cover global tropical cyclone seasons **1997 through 2025**.
 
-*Source file:* [reports/pipeline_100gb/data_quality_report.json](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/pipeline_100gb/data_quality_report.json)  
-*Source file:* [reports/pipeline_100gb/storm_split_manifest.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/pipeline_100gb/storm_split_manifest.csv)
+*Source file:* `reports/pipeline_100gb/data_quality_report.json`  
+*Source file:* `reports/pipeline_100gb/storm_split_manifest.csv`
 
-| Dataset Partition | Unique Storms | Total Observations / Sequences | Temporal Span | Basins Represented | Role in Development |
+| Dataset Partition | Unique Storms | Total Observations / Sequences | Season Span (Manifest) | Basins Represented | Role in Development |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **TRAIN** | 75 | 10,545 | 1988–2021 | AL, CP, EP, IO, SH, WP | Optimization & Supervised Training |
-| **VAL** | 17 | 1,815 | 1998–2021 | AL, CP, EP, IO, SH, WP | Hyperparameter Tuning & Model Selection |
-| **FINAL_TEST** | 17 | 1,429 | 1999–2022 | AL, CP, EP, IO, SH, WP | **Reserved (Strictly Unaccessed in Dev)** |
-| **Total Global** | **109** | **13,789** | **1988–2022** | **Global Oceans** | Full Benchmark Expansion |
+| **TRAIN** | 75 | 10,545 | **1997–2025** | AL, CP, EP, IO, SH, WP | Optimization & Supervised Training |
+| **VAL** | 17 | 1,815 | **1998–2021** | AL, CP, EP, IO, SH, WP | Hyperparameter Tuning & Model Selection |
+| **FINAL_TEST** | 17 | 1,429 | **1998–2019** | AL, CP, EP, IO, SH, WP | **Quarantined Out-of-Sample Test (Evaluated Once)** |
+| **Total Global** | **109** | **13,789** | **1997–2025** | **Global Oceans** | Full Benchmark Expansion |
 
 ### 1.3 The Temporal Autocorrelation Caveat & Storm-Disjoint Splitting
 Observations within the same tropical cyclone lifecycle are temporally autocorrelated due to persistent vortex kinematics and thermodynamic memory. If individual overpasses were randomly partitioned across splits (an observation-level split), satellite passes separated by only 3 to 6 hours would appear simultaneously in training and validation sets, allowing deep models to memorize individual storm identities rather than learning physical principles.
@@ -199,14 +199,14 @@ Analysis of the 1,815 validation sequences reveals severe loss concentration amo
 
 | Storm Identifier | Name & Season | Basin | Total Sequences | Major Hurricane Overpasses ($\ge 96\text{ kt}$) | Peak Wind ($V_{\max}$) | Wind MAE (kt) | Major MAE (kt) | Share of Weighted Wind Loss |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `WP102018` | Typhoon Mangkhut (2018) | WP | 156 | 85 | 145 kt | 9.56 | 8.47 | 28.4% (24.97% of total) |
+| `WP102018` | Super Typhoon Maria (2018) | WP | 156 | 85 | 145 kt | 9.56 | 8.47 | 28.4% (24.97% of total) |
 | `EP072014` | Hurricane Genevieve (2014) | EP | 367 | 56 | 140 kt | 5.01 | 7.55 | 16.8% (21.04% of total) |
-| `WP262003` | Typhoon Nepartak (2003) | WP | 153 | 55 | 143 kt | 7.54 | 6.81 | 12.1% (11.47% of total) |
+| `WP262003` | Super Typhoon Lupit (2003) | WP | 153 | 55 | 143 kt | 7.54 | 6.81 | 12.1% (11.47% of total) |
 | **Top 3 Storms** | — | — | **676** | **196 (80.0%)** | — | — | — | **58.12% of weighted wind loss** |
 | Remaining 14 Storms | — | Global | 1,139 | 49 (20.0%) | $\le 155\text{ kt}$ | 6.64 | 7.82 | 41.88% of weighted wind loss |
 | **Total Validation** | **17 Storms** | — | **1,815** | **245 (100%)** | **155 kt** | **6.85** | **7.68** | **100.0%** |
 
-**Finding:** Out of 245 major-hurricane validation overpasses, 196 (80.0%) belong to just three cyclones (`WP102018`, `EP072014`, `WP262003`). Under quadratic regime weighting (up to $11.0\times$), these three storms contribute **58.12% of the entire validation weighted wind loss** ($8,252.96$ out of $14,199.18$ total weighted wind loss). *Source:* [reports/final/robustness_tables.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/robustness_tables.md). When a model underpredicts Typhoon Mangkhut's peak eyewall, validation loss spikes violently, creating the impression of severe global overfitting when 14 of 17 storms are forecasting accurately.
+**Finding:** Out of 245 major-hurricane validation overpasses, 196 (80.0%) belong to just three cyclones (`WP102018`, `EP072014`, `WP262003`). Under quadratic regime weighting (up to $11.0\times$), these three storms contribute **58.12% of the entire validation weighted wind loss** ($8,252.96$ out of $14,199.18$ total weighted wind loss). *Source:* [reports/final/robustness_tables.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/robustness_tables.md). When a model underpredicts Super Typhoon Maria's peak eyewall, validation loss spikes violently, creating the impression of severe global overfitting when 14 of 17 storms are forecasting accurately.
 
 ### 4.3 Validation Volatility & Refutation of the EMA-Lag Sole Cause Hypothesis
 In unregularized training (S24), validation loss oscillated non-monotonically across epochs ($16.0 \to 18.3 \to 16.0 \to 19.3$). Weight EMA with decay $\beta=0.999$ successfully eradicated this variance, producing a strictly monotonic validation curve ($93.58 \to \dots \to 17.92$).
@@ -261,13 +261,14 @@ To rigorously isolate the contribution of each key architectural component in TC
 3. **No Temporal Transformer (`s24_no_temporal_seed42`):** Bypasses the 2-layer continuous-time causal temporal transformer over $T \le 4$ historical overpasses, retaining only the latest anchor observation ($T=1$). Tests whether convective trend modeling over the prior 72 hours drives forecasting skill.
 
 #### Component Ablation Benchmark Table (VAL Partition)
+*Scored VAL observations (`n`): `1,815` wind, `245` major ($\ge 96\text{ kt}$), `1,604` pressure, `1,549` stage, `1,576` $\Delta V_{24\text{h}}$ & RI (`92` positives, `5.84%`), `270` +24h track.*
 
-| Model Configuration | Ablated Component | Checkpoint Epoch | VAL Loss | Wind MAE (kt) | Major MAE (kt) | Pressure MAE (hPa) | dV24 MAE (kt) | RI PR-AUC | RI Brier | +24h Track (km) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **TC-GraphFormer Full (S24 Seed 42)** | **None (Full Architecture)** | **10** | **15.9896** | **6.85** | **7.68** | 5.75 | **9.86** | **0.5511** | **0.0393** | **212.88** |
-| **TC-GraphFormer (`no_graph`)** | No Spatial Polar Graph (Sector Pooling) | 5 | 16.4930 | 7.21 | 8.47 | 5.64 | 9.98 | 0.4196 | 0.0427 | 214.00 |
-| **TC-GraphFormer (`no_fusion`)** | No Cross-Modal Fusion (Modality Pooling) | 3 | 16.0701 | 7.43 | 7.33 | 6.15 | 10.39 | 0.3831 | 0.0409 | 216.26 |
-| **TC-GraphFormer (`no_temporal`)** | No Temporal Attention (Anchor T=1 Only) | 5 | 17.8388 | 7.67 | 9.53 | **5.28** | 10.49 | 0.4151 | 0.0415 | 213.74 |
+| Model Configuration | Ablated Component | Epoch | `n` (Scored Obs) | VAL Loss | Wind MAE (kt) | Major MAE (kt) | Pressure MAE (hPa) | dV24 MAE (kt) | RI PR-AUC | RI Brier | +24h Track (km) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TC-GraphFormer Full (S24 Seed 42)** | **None (Full Architecture)** | **10** | 1,815 | **15.9896** | **6.85** | **7.68** | 5.75 | **9.86** | **0.5511** | **0.0393** | **212.88** |
+| **TC-GraphFormer (`no_graph`)** | No Spatial Polar Graph (Sector Pooling) | 5 | 1,815 | 16.4930 | 7.21 | 8.47 | 5.64 | 9.98 | 0.4196 | 0.0427 | 214.00 |
+| **TC-GraphFormer (`no_fusion`)** | No Cross-Modal Fusion (Modality Pooling) | 3 | 1,815 | 16.0701 | 7.43 | 7.33 | 6.15 | 10.39 | 0.3831 | 0.0409 | 216.26 |
+| **TC-GraphFormer (`no_temporal`)** | No Temporal Attention (Anchor T=1 Only) | 5 | 1,815 | 17.8388 | 7.67 | 9.53 | **5.28** | 10.49 | 0.4151 | 0.0415 | 213.74 |
 
 #### Paired Storm-Cluster Bootstrap CIs (N=2000, seed 0) vs. Full TC-GraphFormer
 *Deltas defined as $\Delta = \text{Ablation} - \text{Full Model (S24 Ep10)}$. Asterisk (*) denotes statistically significant degradation at $\alpha=0.05$ (95% CI excludes 0).*
@@ -306,21 +307,21 @@ All metrics computed via [canonical_eval.py](file:///D:/Enjula%20uchoi/TC-GraphF
 [reports/canonical/r1_ensembles_bootstrap_summary.json](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/canonical/r1_ensembles_bootstrap_summary.json)  
 [reports/canonical/val_table.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/canonical/val_table.csv)
 
-| Evaluation Metric | S24 Ep 10 (Primary) | S24 Ep 7 (Best RI) | Cross-Arch (Exploratory) | Point Delta (Ens $-$ Ep10) | Bootstrap Mean Delta | 95% Confidence Interval | Statistical Significance |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Composite Rel Err** | 0.5646 | **0.5531** | 0.5487 | $-0.0159$ | $-0.0162$ | $[-0.038, +0.006]$ | Not significant (CI spans 0) |
-| **Wind MAE (kt)** | **6.85** | 7.01 | 6.72 | $-0.129$ | $-0.135$ | $[-0.375, +0.148]$ | **Not significant (CI spans 0)** |
-| **Wind Bias (kt)** | $-0.58$ | $+0.87$ | $-0.15$ | $+0.437$ | $+0.412$ | $[-0.112, +0.813]$ | **Not significant (CI spans 0)** |
-| **Major Hurricane MAE (kt)** | **7.68** | 9.02 | 8.30 | $+0.617$ | $+0.630$ | $[-0.079, +1.295]$ | **Not significant (CI spans 0)** |
-| **Major Hurricane Bias (kt)** | **-2.67** | $-4.68$ | $-4.57$ | $-1.903$ | $-1.942$ | $[-4.303, +0.470]$ | **Not significant (CI spans 0)** |
-| **Central Pressure MAE (hPa)** | 5.75 | 5.45 | **5.44** | $-0.315$ | $-0.308$ | $[-0.675, -0.015]$ | **Statistically Significant ($p < 0.05$)** |
-| **Balanced Stage Accuracy (%)** | **71.42** | 67.31 | 69.71 | $-1.706$ | $-1.554$ | $[-3.892, +0.784]$ | Not significant (CI spans 0) |
-| **Overall Stage Accuracy (%)** | 70.63 | 69.08 | **71.14** | $+0.514$ | $+0.538$ | $[-1.432, +2.508]$ | Not significant (CI spans 0) |
-| **dV 24h MAE (kt)** | 9.86 | 9.85 | **9.76** | $-0.096$ | $-0.098$ | $[-0.852, +0.656]$ | **Not significant (CI spans 0)** |
-| **RI PR-AUC** | 0.5511 | **0.6356** | 0.6169 | $+0.0658$ | $+0.0619$ | $[-0.043, +0.178]$ | **Not significant (CI spans 0)** |
-| **RI Brier Score** | 0.0393 | **0.0359** | 0.0373 | $-0.0020$ | $-0.0021$ | $[-0.007, +0.003]$ | Not significant (CI spans 0) |
-| **+24h Track Error (km)** | 212.88 | 213.00 | **212.13** | $-0.751$ | $-0.852$ | $[-3.334, +1.644]$ | **Not significant (CI spans 0)** |
-| **+24h Track Skill vs Vel (km)** | $+0.27$ | $+0.15$ | $\mathbf{+1.02}$ | $+0.751$ | $+0.852$ | $[-1.644, +3.334]$ | **Not significant (CI spans 0)** |
+| Evaluation Metric | `n` (Scored Obs) | S24 Ep 10 (Primary) | S24 Ep 7 (Best RI) | Cross-Arch (Exploratory) | Point Delta (Ens $-$ Ep10) | Bootstrap Mean Delta | 95% Confidence Interval | Statistical Significance |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Composite Rel Err** | 1,815 | 0.5646 | **0.5531** | 0.5487 | $-0.0159$ | $-0.0162$ | $[-0.038, +0.006]$ | Not significant (CI spans 0) |
+| **Wind MAE (kt)** | 1,815 | **6.85** | 7.01 | 6.72 | $-0.129$ | $-0.135$ | $[-0.375, +0.148]$ | **Not significant (CI spans 0)** |
+| **Wind Bias (kt)** | 1,815 | $-0.58$ | $+0.87$ | $-0.15$ | $+0.437$ | $+0.412$ | $[-0.112, +0.813]$ | **Not significant (CI spans 0)** |
+| **Major Hurricane MAE (kt)** | 245 | **7.68** | 9.02 | 8.30 | $+0.617$ | $+0.630$ | $[-0.079, +1.295]$ | **Not significant (CI spans 0)** |
+| **Major Hurricane Bias (kt)** | 245 | **-2.67** | $-4.68$ | $-4.57$ | $-1.903$ | $-1.942$ | $[-4.303, +0.470]$ | **Not significant (CI spans 0)** |
+| **Central Pressure MAE (hPa)** | 1,604 | 5.75 | 5.45 | **5.44** | $-0.315$ | $-0.308$ | $[-0.675, -0.015]$ | **Statistically Significant ($p < 0.05$)** |
+| **Balanced Stage Accuracy (%)** | 1,549 | **71.42** | 67.31 | 69.71 | $-1.706$ | $-1.554$ | $[-3.892, +0.784]$ | Not significant (CI spans 0) |
+| **Overall Stage Accuracy (%)** | 1,549 | 70.63 | 69.08 | **71.14** | $+0.514$ | $+0.538$ | $[-1.432, +2.508]$ | Not significant (CI spans 0) |
+| **dV 24h MAE (kt)** | 1,576 | 9.86 | 9.85 | **9.76** | $-0.096$ | $-0.098$ | $[-0.852, +0.656]$ | **Not significant (CI spans 0)** |
+| **RI PR-AUC** | 1,576 | 0.5511 | **0.6356** | 0.6169 | $+0.0658$ | $+0.0619$ | $[-0.043, +0.178]$ | **Not significant (CI spans 0)** |
+| **RI Brier Score** | 1,576 | 0.0393 | **0.0359** | 0.0373 | $-0.0020$ | $-0.0021$ | $[-0.007, +0.003]$ | Not significant (CI spans 0) |
+| **+24h Track Error (km)** | 270 | 212.88 | 213.00 | **212.13** | $-0.751$ | $-0.852$ | $[-3.334, +1.644]$ | **Not significant (CI spans 0)** |
+| **+24h Track Skill vs Vel (km)** | 270 | $+0.27$ | $+0.15$ | $\mathbf{+1.02}$ | $+0.751$ | $+0.852$ | $[-1.644, +3.334]$ | **Not significant (CI spans 0)** |
 
 ### 6.2 Rigorous Standard Baseline Comparisons
 *Source file:* [reports/final/baseline_comparison.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/baseline_comparison.md)  
@@ -341,39 +342,43 @@ To prevent conflation between satellite imagery-based diagnostic estimation and 
 2. **ConvLSTM (2.38M parameters, 0.80x):** Reuses the 5 modality encoders; maintains spatial resolution ($32 \times 32$), applies a spatio-temporal ConvLSTM cell ($h=64$, $3\times 3$ kernel) over $T$, followed by spatial pooling to the identical multi-task heads.
 3. **Tabular GBDT (Lag-Free, 13 Causal Features, NO IMAGERY):** Histogram Gradient Boosted Decision Tree (HistGradientBoosting) trained on 13 causal scalar features (`storm_latitude`, `storm_longitude`, `sin_lat`, `cos_lat`, `hemisphere`, `log_land_dist`, `storm_speed_mps`, `u_trans`, `v_trans`, `month`, `day_of_year`, `basin_code`, `season`). Ingests zero satellite imagery and zero prior intensity.
 4. **Tabular GBDT (With Lag, 17 Causal Features):** Includes the 13 causal features plus `prev_intensity_vmax`, `prev_pressure_hpa`, `prev_time_diff_hours`, `prev_dv_rate`.
-5. **Lag-1 Persistence Baseline:** Carries forward the most recent prior best-track state: $\hat{V}_{\max}(t_0) = V_{\max}(t_{\text{prev}})$ ($1.61\text{ kt}$ nowcast error), $\hat{P}_{\min}(t_0) = P_{\min}(t_{\text{prev}})$ ($0.97\text{ hPa}$), $\widehat{\Delta V}_{24\text{h}} = 0\text{ kt}$ ($12.38\text{ kt}$), $\hat{P}(\text{RI}) = 0.0$ ($0.0436$ PR-AUC), stationary track displacement ($477.87\text{ km}$).
-6. **Causal Velocity Track Baseline:** Extrapolates storm position forward +24h along the historical translation velocity vector ($213.15\text{ km}$ geodesic error on VAL).
+5. **Lag-1 Persistence Baseline:** Carries forward the most recent prior best-track state: $\hat{V}_{\max}(t_0) = V_{\max}(t_{\text{prev}})$ ($1.61\text{ kt}$ nowcast error), $\hat{P}_{\min}(t_0) = P_{\min}(t_{\text{prev}})$ ($0.97\text{ hPa}$), $\widehat{\Delta V}_{24\text{h}} = 0\text{ kt}$ ($12.38\text{ kt}$), $\hat{P}(\text{RI}) = 0.0$ ($0.0584$ chance PR-AUC on $n=1,576$ valid RI observations), stationary track displacement ($477.87\text{ km}$).
+6. **Causal Velocity Track Baseline:** Extrapolates storm position forward +24h along the historical translation velocity vector ($213.15\text{ km}$ tangent-plane error / $210.77\text{ km}$ geodesic error on VAL, $n=270$).
 
 #### Canonical Baseline Benchmark Table (VAL Partition: 17 Storms, 1,815 Observations)
+*Per-metric scored observation counts (`n`) on VAL: wind `1,815`, major ($\ge 96\text{ kt}$) `245`, pressure `1,604`, stage `1,549`, $\Delta V_{24\text{h}}$ `1,576`, RI `1,576` (`92` positives, `5.84%` prevalence, chance PR-AUC `0.0584`), +24h track `270`.*
 
-| Model Architecture | Task | Parameter Count | Global VAL Loss | Wind MAE (kt) | Major MAE (kt) | Pressure MAE (hPa) | Balanced Stage Acc (%) | dV 24h MAE (kt) | RI PR-AUC | RI Brier | +24h Track (km) | Track Skill vs Vel (km) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **TC-GraphFormer S24 (3-Seed Ens)** | Task A: Estimation | 2,977,797 (1.00x) | **15.2303** | **6.86** | **7.21** | **5.51** | 68.04% | **9.63** | **0.6015** | **0.0371** | 212.99 | +0.16 |
-| **TC-GraphFormer S24 (3-Seed Mean)** | Task A: Estimation | 2,977,797 (1.00x) | 16.76 ± 0.67 | 7.28 ± 0.39 | 7.91 ± 0.27 | 5.90 ± 0.46 | 67.40 ± 3.54% | 10.00 ± 0.15 | 0.5074 ± 0.0438 | 0.0423 ± 0.0065 | 213.17 ± 0.91 | -0.02 ± 0.91 |
-|   ├─ S24 Seed 42 Ep10 (Ref) | Task A: Estimation | 2,977,797 (1.00x) | 15.9896 | 6.85 | 7.68 | 5.75 | **71.42%** | 9.86 | 0.5511 | 0.0393 | 212.88 | +0.27 |
-|   ├─ S24 Seed 43 Ep6 | Task A: Estimation | 2,977,797 (1.00x) | 17.0634 | 7.60 | 8.21 | 6.42 | 66.01% | 10.16 | 0.5075 | 0.0378 | 214.19 | -1.04 |
-|   └─ S24 Seed 44 Ep12 | Task A: Estimation | 2,977,797 (1.00x) | 17.2255 | 7.38 | 7.84 | 5.53 | 64.76% | 9.99 | 0.4635 | 0.0498 | 212.44 | +0.71 |
-| **CNNLSTM 3-Seed Ensemble** | Task A: Estimation | 2,245,508 (0.75x) | 17.4629 | 8.21 | 8.27 | 6.37 | 60.75% | 10.41 | 0.4691 | 0.0516 | **212.31** | **+0.84** |
-| **CNNLSTM (3-Seed Mean)** | Task A: Estimation | 2,245,508 (0.75x) | 18.37 ± 1.00 | 8.51 ± 0.22 | 8.61 ± 1.00 | 6.62 ± 0.51 | 59.95 ± 1.45% | 10.43 ± 0.23 | 0.4653 ± 0.0208 | 0.0435 ± 0.0022 | **212.31 ± 0.25** | **+0.84 ± 0.25** |
-| **ConvLSTM 3-Seed Ensemble** | Task A: Estimation | 2,382,980 (0.80x) | 18.5718 | 8.75 | 9.03 | 7.20 | 64.93% | 10.21 | 0.5145 | 0.0419 | 214.37 | -1.22 |
-| **ConvLSTM (3-Seed Mean)** | Task A: Estimation | 2,382,980 (0.80x) | 19.75 ± 1.08 | 9.14 ± 1.35 | 9.39 ± 1.30 | 7.53 ± 0.86 | 63.48 ± 2.95% | 10.63 ± 0.54 | 0.4607 ± 0.0882 | 0.0461 ± 0.0039 | 214.37 ± 0.76 | -1.22 ± 0.76 |
-| **Tabular GBDT (Lag-Free, No Imagery)** | Task A: Estimation | Tree Ensemble | N/A | 21.16 | 41.22 | 16.83 | N/A | 13.05 | 0.1561 | 0.0569 | 213.15 | +0.00 |
-| **Climatology Baseline** | Task A: Estimation | 0 (Statistical) | N/A | 24.71 | 67.91 | 18.92 | 20.00% | 12.39 | 0.0436 | 0.0550 | 213.15 | +0.00 |
-| **Tabular GBDT (With Lag, No Imagery)** | Task B: Nowcasting | Tree Ensemble | N/A | 1.15 | 2.03 | 0.83 | N/A | 10.80 | 0.3171 | 0.0516 | 213.15 | +0.00 |
-| **Lag-1 Persistence Baseline** | Task B: Nowcasting | 0 (Statistical) | N/A | 1.61 | 2.71 | 0.97 | N/A | 12.38 | 0.0436 | 0.0584 | 477.87 | -264.72 |
-| **Causal Velocity Track Baseline** | Task B: Nowcasting | 0 (Kinematic) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 213.15 | +0.00 (Ref) |
+| Model Architecture | Task | Parameter Count | `n` (Scored Obs) | Global VAL Loss | Wind MAE (kt) | Major MAE (kt) | Pressure MAE (hPa) | Balanced Stage Acc (%) | dV 24h MAE (kt) | RI PR-AUC | RI Brier | +24h Track (km) | Track Skill vs Vel (km) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TC-GraphFormer S24 (3-Seed Ens)** | Task A: Estimation | 2,977,797 (1.00x) | 1,815 | **15.2303** | **6.86** | **7.21** | **5.51** | 68.04% | **9.63** | **0.6015** | **0.0371** | 212.99† | +0.16 |
+| **TC-GraphFormer S24 (3-Seed Mean)** | Task A: Estimation | 2,977,797 (1.00x) | 1,815 | 16.76 ± 0.67 | 7.28 ± 0.39 | 7.91 ± 0.27 | 5.90 ± 0.46 | 67.40 ± 3.54% | 10.00 ± 0.15 | 0.5074 ± 0.0438 | 0.0423 ± 0.0065 | 213.17 ± 0.91 | -0.02 ± 0.91 |
+|   ├─ S24 Seed 42 Ep10 (Ref) | Task A: Estimation | 2,977,797 (1.00x) | 1,815 | 15.9896 | 6.85 | 7.68 | 5.75 | **71.42%** | 9.86 | 0.5511 | 0.0393 | 212.88 | +0.27 |
+|   ├─ S24 Seed 43 Ep6 | Task A: Estimation | 2,977,797 (1.00x) | 1,815 | 17.0634 | 7.60 | 8.21 | 6.42 | 66.01% | 10.16 | 0.5075 | 0.0378 | 214.19 | -1.04 |
+|   └─ S24 Seed 44 Ep12 | Task A: Estimation | 2,977,797 (1.00x) | 1,815 | 17.2255 | 7.38 | 7.84 | 5.53 | 64.76% | 9.99 | 0.4635 | 0.0498 | 212.44 | +0.71 |
+| **CNNLSTM 3-Seed Ensemble** | Task A: Estimation | 2,245,508 (0.75x) | 1,815 | 17.4629 | 8.21 | 8.27 | 6.37 | 60.75% | 10.41 | 0.4691 | 0.0516 | **212.31†** | **+0.84** |
+| **CNNLSTM (3-Seed Mean)** | Task A: Estimation | 2,245,508 (0.75x) | 1,815 | 18.37 ± 1.00 | 8.51 ± 0.22 | 8.61 ± 1.00 | 6.62 ± 0.51 | 59.95 ± 1.45% | 10.43 ± 0.23 | 0.4653 ± 0.0208 | 0.0435 ± 0.0022 | **212.31 ± 0.25** | **+0.84 ± 0.25** |
+| **ConvLSTM 3-Seed Ensemble** | Task A: Estimation | 2,382,980 (0.80x) | 1,815 | 18.5718 | 8.75 | 9.03 | 7.20 | 64.93% | 10.21 | 0.5145 | 0.0419 | 214.37† | -1.22 |
+| **ConvLSTM (3-Seed Mean)** | Task A: Estimation | 2,382,980 (0.80x) | 1,815 | 19.75 ± 1.08 | 9.14 ± 1.35 | 9.39 ± 1.30 | 7.53 ± 0.86 | 63.48 ± 2.95% | 10.63 ± 0.54 | 0.4607 ± 0.0882 | 0.0461 ± 0.0039 | 214.37 ± 0.76 | -1.22 ± 0.76 |
+| **Tabular GBDT (Lag-Free, No Imagery)** | Task A: Estimation | Tree Ensemble | 1,815 | N/A | 21.16 | 41.22 | 16.83 | N/A | 13.05 | 0.1561 | 0.0569 | 213.15 | +0.00 |
+| **Climatology Baseline** | Task A: Estimation | 0 (Statistical) | 1,815 | N/A | 24.71 | 67.91 | 18.92 | 20.00% | 12.39 | 0.0584‡ | 0.0550 | 213.15 | +0.00 |
+| **Tabular GBDT (With Lag, No Imagery)** | Task B: Nowcasting | Tree Ensemble | 1,815 | N/A | 1.15 | 2.03 | 0.83 | N/A | 10.80 | 0.3171 | 0.0516 | 213.15 | +0.00 |
+| **Lag-1 Persistence Baseline** | Task B: Nowcasting | 0 (Statistical) | 1,815 | N/A | 1.61 | 2.71 | 0.97 | N/A | 12.38 | 0.0584‡ | 0.0584 | 477.87 | -264.72 |
+| **Causal Velocity Track Baseline** | Task B: Nowcasting | 0 (Kinematic) | 270 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 213.15 | +0.00 (Ref) |
+
+*†VAL +24h ensemble track footnote (`n = 270`): Averaged-displacement-vector errors are `212.99 km` tangent-plane / `210.65 km` geodesic (S24 Ens), `212.13 km` / `209.84 km` (CNNLSTM Ens), and `214.10 km` / `211.88 km` (ConvLSTM Ens), vs. geodesic causal velocity `210.77 km`.*  
+*‡Tie-grouped PR-AUC chance baseline on `n = 1,576` valid VAL RI observations (`92` positives) = `0.0584` (replaces prior mergesort tie-order artifact `0.0436`).*
 
 #### Ensemble-Level Paired Storm-Cluster Bootstrap CIs (N=2000, seed 0) vs. Primary Model (S24 3-Seed Ensemble)
 *Deltas defined as $\Delta = \text{Baseline} - \text{TC-GraphFormer S24 3-Seed Ensemble}$. Labeled as **seed-pooled / ensemble-level** paired comparisons. Asterisk (*) denotes statistically significant difference at $\alpha=0.05$.*
 
-| Baseline Model | Task Type | Wind MAE $\Delta$ (kt) [95% CI] | Major Hurricane MAE $\Delta$ (kt) [95% CI] | Pressure MAE $\Delta$ (hPa) [95% CI] | dV24 MAE $\Delta$ (kt) [95% CI] | RI PR-AUC $\Delta$ [95% CI] | +24h Track $\Delta$ (km) [95% CI] |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **CNNLSTM 3-Seed Ens** | Task A: Estimation | +1.35 [+0.00, +2.57]* | +1.07 [-0.10, +3.29] | +0.86 [+0.03, +1.36]* | +0.78 [+0.23, +1.29]* | -0.1324 [-0.2714, +0.0311] | -0.68 [-2.52, +0.61] |
-| **ConvLSTM 3-Seed Ens** | Task A: Estimation | +1.88 [+0.60, +2.71]* | +1.82 [+0.56, +5.29]* | +1.69 [-0.36, +3.21] | +0.57 [-0.24, +1.19] | -0.0870 [-0.1477, +0.0359] | +1.39 [-5.64, +5.87] |
-| **Tabular GBDT (Lag-Free)** | Task A: Estimation | +14.30 [+12.15, +16.89]* | +34.01 [+28.12, +39.44]* | +11.32 [+8.45, +14.62]* | +3.42 [+1.85, +4.88]* | -0.4454 [-0.5812, -0.1985]* | +0.16 [-12.49, +7.99] |
-| **Climatology** | Task A: Estimation | +17.85 [+9.59, +26.18]* | +60.71 [+57.81, +63.14]* | +13.42 [+6.05, +20.58]* | +2.76 [+1.02, +5.34]* | -0.5579 [-0.7101, -0.1457]* | +0.16 [-12.49, +7.99] |
-| **Tabular GBDT (With Lag)** | Task B: Nowcasting | -5.71 [-6.42, -5.02]* | -5.18 [-6.51, -3.89]* | -4.68 [-5.82, -3.71]* | +1.17 [+0.18, +2.61]* | -0.2844 [-0.4803, +0.0461] | +0.16 [-12.49, +7.99] |
-| **Lag-1 Persistence** | Task B: Nowcasting | -5.25 [-6.01, -4.54]* | -4.50 [-5.92, -3.11]* | -4.54 [-5.69, -3.58]* | +2.75 [+1.00, +5.33]* | -0.5579 [-0.7101, -0.1457]* | +264.89 [+223.84, +315.49]* |
+| Baseline Model | Task Type | `n` (Scored Obs) | Wind MAE $\Delta$ (kt) [95% CI] | Major Hurricane MAE $\Delta$ (kt) [95% CI] | Pressure MAE $\Delta$ (hPa) [95% CI] | dV24 MAE $\Delta$ (kt) [95% CI] | RI PR-AUC $\Delta$ [95% CI] | +24h Track $\Delta$ (km) [95% CI] |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CNNLSTM 3-Seed Ens** | Task A: Estimation | 1,815 | +1.35 [+0.00, +2.57]* | +1.07 [-0.10, +3.29] | +0.86 [+0.03, +1.36]* | +0.78 [+0.23, +1.29]* | -0.1324 [-0.2714, +0.0311] | -0.68 [-2.52, +0.61] |
+| **ConvLSTM 3-Seed Ens** | Task A: Estimation | 1,815 | +1.88 [+0.60, +2.71]* | +1.82 [+0.56, +5.29]* | +1.69 [-0.36, +3.21] | +0.57 [-0.24, +1.19] | -0.0870 [-0.1477, +0.0359] | +1.39 [-5.64, +5.87] |
+| **Tabular GBDT (Lag-Free)** | Task A: Estimation | 1,815 | +14.30 [+12.15, +16.89]* | +34.01 [+28.12, +39.44]* | +11.32 [+8.45, +14.62]* | +3.42 [+1.85, +4.88]* | -0.4454 [-0.5812, -0.1985]* | +0.16 [-12.49, +7.99] |
+| **Climatology** | Task A: Estimation | 1,815 | +17.85 [+9.59, +26.18]* | +60.71 [+57.81, +63.14]* | +13.42 [+6.05, +20.58]* | +2.76 [+1.02, +5.34]* | -0.5431 [-0.7225, -0.1914]* | +0.16 [-12.49, +7.99] |
+| **Tabular GBDT (With Lag)** | Task B: Nowcasting | 1,815 | -5.71 [-6.42, -5.02]* | -5.18 [-6.51, -3.89]* | -4.68 [-5.82, -3.71]* | +1.17 [+0.18, +2.61]* | -0.2844 [-0.4803, +0.0461] | +0.16 [-12.49, +7.99] |
+| **Lag-1 Persistence** | Task B: Nowcasting | 1,815 | -5.25 [-6.01, -4.54]* | -4.50 [-5.92, -3.11]* | -4.54 [-5.69, -3.58]* | +2.75 [+1.00, +5.33]* | -0.5431 [-0.7225, -0.1914]* | +264.89 [+223.84, +315.49]* |
 
 ### 6.3 Per-Basin Performance
 Recomputed directly from canonical predictions ([reports/canonical/s24_ep10_val_predictions.npz](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/canonical/s24_ep10_val_predictions.npz)) for the primary S24 Ep10 model:
@@ -413,59 +418,48 @@ Recomputed directly from canonical predictions ([reports/canonical/s24_ep10_val_
 
 ---
 
-### 6.5 Evaluation-Time Missing-Sensor Robustness (Zero Retraining)
-*Source file:* [reports/final/missing_sensor_robustness.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/missing_sensor_robustness.md)  
-*Source file:* [reports/final/missing_sensor_robustness.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/missing_sensor_robustness.csv)
+### 6.5 Evaluation-Time Missing-Sensor Robustness (VAL Partition, Seed-42 Checkpoints, Zero Retraining)
+*Source files:* `reports/final/missing_sensor_robustness.md`, `reports/final/missing_sensor_robustness.csv`
 
-Operational satellite meteorology frequently suffers from lost overpasses, sensor degradation, or orbital gaps. We evaluated the resilience of **TC-GraphFormer S24**, **CNNLSTM**, and **ConvLSTM** under zero-retraining sensor ablation by masking out specific modalities at inference time across the 1,815 validation sequences:
+Operational satellite meteorology frequently suffers from lost overpasses, sensor degradation, or orbital gaps. We evaluated **seed-42 checkpoints** of **TC-GraphFormer S24 (Epoch 10)**, **CNNLSTM**, and **ConvLSTM** in a single unified script run on the **VAL partition** (`17` storms; scored `n = 1,815` wind, `n = 245` major hurricane $\ge 96\text{ kt}$, `n = 1,604` pressure, `n = 1,576` RI, `n = 270` +24h track; **zero retraining, zero `FINAL_TEST` access**) across intact inputs, all 5 single-modality drops, and the all-satellite drop:
 
-| Architecture | Evaluated Sensor Scenario | Wind MAE (kt) | Wind MAE $\Delta$ (kt) | Major MAE (kt) | Major MAE $\Delta$ (kt) | Pressure MAE (hPa) | RI PR-AUC | RI PR-AUC $\Delta$ | +24h Track (km) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **TC-GraphFormer S24** | **All Modalities Intact (Ref)** | **6.85** | 0.00 | **7.68** | 0.00 | **5.75** | **0.5511** | 0.0000 | 212.88 |
-| TC-GraphFormer S24 | Drop IR Only | 8.95 | +2.10 | 11.20 | +3.52 | 8.11 | 0.3937 | -0.1574 | 214.07 |
-| TC-GraphFormer S24 | Drop PMW Only | 7.49 | +0.64 | 7.87 | +0.19 | 5.60 | 0.4739 | -0.0772 | 212.71 |
-| TC-GraphFormer S24 | Drop GPROF Only | 8.18 | +1.33 | 9.32 | +1.64 | 5.80 | 0.3629 | -0.1882 | 214.03 |
-| TC-GraphFormer S24 | Drop RADAR Only | 6.85 | +0.00 | 7.87 | +0.19 | 5.75 | 0.5363 | -0.0148 | 213.01 |
-| TC-GraphFormer S24 | Drop ENV Only | 18.80 | +11.95 | 32.44 | +24.76 | 13.69 | 0.3308 | -0.2203 | 218.35 |
-| **TC-GraphFormer S24** | **Drop All Satellite (ENV Only)** | **16.30** | **+9.45** | **15.67** | **+7.99** | **11.12** | **0.2151** | **-0.3360** | **216.04** |
-| **CNNLSTM (Seed 42)** | All Modalities Intact | 8.64 | 0.00 | 9.70 | 0.00 | 7.03 | 0.4796 | 0.0000 | 212.23 |
-| CNNLSTM (Seed 42) | Drop IR Only | 12.15 | +3.51 | 17.68 | +7.98 | 8.74 | 0.3168 | -0.1628 | 214.22 |
-| CNNLSTM (Seed 42) | Drop All Satellite (ENV Only) | **17.66** | +9.02 | **49.88** | **+40.18** | 12.06 | 0.1327 | -0.3469 | 214.92 |
-| **ConvLSTM (Seed 42)** | All Modalities Intact | 8.59 | 0.00 | 8.96 | 0.00 | 6.81 | 0.4641 | 0.0000 | 213.66 |
-| ConvLSTM (Seed 42) | Drop IR Only | 13.10 | +4.51 | 26.25 | +17.29 | 11.33 | 0.2236 | -0.2405 | 216.35 |
-| ConvLSTM (Seed 42) | Drop All Satellite (ENV Only) | **16.32** | +7.73 | **42.85** | **+33.89** | 12.77 | 0.1456 | -0.3185 | 216.46 |
+| Architecture (Seed 42) | Scenario | `n` (Wind / Maj / Pmin) | VAL Loss ($\Delta$) | Wind MAE kt ($\Delta$) | Major MAE kt ($\Delta$) | Pressure MAE hPa ($\Delta$) | RI PR-AUC ($\Delta$) | +24h Track km ($\Delta$) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TC-GraphFormer S24** | **All Modalities Intact (Baseline)** | 1,815 / 245 / 1,604 | **15.9896** (0.0000) | **6.85** (0.00) | **7.68** (0.00) | **5.75** (0.00) | **0.5511** (0.0000) | 212.88 (0.00) |
+| TC-GraphFormer S24 | Drop IR Only | 1,815 / 245 / 1,604 | 24.4113 (+8.4217) | 8.95 (+2.10) | 11.20 (+3.52) | 8.11 (+2.36) | 0.3937 (-0.1574) | 214.07 (+1.19) |
+| TC-GraphFormer S24 | Drop PMW Only | 1,815 / 245 / 1,604 | 17.6711 (+1.6815) | 7.49 (+0.64) | 7.87 (+0.19) | 5.60 (-0.15) | 0.4739 (-0.0772) | 212.71 (-0.17) |
+| TC-GraphFormer S24 | Drop GPROF Only | 1,815 / 245 / 1,604 | 19.7821 (+3.7925) | 8.18 (+1.33) | 9.32 (+1.64) | 5.80 (+0.05) | 0.3629 (-0.1882) | 214.03 (+1.15) |
+| TC-GraphFormer S24 | Drop RADAR Only | 1,815 / 245 / 1,604 | 16.3967 (+0.4071) | 6.85 (0.00) | 7.87 (+0.19) | 5.75 (0.00) | 0.5363 (-0.0148) | 213.01 (+0.13) |
+| TC-GraphFormer S24 | Drop ENV Only | 1,815 / 245 / 1,604 | 48.8938 (+32.9042) | 18.80 (+11.95) | 32.44 (+24.76) | 13.69 (+7.94) | 0.3308 (-0.2203) | 218.35 (+5.47) |
+| **TC-GraphFormer S24** | **Drop All Satellite (ENV Only)** | 1,815 / 245 / 1,604 | **42.8146 (+26.8250)** | **16.30 (+9.45)** | **15.67 (+7.99)** | **11.12 (+5.37)** | **0.2151 (-0.3360)** | 216.04 (+3.16) |
+| **CNNLSTM (Seed 42)** | **All Modalities Intact (Baseline)** | 1,815 / 245 / 1,604 | 19.4969 (0.0000) | 8.64 (0.00) | 9.70 (0.00) | 7.03 (0.00) | 0.4796 (0.0000) | 212.23 (0.00) |
+| CNNLSTM (Seed 42) | Drop IR Only | 1,815 / 245 / 1,604 | 30.4919 (+10.9950) | 12.15 (+3.51) | 17.68 (+7.98) | 8.74 (+1.71) | 0.3168 (-0.1628) | 214.22 (+1.99) |
+| CNNLSTM (Seed 42) | Drop PMW Only | 1,815 / 245 / 1,604 | 19.7463 (+0.2494) | 8.71 (+0.07) | 9.51 (-0.19) | 6.79 (-0.24) | 0.4847 (+0.0051) | 212.38 (+0.15) |
+| CNNLSTM (Seed 42) | Drop GPROF Only | 1,815 / 245 / 1,604 | 23.8947 (+4.3978) | 9.67 (+1.03) | 14.31 (+4.61) | 8.25 (+1.22) | 0.3237 (-0.1559) | 212.95 (+0.72) |
+| CNNLSTM (Seed 42) | Drop RADAR Only | 1,815 / 245 / 1,604 | 19.6916 (+0.1947) | 8.56 (-0.08) | 10.12 (+0.42) | 7.04 (+0.01) | 0.4781 (-0.0015) | 212.32 (+0.09) |
+| CNNLSTM (Seed 42) | Drop ENV Only | 1,815 / 245 / 1,604 | 50.1427 (+30.6458) | 15.72 (+7.08) | 36.41 (+26.71) | 15.48 (+8.45) | 0.4401 (-0.0395) | 216.68 (+4.45) |
+| **CNNLSTM (Seed 42)** | **Drop All Satellite (ENV Only)** | 1,815 / 245 / 1,604 | 65.6706 (+46.1737) | 17.66 (+9.02) | 49.88 (+40.18) | 12.06 (+5.03) | 0.1327 (-0.3469) | 214.92 (+2.69) |
+| **ConvLSTM (Seed 42)** | **All Modalities Intact (Baseline)** | 1,815 / 245 / 1,604 | 18.7567 (0.0000) | 8.59 (0.00) | 8.96 (0.00) | 6.81 (0.00) | 0.4641 (0.0000) | 213.66 (0.00) |
+| ConvLSTM (Seed 42) | Drop IR Only | 1,815 / 245 / 1,604 | 39.3624 (+20.6057) | 13.10 (+4.51) | 26.25 (+17.29) | 11.33 (+4.52) | 0.2236 (-0.2405) | 216.35 (+2.69) |
+| ConvLSTM (Seed 42) | Drop PMW Only | 1,815 / 245 / 1,604 | 18.9892 (+0.2325) | 9.08 (+0.49) | 8.24 (-0.72) | 6.70 (-0.11) | 0.5415 (+0.0774) | 211.61 (-2.05) |
+| ConvLSTM (Seed 42) | Drop GPROF Only | 1,815 / 245 / 1,604 | 27.8873 (+9.1306) | 10.82 (+2.23) | 17.44 (+8.48) | 8.05 (+1.24) | 0.3782 (-0.0859) | 212.94 (-0.72) |
+| ConvLSTM (Seed 42) | Drop RADAR Only | 1,815 / 245 / 1,604 | 18.5835 (-0.1732) | 8.39 (-0.20) | 9.13 (+0.17) | 6.79 (-0.02) | 0.4782 (+0.0141) | 213.80 (+0.14) |
+| ConvLSTM (Seed 42) | Drop ENV Only | 1,815 / 245 / 1,604 | 34.9557 (+16.1990) | 13.76 (+5.17) | 21.79 (+12.83) | 9.97 (+3.16) | 0.3534 (-0.1107) | 219.30 (+5.64) |
+| **ConvLSTM (Seed 42)** | **Drop All Satellite (ENV Only)** | 1,815 / 245 / 1,604 | 56.1376 (+37.3809) | 16.32 (+7.73) | 42.85 (+33.89) | 12.77 (+5.96) | 0.1456 (-0.3185) | 216.46 (+2.80) |
 
-**Critical Structural Resilience Finding & Out-of-Distribution Caveat:**
-In the training partition, passive microwave (PMW) observations are present in 98.6% of valid overpasses, and environmental reanalysis (ERA5) in 97.4%. Consequently, evaluation-time sensor dropping (zeroing out an entire modality) constitutes an **out-of-distribution (OOD) perturbation for all evaluated models**.
-
-When all four satellite imagery modalities (IR, PMW, GPROF, Radar) are completely absent, retaining only ERA5 synoptic environmental fields:
-- TC-GraphFormer's major-hurricane MAE degrades from $7.68\text{ kt}$ to **$15.67\text{ kt}$** ($+7.99\text{ kt}$ delta).
-- CNNLSTM collapses from $9.70\text{ kt}$ to **$49.88\text{ kt}$** ($+40.18\text{ kt}$ delta).
-- ConvLSTM collapses from $8.96\text{ kt}$ to **$42.85\text{ kt}$** ($+33.89\text{ kt}$ delta).
-
-Under severe satellite dropouts, TC-GraphFormer **degrades more gracefully; the exact latent isolation mechanism remains untested** against explicit modality-dropout training or active domain adaptation.
+**Objective Interpretation & Out-of-Distribution Caveat:**
+In the training partition, passive microwave (PMW) observations are present in 98.6% of valid overpasses, and environmental reanalysis (ERA5) in 97.4%. Evaluation-time sensor dropping therefore constitutes an **out-of-distribution (OOD) perturbation for all evaluated architectures**, none of which were trained with explicit modality-dropout regularization:
+- **All-Wind MAE (`n = 1,815`):** TC-GraphFormer does **not** exhibit smaller wind-MAE degradation than the recurrent baselines. Under **Drop All Satellite (ENV Only)**, TC-GraphFormer's wind MAE increases by **$+9.45\text{ kt}$** ($6.85 \to 16.30\text{ kt}$), vs. **$+9.02\text{ kt}$** for CNNLSTM ($8.64 \to 17.66\text{ kt}$) and **$+7.73\text{ kt}$** for ConvLSTM ($8.59 \to 16.32\text{ kt}$). Under **Drop ENV Only**, TC-GraphFormer's wind MAE rises by **$+11.95\text{ kt}$** ($6.85 \to 18.80\text{ kt}$), exceeding CNNLSTM ($+7.08\text{ kt}$) and ConvLSTM ($+5.17\text{ kt}$). Under **Drop IR Only**, TC-GraphFormer increases by $+2.10\text{ kt}$ vs. $+3.51\text{ kt}$ (CNNLSTM) and $+4.51\text{ kt}$ (ConvLSTM).
+- **Major-Hurricane MAE (`n = 245`) & Pressure MAE (`n = 1,604`):** Under **Drop All Satellite (ENV Only)**, TC-GraphFormer preserves lower major-hurricane error ($15.67\text{ kt}$, $+7.99\text{ kt}$ delta) compared to CNNLSTM ($49.88\text{ kt}$, $+40.18\text{ kt}$) and ConvLSTM ($42.85\text{ kt}$, $+33.89\text{ kt}$), while all three models show similar pressure-MAE degradation ($+5.37\text{ hPa}$ for TC-GraphFormer, $+5.03\text{ hPa}$ for CNNLSTM, $+5.96\text{ hPa}$ for ConvLSTM). Because this perturbation is OOD and does not favor TC-GraphFormer on all-wind MAE or Drop ENV Only, no general claim of wind-forecast shielding or graceful degradation is made.
 
 ---
 
-### 6.6 Model Interpretability & Attention Routing
-*Source files:* [reports/final/figures/explainability/](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/figures/explainability/)  
-*Catalog:* [reports/final/figures/explainability/explainability_catalog.json](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/figures/explainability/explainability_catalog.json)
+### 6.6 Disclosure on Heuristic Explainability Artifacts (Retired — Not Real Attention)
+*Deprecated heuristic script:* `scripts/export_explainability_maps.py`  
+*Deprecated catalog (marked heuristic):* `reports/final/figures/explainability/explainability_catalog.json`
 
-> [!IMPORTANT]
-> **Scientific Interpretability Disclaimer:** Visualizations of cross-modal attention weights and polar graph edge activations represent descriptive internal feature routing and structural representations within the neural network, not physical causation.
-
-Explainability heatmaps were generated for five representative validation cyclones spanning diverse oceanic basins, life stages, and structural profiles:
-1. **Super Typhoon Mangkhut (`WP102018`):** Evaluated at (a) **Rapid Intensification Onset** (tightening core attention, convective burst routing from GPROF/PMW inner sectors) and (b) **Peak Intensity (145 kt)** (highly symmetric annular eyewall routing across inner polar sectors).
-2. **Hurricane Genevieve (`EP072014`):** Long-duration Eastern Pacific major hurricane transitioning into Central Pacific; attention highlights multi-frame convective persistence in deep microwave channels.
-3. **Hurricane Ike (`AL122008`):** Atlantic hurricane exhibiting a broad, asymmetric wind field; outer-annulus sector tokens receive elevated attention weights corresponding to peripheral rainband structures.
-4. **Hurricane Georges (`AL131998`):** Category 4 Caribbean hurricane; demonstrates strong cross-modal coupling between IR cloud-top temperature and ERA5 vertical wind shear.
-5. **Typhoon Melor (`WP262003`):** Western Pacific Category 4 cyclone; captures rapid transition from asymmetric shear-distorted convection to a compact symmetric eye.
-
-![Explainability WP102018 RI Onset](figures/explainability/WP102018_ri_onset_explainability.png)  
-*Figure 4: Attention routing for Typhoon Mangkhut (WP102018) at Rapid Intensification Onset.*
-
-![Explainability EP072014 Major Hurricane](figures/explainability/EP072014_major_hurricane_explainability.png)  
-*Figure 5: Modality and sector attention distributions for Hurricane Genevieve (EP072014) at major hurricane intensity.*
+> [!WARNING]
+> **Heuristic Visualization Disclosure (Figures Removed):** Code audit of `scripts/export_explainability_maps.py` confirmed that the previously embedded 2-panel "explainability" heatmaps do **not** show genuine extracted model attention weights. Specifically: (1) the $5 \times 5$ cross-modal interaction matrix was synthesized from hardcoded modality-presence multipliers (`1.5`, `1.2`, `0.8`) rather than extracted `CrossModalFusionTransformer` attention heads, and (2) the spatial polar hook evaluated `model.spatial_graph` inputs prior to message passing rather than post-MPNN attention pooling weights. Accordingly, those heuristic figures have been **removed from this report** and explicitly marked `HEURISTIC_PROXY_NOT_REAL_ATTENTION` in the artifact catalog. No claims of real attention interpretability are made from those files.
 
 ---
 
@@ -490,37 +484,38 @@ To prevent aggregate metrics from masking systemic blind spots across storm cate
 | **Major Hurricanes (Cat 3–5)** | $\ge 96\text{ kt}$ | 245 | 13.50% | **7.68** | **-2.67** |
 
 #### 2. Rapid Intensification (RI) vs. Non-RI Subgroup Analysis
-*Source file:* [reports/final/ri_vs_non_ri_breakdown.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/ri_vs_non_ri_breakdown.csv)
+*Source file:* `reports/final/ri_vs_non_ri_breakdown.csv`  
+*Valid RI observations on VAL: `n = 1,576` (`239` of `1,815` observations lack a +24h future intensity label). Prevalence = `92 / 1,576 = 5.84%`.*
 
-| Subgroup Condition | Criteria | Observations (N) | Share (%) | Wind MAE (kt) | Wind Bias (kt) | dV24 MAE (kt) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Rapid Intensification (RI = 1)** | $\Delta V_{24\text{h}} \ge 30\text{ kt}$ | 92 | 5.07% | **12.69** | +5.41 | **20.88** |
-| **Non-RI Observations (RI = 0)** | $\Delta V_{24\text{h}} < 30\text{ kt}$ | 1,484 | 81.76% | **6.35** | -0.58 | **9.17** |
+| Subgroup Condition | Criteria | `n` (Scored Obs) | Share of Valid RI (%) | Share of All VAL (%) | Wind MAE (kt) | Wind Bias (kt) | dV24 MAE (kt) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Rapid Intensification (RI = 1)** | $\Delta V_{24\text{h}} \ge 30\text{ kt}$ | 92 | 5.84% | 5.07% | **12.69** | +5.41 | **20.88** |
+| **Non-RI Observations (RI = 0)** | $\Delta V_{24\text{h}} < 30\text{ kt}$ | 1,484 | 94.16% | 81.76% | **6.35** | -0.58 | **9.17** |
 
-*Finding:* During active rapid intensification (5.07% of the validation split), intensity forecast error rises to $12.69\text{ kt}$ and $\Delta V_{24\text{h}}$ error reaches $20.88\text{ kt}$. In non-RI regimes, the model maintains high accuracy ($6.35\text{ kt}$ wind MAE, $9.17\text{ kt}$ $\Delta V_{24\text{h}}$ MAE).
+*Finding:* During active rapid intensification (`92 / 1,576 = 5.84%` of valid RI observations; `5.07%` of all `1,815` VAL observations), intensity forecast error rises to $12.69\text{ kt}$ and $\Delta V_{24\text{h}}$ error reaches $20.88\text{ kt}$. In non-RI regimes (`1,484 / 1,576 = 94.16%`), the model maintains high accuracy ($6.35\text{ kt}$ wind MAE, $9.17\text{ kt}$ $\Delta V_{24\text{h}}$ MAE).
 
 #### 3. Granular Per-Storm Benchmark Table (All 17 Validation Storms)
 *Source file:* [reports/final/per_storm_val_s24_ep10.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/per_storm_val_s24_ep10.csv)
 
 | Storm ID | Name | Year | Basin | Obs (N) | Peak V (kt) | Wind MAE (kt) | Wind Bias (kt) | Major MAE (kt) | RI Events (N) | +24h Track (km) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `AL122008` | Ike | 2008 | AL | 128 | 70 | 10.17 | -9.15 | N/A | 0 | 441.58 |
-| `AL131998` | Georges | 1998 | AL | 94 | 155 | 7.75 | -1.74 | 8.17 | 11 | 578.04 |
-| `AL142012` | Michael | 2012 | AL | 422 | 80 | 5.31 | +0.58 | N/A | 0 | 316.59 |
+| `AL122008` | Laura | 2008 | AL | 128 | 70 | 10.17 | -9.15 | N/A | 0 | 441.58 |
+| `AL131998` | Mitch | 1998 | AL | 94 | 155 | 7.75 | -1.74 | 8.17 | 11 | 578.04 |
+| `AL142012` | Nadine | 2012 | AL | 422 | 80 | 5.31 | +0.58 | N/A | 0 | 316.59 |
 | `CP052015` | Malia | 2015 | CP | 95 | 44 | 5.27 | -1.73 | N/A | 0 | 318.12 |
-| `EP031999` | Beatriz | 1999 | EP | 9 | 30 | 3.23 | -1.42 | N/A | 0 | 398.75 |
+| `EP031999` | Three-E | 1999 | EP | 9 | 30 | 3.23 | -1.42 | N/A | 0 | 398.75 |
 | `EP072014` | Genevieve | 2014 | EP | 367 | 140 | 5.01 | +0.73 | 7.55 | 25 | 386.60 |
 | `EP091998` | Howard | 1998 | EP | 44 | 129 | 6.81 | -4.18 | 8.14 | 7 | 348.51 |
 | `IO012003` | 01B | 2003 | IO | 105 | 60 | 7.66 | +4.08 | N/A | 2 | 233.55 |
 | `IO041998` | 04A | 1998 | IO | 12 | 35 | 3.07 | +0.11 | N/A | 0 | 230.96 |
-| `IO042021` | Gulab/Shaheen | 2021 | IO | 55 | 40 | 5.12 | +5.00 | N/A | 0 | 359.56 |
+| `IO042021` | 04B | 2021 | IO | 55 | 40 | 5.12 | +5.00 | N/A | 0 | 359.56 |
 | `IO071998` | 07B | 1998 | IO | 35 | 71 | 7.73 | -2.27 | N/A | 3 | 309.24 |
-| `SH072000` | Eline | 2000 | SH | 26 | 64 | 19.65 | +19.65 | N/A | 0 | 540.27 |
-| `WP072021` | Cempaka | 2021 | WP | 24 | 30 | 3.24 | -3.22 | N/A | 0 | 606.86 |
-| `WP102018` | Mangkhut | 2018 | WP | 156 | 145 | 9.56 | -7.49 | 8.47 | 21 | 376.84 |
+| `SH072000` | Jo | 2000 | SH | 26 | 64 | 19.65 | +19.65 | N/A | 0 | 540.27 |
+| `WP072021` | 07W (Emong) | 2021 | WP | 24 | 30 | 3.24 | -3.22 | N/A | 0 | 606.86 |
+| `WP102018` | Maria | 2018 | WP | 156 | 145 | 9.56 | -7.49 | 8.47 | 21 | 376.84 |
 | `WP181998` | Zeb | 1998 | WP | 53 | 155 | 8.91 | -5.20 | 5.52 | 12 | 564.48 |
-| `WP191999` | Bart | 1999 | WP | 37 | 68 | 10.71 | -1.90 | N/A | 6 | 251.52 |
-| `WP262003` | Melor | 2003 | WP | 153 | 143 | 7.54 | +3.77 | 6.81 | 5 | 401.31 |
+| `WP191999` | Virgil | 1999 | WP | 37 | 68 | 10.71 | -1.90 | N/A | 6 | 251.52 |
+| `WP262003` | Lupit | 2003 | WP | 153 | 143 | 7.54 | +3.77 | 6.81 | 5 | 401.31 |
 
 ---
 
@@ -536,12 +531,12 @@ Because running average weights invalidate existing batch normalization running 
 [reports/canonical/s24_swa_val_table.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/canonical/s24_swa_val_table.csv)  
 [reports/canonical/s24_swa_evaluation_summary.json](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/canonical/s24_swa_evaluation_summary.json)
 
-| Model / Checkpoint | Global Loss | Composite Rel Err | Wind MAE (kt) | Wind Bias (kt) | Major MAE (kt) | Major Bias (kt) | Pressure MAE (hPa) | Stage Acc (%) | Balanced Stage (%) | RI PR-AUC | RI Brier | +24h Track (km) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **S24 Ep 10 (Ref)** | **15.9896** | **0.5646** | **6.85** | -0.58 | **7.68** | -2.67 | 5.75 | **70.63** | **71.42** | 0.5511 | **0.0393** | 212.88 |
-| **S24 Ep 7 (Best RI)** | 16.1483 | 0.5531 | 7.01 | +0.87 | 9.02 | -4.68 | 5.45 | 69.08 | 67.31 | **0.6356** | 0.0359 | 213.00 |
-| **SWA Window $W_1$ (Ep 7–12)** | 16.2320 | 0.5887 | 7.16 | +0.81 | 7.87 | -2.83 | 5.49 | 69.01 | 68.36 | 0.5282 | 0.0477 | 212.88 |
-| **SWA Window $W_2$ (Ep 6–15)** | 16.5235 | 0.5913 | 7.14 | +0.71 | 8.09 | -3.68 | **5.46** | 68.88 | 68.33 | 0.5088 | 0.0479 | **212.77** |
+| Model / Checkpoint | `n` (Scored Obs) | Global Loss | Composite Rel Err | Wind MAE (kt) | Wind Bias (kt) | Major MAE (kt) | Major Bias (kt) | Pressure MAE (hPa) | Stage Acc (%) | Balanced Stage (%) | RI PR-AUC | RI Brier | +24h Track (km) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **S24 Ep 10 (Ref)** | 1,815 | **15.9896** | **0.5646** | **6.85** | -0.58 | **7.68** | -2.67 | 5.75 | **70.63** | **71.42** | 0.5511 | **0.0393** | 212.88 |
+| **S24 Ep 7 (Best RI)** | 1,815 | 16.1483 | 0.5531 | 7.01 | +0.87 | 9.02 | -4.68 | 5.45 | 69.08 | 67.31 | **0.6356** | 0.0359 | 213.00 |
+| **SWA Window $W_1$ (Ep 7–12)** | 1,815 | 16.2320 | 0.5887 | 7.16 | +0.81 | 7.87 | -2.83 | 5.49 | 69.01 | 68.36 | 0.5282 | 0.0477 | 212.88 |
+| **SWA Window $W_2$ (Ep 6–15)** | 1,815 | 16.5235 | 0.5913 | 7.14 | +0.71 | 8.09 | -3.68 | **5.46** | 68.88 | 68.33 | 0.5088 | 0.0479 | **212.77** |
 
 **Empirical Verdict on Weight Averaging:**
 1. **Regression Head Smoothing:** Weight averaging slightly improved central pressure prediction ($5.49\text{ hPa}$ in $W_1$, $5.46\text{ hPa}$ in $W_2$ vs $5.75\text{ hPa}$ for Ep 10), and major hurricane MAE remained competitive ($7.87\text{ kt}$ in $W_1$).
@@ -560,18 +555,18 @@ To distinguish genuine algorithmic improvements from stochastic training noise, 
 
 ### 8.1 Multi-Seed Validation Table
 
-| Recipe / Model Run | Seed | Global Loss | Composite Rel Err | Wind MAE (kt) | Wind Bias (kt) | Major MAE (kt) | Major Bias (kt) | Pressure MAE (hPa) | Stage Acc (%) | RI PR-AUC | +24h Track (km) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **S24 Ep 10 (Ref)** | 42 | 15.9896 | 0.5646 | 6.85 | -0.58 | 7.68 | -2.67 | 5.75 | 70.63 | 0.5511 | 212.88 |
-| **S24 Best Loss (Ep 6)** | 43 | 17.0634 | 0.5894 | 7.60 | -1.41 | 8.21 | -1.95 | 6.42 | 66.56 | 0.5075 | 214.19 |
-| **S24 Best Loss (Ep 12)** | 44 | 17.2255 | 0.5994 | 7.38 | +0.98 | 7.84 | -4.51 | 5.53 | 66.88 | 0.4635 | 212.44 |
-| **S24 Single-Seed (Mean $\pm$ Std)** | — | **$16.76 \pm 0.67$** | **$0.585 \pm 0.018$** | **$7.28 \pm 0.39$** | $-0.34 \pm 1.21$ | **$7.91 \pm 0.27$** | $-3.04 \pm 1.32$ | **$5.90 \pm 0.46$** | **$68.02 \pm 2.26$** | **$0.507 \pm 0.044$** | **$213.17 \pm 0.91$** |
-| **S24 3-Seed Ensemble (42+43+44)** | — | **15.2303** | **0.5545** | **6.86** | **-0.34** | **7.21** | **-3.04** | **5.51** | **69.27** | **0.6015** | **212.99** |
-| **R1 Regularized** | 42 | 17.9238 | 0.5832 | 7.11 | -0.73 | 9.48 | -6.37 | 5.87 | 71.21 | 0.5478 | 211.07 |
-| **R1 Regularized** | 43 | 18.5156 | 0.6035 | 7.13 | -0.28 | 9.38 | -7.79 | 6.12 | 68.95 | 0.4816 | 212.81 |
-| **R1 Regularized** | 44 | 18.0001 | 0.5771 | 7.22 | -0.83 | 8.96 | -7.25 | 6.02 | 70.76 | 0.4689 | 212.40 |
-| **R1 Single-Seed (Mean $\pm$ Std)** | — | **$18.15 \pm 0.32$** | **$0.588 \pm 0.014$** | **$7.15 \pm 0.06$** | $-0.61 \pm 0.29$ | **$9.27 \pm 0.28$** | $-7.14 \pm 0.72$ | **$6.00 \pm 0.13$** | **$70.31 \pm 1.20$** | **$0.499 \pm 0.042$** | **$212.09 \pm 0.91$** |
-| **R1 3-Seed Ensemble (42+43+44)** | — | 17.5069 | 0.5737 | 6.98 | -0.61 | 9.09 | -7.13 | 5.87 | 71.66 | 0.5265 | 211.96 |
+| Recipe / Model Run | Seed | `n` (Scored Obs) | Global Loss | Composite Rel Err | Wind MAE (kt) | Wind Bias (kt) | Major MAE (kt) | Major Bias (kt) | Pressure MAE (hPa) | Stage Acc (%) | RI PR-AUC | +24h Track (km) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **S24 Ep 10 (Ref)** | 42 | 1,815 | 15.9896 | 0.5646 | 6.85 | -0.58 | 7.68 | -2.67 | 5.75 | 70.63 | 0.5511 | 212.88 |
+| **S24 Best Loss (Ep 6)** | 43 | 1,815 | 17.0634 | 0.5894 | 7.60 | -1.41 | 8.21 | -1.95 | 6.42 | 66.56 | 0.5075 | 214.19 |
+| **S24 Best Loss (Ep 12)** | 44 | 1,815 | 17.2255 | 0.5994 | 7.38 | +0.98 | 7.84 | -4.51 | 5.53 | 66.88 | 0.4635 | 212.44 |
+| **S24 Single-Seed (Mean $\pm$ Std)** | — | 1,815 | **$16.76 \pm 0.67$** | **$0.585 \pm 0.018$** | **$7.28 \pm 0.39$** | $-0.34 \pm 1.21$ | **$7.91 \pm 0.27$** | $-3.04 \pm 1.32$ | **$5.90 \pm 0.46$** | **$68.02 \pm 2.26$** | **$0.507 \pm 0.044$** | **$213.17 \pm 0.91$** |
+| **S24 3-Seed Ensemble (42+43+44)** | — | 1,815 | **15.2303** | **0.5545** | **6.86** | **-0.34** | **7.21** | **-3.04** | **5.51** | **69.27** | **0.6015** | **212.99** |
+| **R1 Regularized** | 42 | 1,815 | 17.9238 | 0.5832 | 7.11 | -0.73 | 9.48 | -6.37 | 5.87 | 71.21 | 0.5478 | 211.07 |
+| **R1 Regularized** | 43 | 1,815 | 18.5156 | 0.6035 | 7.13 | -0.28 | 9.38 | -7.79 | 6.12 | 68.95 | 0.4816 | 212.81 |
+| **R1 Regularized** | 44 | 1,815 | 18.0001 | 0.5771 | 7.22 | -0.83 | 8.96 | -7.25 | 6.02 | 70.76 | 0.4689 | 212.40 |
+| **R1 Single-Seed (Mean $\pm$ Std)** | — | 1,815 | **$18.15 \pm 0.32$** | **$0.588 \pm 0.014$** | **$7.15 \pm 0.06$** | $-0.61 \pm 0.29$ | **$9.27 \pm 0.28$** | $-7.14 \pm 0.72$ | **$6.00 \pm 0.13$** | **$70.31 \pm 1.20$** | **$0.499 \pm 0.042$** | **$212.09 \pm 0.91$** |
+| **R1 3-Seed Ensemble (42+43+44)** | — | 1,815 | 17.5069 | 0.5737 | 6.98 | -0.61 | 9.09 | -7.13 | 5.87 | 71.66 | 0.5265 | 211.96 |
 
 ### 8.2 Scientific Implications of Seed Spread
 1. **Stochastic Uncertainty Bounds:** Unregularized S24 training exhibits a seed-to-seed standard deviation of $\pm 0.39\text{ kt}$ in overall wind MAE and $\pm 0.018$ in composite relative error. Consequently, single-seed metric variations smaller than $\sim 0.4\text{ kt}$ cannot be claimed as statistically meaningful algorithmic progress.
@@ -602,9 +597,9 @@ Every researcher, reviewer, and operational meteorologist must account for the f
 ## 10. Status of the Final Test Partition (`FINAL_TEST`)
 
 ### 10.1 Historical Baseline Evaluation
-To maintain absolute scientific transparency, we document that the 17-storm `FINAL_TEST` partition (1,429 sequences; storms spanning 1999–2022 across global basins) was **evaluated exactly once historically on the Original 12-epoch baseline model** during early phase testing:
+To maintain absolute scientific transparency, we document that the 17-storm `FINAL_TEST` partition (1,429 sequences; storms spanning seasons **1998–2019** across global basins) was **evaluated exactly once historically on the Original 12-epoch baseline model** during early phase testing:
 
-*Source file:* [reports/phase2e4_100gb/final_100gb_scientific_report.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/phase2e4_100gb/final_100gb_scientific_report.md)
+*Source file:* `reports/phase2e4_100gb/final_100gb_scientific_report.md`
 
 - **Current Intensity ($V_{\max}$):** MAE **`9.93 kt`** (RMSE $13.57\text{ kt}$, Bias $+4.06\text{ kt}$) across 1,429 samples (vs Climatology $28.30\text{ kt}$, Linear Regression $29.08\text{ kt}$).
   - *Tropical Depression / Storm ($< 64\text{ kt}$):* MAE $9.40\text{ kt}$ (1,032 samples).
@@ -617,7 +612,7 @@ To maintain absolute scientific transparency, we document that the 17-storm `FIN
   - $+12\text{h}$: **`5.62 kt`** (RMSE $8.02\text{ kt}$, 1,312 samples)
   - $+18\text{h}$: **`7.96 kt`** (RMSE $11.17\text{ kt}$, 1,266 samples)
   - $+24\text{h}$: **`10.02 kt`** (RMSE $14.13\text{ kt}$, 1,227 samples)
-- **Rapid Intensification (RI):** PR-AUC **`0.4152`** (4.34× over $0.0956$ climatology), Brier score **`0.0519`**, F1 at threshold 0.25: **`0.4590`** (87 positive / 1,140 negative samples).
+- **Rapid Intensification (RI):** PR-AUC **`0.4152`** ($5.86\times$ over $0.0709$ chance prevalence), Brier score **`0.0519`**, F1 at threshold 0.25: **`0.4590`** (`87` positive / `1,140` negative out of `1,227` valid RI observations; `7.09%` prevalence).
 - **Track Displacement Error:**
   - $+6\text{h}$: **`33.99 km`** (238 samples)
   - $+12\text{h}$: **`78.57 km`** (231 samples)
@@ -627,65 +622,69 @@ To maintain absolute scientific transparency, we document that the 17-storm `FIN
 ### 10.2 Strict Development Quarantine & Sanctioned Unsealing
 Following that single historical baseline evaluation, **no model development, hyperparameter screening, loss function tuning, architecture modification, regularized training (R1), or ensembling accessed `FINAL_TEST`.** All comparative experiments, ablations, and model selection decisions presented in Sections 5–9 were conducted strictly on `VAL` (17 storms, 1,815 observations).
 
-Upon formal user authorization (`approve FINAL_TEST`), the quarantined test partition was unsealed for a **strictly one-time, out-of-sample benchmark evaluation** using the frozen model checkpoints without any post-hoc re-tuning.
+Upon formal user authorization (`approve FINAL_TEST`), the quarantined test partition was unsealed for a **strictly one-time, out-of-sample benchmark evaluation** using the frozen model checkpoints without any post-hoc re-tuning. No new `FINAL_TEST` model inference was executed during subsequent reporting audits.
 
-### 10.3 Out-of-Sample Benchmark Evaluation (17 Storms, 1,429 Observations)
+### 10.3 Out-of-Sample Benchmark Evaluation (17 Storms, 1,429 Observations, Seasons 1998–2019)
 
-*Source files:* [reports/canonical_test/test_benchmark_table.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/canonical_test/test_benchmark_table.csv), [reports/final/final_test_benchmark.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/final_test_benchmark.md), [reports/canonical_test/test_bootstrap_comparisons.json](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/canonical_test/test_bootstrap_comparisons.json)
+*Source files:* `reports/canonical_test/test_benchmark_table.csv`, `reports/final/final_test_benchmark.md`, `reports/canonical_test/test_bootstrap_comparisons.json`  
+*Per-metric scored observation counts (`n`) on FINAL_TEST: wind `1,429`, major ($\ge 96\text{ kt}$) `164`, pressure `1,173`, stage `1,170`, $\Delta V_{24\text{h}}$ `1,227`, RI `1,227` (`87` positives / `1,140` negatives; `7.09%` prevalence; chance PR-AUC `0.0709`), +24h track `219`.*
 
-| Model Architecture | Task | Parameters | Global Test Loss | Wind MAE (kt) | Wind Bias (kt) | Major MAE (kt) | Major Bias (kt) | Press MAE (hPa) | Stage Acc (%) | dV24 MAE (kt) | RI PR-AUC | RI Brier | Track 24h (km) | Track Skill vs Causal Vel (km) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **TC-GraphFormer S24 Ens (Primary)** | Task A: Estimation | 2,977,797 (1.00x) | **16.1952** | **9.09** | +2.54 | **6.27** | -1.01 | **4.90** | **57.23%** | 10.16 | 0.3222 | 0.0624 | 186.76 | +7.31 |
-| **TC-GraphFormer S24 (3 Seeds Mean ± Std)** | Task A: Estimation | 2,977,797 (1.00x) | 17.54 ± 0.52 | 9.46 ± 0.25 | +2.54 ± 0.99 | 6.75 ± 0.63 | -1.01 ± 1.48 | 5.22 ± 0.13 | 53.38 ± 3.02% | 10.52 ± 0.43 | 0.3077 ± 0.0143 | 0.0697 ± 0.0106 | 186.76 ± 0.64 | +7.30 ± 0.64 |
-|   ├─ S24 Seed 42 Ep10 | Task A: Estimation | 2,977,797 (1.00x) | 17.3220 | 9.18 | +2.18 | 7.40 | -2.51 | 5.20 | 55.33% | 10.11 | 0.3240 | 0.0650 | 187.45 | +6.61 |
-|   ├─ S24 Seed 43 Ep6 | Task A: Estimation | 2,977,797 (1.00x) | 17.1575 | 9.66 | +1.78 | 6.70 | +0.45 | 5.36 | 49.90% | 10.50 | 0.3019 | 0.0636 | 186.20 | +7.86 |
-|   ├─ S24 Seed 44 Ep12 | Task A: Estimation | 2,977,797 (1.00x) | 18.1276 | 9.55 | +3.66 | 6.15 | -0.96 | 5.10 | 54.90% | 10.96 | 0.2973 | 0.0806 | 186.62 | +7.44 |
-|   └─ S24 Ep7 (VAL Best Composite) | Task A: Estimation | 2,977,797 (1.00x) | 16.6123 | 9.63 | +3.30 | 6.97 | -2.29 | 5.20 | 53.04% | **9.70** | 0.3281 | 0.0635 | 188.07 | +5.99 |
-| **CNNLSTM 3-Seed Ensemble** | Task A: Estimation | 2,245,508 (0.75x) | 17.6146 | 9.85 | +2.82 | 8.25 | -5.12 | 6.04 | 48.67% | 10.05 | **0.3698** | 0.0632 | 186.66 | +7.41 |
-| **CNNLSTM (3 Seeds Mean ± Std)** | Task A: Estimation | 2,245,508 (0.75x) | 19.97 ± 1.93 | 10.10 ± 0.30 | +2.81 ± 0.54 | 8.62 ± 0.39 | -5.12 ± 1.49 | 6.25 ± 0.06 | 47.40 ± 1.10% | 10.36 ± 0.14 | 0.3453 ± 0.0639 | 0.0669 ± 0.0015 | 186.66 ± 0.69 | +7.41 ± 0.70 |
-|   ├─ CNNLSTM Seed 42 | Task A: Estimation | 2,245,508 (0.75x) | 17.8756 | 9.94 | +2.21 | 8.31 | -4.85 | 6.26 | 47.28% | 10.52 | 0.4104 | 0.0652 | 186.99 | +7.07 |
-|   ├─ CNNLSTM Seed 43 | Task A: Estimation | 2,245,508 (0.75x) | 20.3647 | 10.45 | +3.00 | 8.49 | -3.78 | 6.31 | 46.37% | 10.29 | 0.3428 | 0.0673 | 187.12 | +6.94 |
-|   └─ CNNLSTM Seed 44 | Task A: Estimation | 2,245,508 (0.75x) | 21.6644 | 9.91 | +3.23 | 9.05 | -6.72 | 6.19 | 48.56% | 10.27 | 0.2827 | 0.0682 | 185.86 | +8.21 |
-| **ConvLSTM 3-Seed Ensemble** | Task A: Estimation | 2,382,980 (0.80x) | 20.2013 | 11.09 | +4.40 | 8.98 | -4.92 | 5.81 | 50.61% | 10.26 | 0.3187 | **0.0618** | **184.29** | **+9.77** |
-| **ConvLSTM (3 Seeds Mean ± Std)** | Task A: Estimation | 2,382,980 (0.80x) | 21.61 ± 0.83 | 11.50 ± 0.83 | +4.40 ± 1.39 | 9.56 ± 1.72 | -4.92 ± 2.85 | 6.22 ± 0.18 | 48.46 ± 3.48% | 10.54 ± 0.41 | 0.2992 ± 0.0320 | 0.0646 ± 0.0031 | **184.29 ± 0.88** | **+9.77 ± 0.88** |
-|   ├─ ConvLSTM Seed 42 | Task A: Estimation | 2,382,980 (0.80x) | 21.1430 | 11.44 | +5.08 | 9.72 | -5.17 | 6.15 | 52.34% | 10.07 | 0.2787 | 0.0653 | 185.30 | +8.77 |
-|   ├─ ConvLSTM Seed 43 | Task A: Estimation | 2,382,980 (0.80x) | 21.1149 | 12.35 | +5.33 | 7.77 | -1.96 | 6.42 | 47.42% | 10.75 | 0.3361 | 0.0613 | 183.94 | +10.12 |
-|   └─ ConvLSTM Seed 44 | Task A: Estimation | 2,382,980 (0.80x) | 22.5629 | 10.70 | +2.80 | 11.20 | -7.64 | 6.08 | 45.62% | 10.81 | 0.2829 | 0.0673 | 183.64 | +10.43 |
-| **Tabular GBDT (Lag-Free, No Imagery)** | Task A: Estimation | Tree Ensemble | N/A | 25.26 | +5.16 | 51.29 | -51.29 | 18.46 | N/A | 14.78 | 0.1457 | 0.0773 | 194.06 | +0.00 |
-| **Climatology Baseline** | Task A: Estimation | 0 (Statistical) | N/A | 28.30 | +7.08 | 58.83 | -58.83 | 20.01 | 20.00% | 13.36 | 0.0956 | 0.0662 | 194.06 | +0.00 |
-| **Tabular GBDT (With Lag, No Imagery)** | Task B: Nowcasting | Tree Ensemble | N/A | 1.40 | -0.01 | 2.59 | -0.62 | 0.92 | N/A | 10.80 | 0.3363 | 0.0641 | 194.06 | +0.00 |
-| **Lag-1 Persistence Baseline** | Task B: Nowcasting | 0 (Statistical) | N/A | 1.93 | +0.31 | 2.53 | -0.37 | 1.19 | 20.00% | 13.32 | 0.0956 | 0.0709 | 430.20 | -236.14 |
-| **Causal Velocity Track Baseline** | Task B: Nowcasting | 0 (Kinematic) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 194.06 | +0.00 (Ref) |
+| Model Architecture | Task | Parameters | `n` (Scored Obs) | Global Test Loss | Wind MAE (kt) | Wind Bias (kt) | Major MAE (kt) | Major Bias (kt) | Press MAE (hPa) | Stage Acc (%) | dV24 MAE (kt) | RI PR-AUC | RI Brier | Track 24h (km) | Track Skill vs Causal Vel (km) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TC-GraphFormer S24 Ens (Primary)** | Task A: Estimation | 2,977,797 (1.00x) | 1,429 | **16.1952** | **9.09** | +2.54 | **6.27** | -1.01 | **4.90** | **57.23%** | 10.16 | 0.3222 | 0.0624 | 186.76† (186.54 / 185.19 geo) | +7.31† (+7.52 / +7.34 geo) |
+| **TC-GraphFormer S24 (3 Seeds Mean ± Std)** | Task A: Estimation | 2,977,797 (1.00x) | 1,429 | 17.54 ± 0.52 | 9.46 ± 0.25 | +2.54 ± 0.99 | 6.75 ± 0.63 | -1.01 ± 1.48 | 5.22 ± 0.13 | 53.38 ± 3.02% | 10.52 ± 0.43 | 0.3077 ± 0.0143 | 0.0697 ± 0.0106 | 186.76 ± 0.64 | +7.30 ± 0.64 |
+|   ├─ S24 Seed 42 Ep10 | Task A: Estimation | 2,977,797 (1.00x) | 1,429 | 17.3220 | 9.18 | +2.18 | 7.40 | -2.51 | 5.20 | 55.33% | 10.11 | 0.3240 | 0.0650 | 187.45 | +6.61 |
+|   ├─ S24 Seed 43 Ep6 | Task A: Estimation | 2,977,797 (1.00x) | 1,429 | 17.1575 | 9.66 | +1.78 | 6.70 | +0.45 | 5.36 | 49.90% | 10.50 | 0.3019 | 0.0636 | 186.20 | +7.86 |
+|   ├─ S24 Seed 44 Ep12 | Task A: Estimation | 2,977,797 (1.00x) | 1,429 | 18.1276 | 9.55 | +3.66 | 6.15 | -0.96 | 5.10 | 54.90% | 10.96 | 0.2973 | 0.0806 | 186.62 | +7.44 |
+|   └─ S24 Ep7 (VAL Best Composite) | Task A: Estimation | 2,977,797 (1.00x) | 1,429 | 16.6123 | 9.63 | +3.30 | 6.97 | -2.29 | 5.20 | 53.04% | **9.70** | 0.3281 | 0.0635 | 188.07 | +5.99 |
+| **CNNLSTM 3-Seed Ensemble** | Task A: Estimation | 2,245,508 (0.75x) | 1,429 | 17.6146 | 9.85 | +2.82 | 8.25 | -5.12 | 6.04 | 48.67% | 10.05 | **0.3698** | 0.0632 | 186.66† (186.37 / 185.05 geo) | +7.41† (+7.69 / +7.48 geo) |
+| **CNNLSTM (3 Seeds Mean ± Std)** | Task A: Estimation | 2,245,508 (0.75x) | 1,429 | 19.97 ± 1.93 | 10.10 ± 0.30 | +2.81 ± 0.54 | 8.62 ± 0.39 | -5.12 ± 1.49 | 6.25 ± 0.06 | 47.40 ± 1.10% | 10.36 ± 0.14 | 0.3453 ± 0.0639 | 0.0669 ± 0.0015 | 186.66 ± 0.69 | +7.41 ± 0.70 |
+|   ├─ CNNLSTM Seed 42 | Task A: Estimation | 2,245,508 (0.75x) | 1,429 | 17.8756 | 9.94 | +2.21 | 8.31 | -4.85 | 6.26 | 47.28% | 10.52 | 0.4104 | 0.0652 | 186.99 | +7.07 |
+|   ├─ CNNLSTM Seed 43 | Task A: Estimation | 2,245,508 (0.75x) | 1,429 | 20.3647 | 10.45 | +3.00 | 8.49 | -3.78 | 6.31 | 46.37% | 10.29 | 0.3428 | 0.0673 | 187.12 | +6.94 |
+|   └─ CNNLSTM Seed 44 | Task A: Estimation | 2,245,508 (0.75x) | 1,429 | 21.6644 | 9.91 | +3.23 | 9.05 | -6.72 | 6.19 | 48.56% | 10.27 | 0.2827 | 0.0682 | 185.86 | +8.21 |
+| **ConvLSTM 3-Seed Ensemble** | Task A: Estimation | 2,382,980 (0.80x) | 1,429 | 20.2013 | 11.09 | +4.40 | 8.98 | -4.92 | 5.81 | 50.61% | 10.26 | 0.3187 | **0.0618** | **184.29† (183.89 / 182.54 geo)** | **+9.77† (+10.17 / +9.99 geo)** |
+| **ConvLSTM (3 Seeds Mean ± Std)** | Task A: Estimation | 2,382,980 (0.80x) | 1,429 | 21.61 ± 0.83 | 11.50 ± 0.83 | +4.40 ± 1.39 | 9.56 ± 1.72 | -4.92 ± 2.85 | 6.22 ± 0.18 | 48.46 ± 3.48% | 10.54 ± 0.41 | 0.2992 ± 0.0320 | 0.0646 ± 0.0031 | **184.29 ± 0.88** | **+9.77 ± 0.88** |
+|   ├─ ConvLSTM Seed 42 | Task A: Estimation | 2,382,980 (0.80x) | 1,429 | 21.1430 | 11.44 | +5.08 | 9.72 | -5.17 | 6.15 | 52.34% | 10.07 | 0.2787 | 0.0653 | 185.30 | +8.77 |
+|   ├─ ConvLSTM Seed 43 | Task A: Estimation | 2,382,980 (0.80x) | 1,429 | 21.1149 | 12.35 | +5.33 | 7.77 | -1.96 | 6.42 | 47.42% | 10.75 | 0.3361 | 0.0613 | 183.94 | +10.12 |
+|   └─ ConvLSTM Seed 44 | Task A: Estimation | 2,382,980 (0.80x) | 1,429 | 22.5629 | 10.70 | +2.80 | 11.20 | -7.64 | 6.08 | 45.62% | 10.81 | 0.2829 | 0.0673 | 183.64 | +10.43 |
+| **Tabular GBDT (Lag-Free, No Imagery)** | Task A: Estimation | Tree Ensemble | 1,429 | N/A | 25.26 | +5.16 | 51.29 | -51.29 | 18.46 | N/A | 14.78 | 0.1457 | 0.0773 | 194.06 | +0.00 |
+| **Climatology Baseline** | Task A: Estimation | 0 (Statistical) | 1,429 | N/A | 28.30 | +7.08 | 58.83 | -58.83 | 20.01 | 20.00% | 13.36 | 0.0709‡ | 0.0662 | 194.06 | +0.00 |
+| **Tabular GBDT (With Lag, No Imagery)** | Task B: Nowcasting | Tree Ensemble | 1,429 | N/A | 1.40 | -0.01 | 2.59 | -0.62 | 0.92 | N/A | 10.80 | 0.3363 | 0.0641 | 194.06 | +0.00 |
+| **Lag-1 Persistence Baseline** | Task B: Nowcasting | 0 (Statistical) | 1,429 | N/A | 1.93 | +0.31 | 2.53 | -0.37 | 1.19 | 20.00% | 13.32 | 0.0709‡ | 0.0709 | 430.20 | -236.14 |
+| **Causal Velocity Track Baseline** | Task B: Nowcasting | 0 (Kinematic) | 219 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 194.06 (192.53 geo) | +0.00 (Ref) |
+
+*†Ensemble +24h Track Footnote (`n = 219`): First value is the previously reported member-averaged tangent-plane Euclidean error (`mean(track_err_nn)`). Parentheses show the recomputed ensemble error from the averaged 3-seed displacement vector (`mean(tr_pred)`, zero new inference) as tangent-plane Euclidean / great-circle geodesic (Haversine vs observed +24h coordinates; geodesic causal velocity = `192.53 km`).*  
+*‡RI Chance Baseline Footnote (`n = 1,227` valid RI obs, `87` positives): Tie-grouped `average_precision_score` equals exact prevalence `87 / 1,227 = 0.0709` (replaces prior mergesort tie-order artifact `0.0956`).*
 
 #### Key Statistical Significance Findings (Paired Storm-Cluster Bootstrap, N=2000, Seed 0):
-1. **Central Pressure:** TC-GraphFormer S24 Ensemble achieves a statistically significant reduction in pressure error over CNNLSTM Ensemble ($\Delta = -1.14\text{ hPa}$, 95% CI: $[-2.44, -0.20]\text{ hPa}$, *significant*) and ConvLSTM Ensemble ($\Delta = -0.91\text{ hPa}$, 95% CI: $[-2.06, -0.16]\text{ hPa}$, *significant*).
-2. **Wind Intensity:** TC-GraphFormer significantly outperforms ConvLSTM ($\Delta = -2.00\text{ kt}$, 95% CI: $[-3.47, -0.74]\text{ kt}$, *significant*). While it leads CNNLSTM by $-0.76\text{ kt}$ overall and $-1.97\text{ kt}$ on major hurricanes, the paired bootstrap 95% CIs include zero ($[-1.86, +0.17]\text{ kt}$ and $[-5.88, +0.24]\text{ kt}$, respectively) and are strictly marked as **not statistically significant**.
-3. **Major Hurricane Bias:** CNNLSTM and ConvLSTM severely underestimate major hurricane intensity ($-5.12\text{ kt}$ and $-4.92\text{ kt}$ bias), whereas TC-GraphFormer S24 Ensemble preserves near-zero bias ($-1.01\text{ kt}$).
-4. **Rapid Intensification Reality:** CNNLSTM Ensemble achieves PR-AUC $0.3698$ and Tabular GBDT achieves $0.3363$ vs. TC-GraphFormer S24 Ensemble $0.3222$ ($\Delta = -0.0476$, 95% CI: $[-0.2183, +0.1361]$, crosses zero, *not statistically significant*). Standard baselines match or exceed TC-GraphFormer on RI PR-AUC.
-5. **Track Displacement Skill:** All neural architectures demonstrate positive point skill over causal velocity extrapolation (+7.31 km for S24 Ens, +7.41 km for CNNLSTM Ens, +9.77 km for ConvLSTM Ens), with ConvLSTM achieving the only statistically significant track skill (95% CI $[+2.07, +15.98]\text{ km}$, *significant*). Differences between neural architectures are within $\pm 2.5\text{ km}$ and are not statistically significant.
+1. **Central Pressure (`n = 1,173`):** TC-GraphFormer S24 Ensemble achieves a statistically significant reduction in pressure error over CNNLSTM Ensemble ($\Delta = -1.14\text{ hPa}$, 95% CI: $[-2.44, -0.20]\text{ hPa}$, *significant*) and ConvLSTM Ensemble ($\Delta = -0.91\text{ hPa}$, 95% CI: $[-2.06, -0.16]\text{ hPa}$, *significant*).
+2. **Wind Intensity (`n = 1,429`; Major `n = 164`):** TC-GraphFormer significantly outperforms ConvLSTM ($\Delta = -2.00\text{ kt}$, 95% CI: $[-3.47, -0.74]\text{ kt}$, *significant*). While it leads CNNLSTM by $-0.76\text{ kt}$ overall and $-1.97\text{ kt}$ on major hurricanes, the paired bootstrap 95% CIs include zero ($[-1.86, +0.17]\text{ kt}$ and $[-5.88, +0.24]\text{ kt}$, respectively) and are strictly marked as **not statistically significant**.
+3. **Major Hurricane Bias (`n = 164`):** CNNLSTM and ConvLSTM severely underestimate major hurricane intensity ($-5.12\text{ kt}$ and $-4.92\text{ kt}$ bias), whereas TC-GraphFormer S24 Ensemble preserves near-zero bias ($-1.01\text{ kt}$).
+4. **Rapid Intensification Reality (`n = 1,227`, `87` positives, `7.09%` prevalence):** CNNLSTM Ensemble achieves PR-AUC $0.3698$ and Tabular GBDT achieves $0.3363$ vs. TC-GraphFormer S24 Ensemble $0.3222$ ($\Delta = -0.0476$, 95% CI: $[-0.2183, +0.1361]$, crosses zero, *not statistically significant*). Standard baselines match or exceed TC-GraphFormer on RI PR-AUC.
+5. **Track Displacement Skill (`n = 219`):** All neural architectures demonstrate positive point skill over causal velocity extrapolation (+7.31 km member-avg / +7.52 km vec-avg for S24 Ens, +7.41 / +7.69 km for CNNLSTM Ens, +9.77 / +10.17 km for ConvLSTM Ens), with ConvLSTM achieving the only statistically significant track skill (95% CI $[+2.07, +15.98]\text{ km}$, *significant*). Differences between neural architectures are within $\pm 2.5\text{ km}$ and are not statistically significant.
 
 #### Out-of-Sample Generalization Gap Analysis (VAL → TEST)
-*Source file:* [reports/final/generalization_gap_table.csv](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/generalization_gap_table.csv)
+*Source file:* `reports/final/generalization_gap_table.csv`
 
 > [!IMPORTANT]
 > **Partition Prevalences & Storm Composition:**
-> - **VAL Partition:** 17 storms, 1,815 observations. Rapid Intensification prevalence = 92 / 1,815 = **5.07%**.
-> - **FINAL_TEST Partition:** 17 storms, 1,429 observations. Rapid Intensification prevalence = 137 / 1,429 = **9.56%** (+4.49% prevalence increase).
+> - **VAL Partition (`1998–2021`):** 17 storms, 1,815 total observations (`n = 1,576` valid RI observations; `92` positives; prevalence = `92 / 1,576` = **`5.84%`**; chance PR-AUC = **`0.0584`**).
+> - **FINAL_TEST Partition (`1998–2019`):** 17 storms, 1,429 total observations (`n = 1,227` valid RI observations; `87` positives; prevalence = `87 / 1,227` = **`7.09%`**; chance PR-AUC = **`0.0709`**; `+1.25` pp prevalence increase).
 > - **Generalization Penalty:** Gap = TEST Metric minus VAL Metric. Positive error gap represents out-of-sample degradation; negative error gap represents out-of-sample improvement.
 
-| Model Architecture | Task Type | Global Loss Gap | Wind MAE Gap (kt) | Press MAE Gap (hPa) | Major MAE Gap (kt) | dV24 MAE Gap (kt) | RI PR-AUC Gap | Track 24h Gap (km) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **TC-GraphFormer S24 Ens (Primary)** | Task A: Estimation | +0.96 | +2.23 | **-0.61** | **-0.94** | +0.53 | -0.2793 | -26.23 |
-| **TC-GraphFormer S24 (3 Seeds Mean)** | Task A: Estimation | +0.78 | +2.18 | **-0.68** | **-1.16** | +0.52 | -0.1997 | -26.41 |
-| **TC-GraphFormer S24 Ep10 (Seed 42)** | Task A: Estimation | +1.33 | +2.33 | **-0.55** | **-0.28** | +0.25 | -0.2271 | -25.43 |
-| **CNNLSTM 3-Seed Ensemble** | Task A: Estimation | +0.15 | +1.64 | **-0.33** | **-0.02** | **-0.36** | -0.0993 | -25.65 |
-| **CNNLSTM (3 Seeds Mean)** | Task A: Estimation | +1.60 | +1.59 | **-0.37** | **+0.01** | **-0.07** | -0.1200 | -25.65 |
-| **ConvLSTM 3-Seed Ensemble** | Task A: Estimation | +1.63 | +2.34 | **-1.39** | **-0.05** | +0.05 | -0.1958 | -30.08 |
-| **ConvLSTM (3 Seeds Mean)** | Task A: Estimation | +1.86 | +2.36 | **-1.31** | +0.17 | **-0.09** | -0.1615 | -30.08 |
-| **Tabular GBDT (Lag-Free, No Imagery)** | Task A: Estimation | N/A | +4.10 | +1.63 | +10.07 | +1.73 | -0.0104 | -19.09 |
-| **Tabular GBDT (With Lag, No Imagery)** | Task B: Nowcasting | N/A | +0.25 | +0.09 | +0.56 | +0.00 | +0.0192 | -19.09 |
-| **Lag-1 Persistence Baseline** | Task B: Nowcasting | N/A | +0.32 | +0.22 | **-0.18** | +0.94 | +0.0520 | -47.67 |
-| **Climatology Baseline** | Task A: Estimation | N/A | +3.59 | +1.09 | **-9.08** | +0.97 | +0.0520 | -19.09 |
+| Model Architecture | Task Type | `n` (VAL / TEST) | Global Loss Gap | Wind MAE Gap (kt) | Press MAE Gap (hPa) | Major MAE Gap (kt) | dV24 MAE Gap (kt) | RI PR-AUC Gap | Track 24h Gap (km) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TC-GraphFormer S24 Ens (Primary)** | Task A: Estimation | 1,815 / 1,429 | +0.96 | +2.23 | **-0.61** | **-0.94** | +0.53 | -0.2793 | -26.23 |
+| **TC-GraphFormer S24 (3 Seeds Mean)** | Task A: Estimation | 1,815 / 1,429 | +0.78 | +2.18 | **-0.68** | **-1.16** | +0.52 | -0.1997 | -26.41 |
+| **TC-GraphFormer S24 Ep10 (Seed 42)** | Task A: Estimation | 1,815 / 1,429 | +1.33 | +2.33 | **-0.55** | **-0.28** | +0.25 | -0.2271 | -25.43 |
+| **CNNLSTM 3-Seed Ensemble** | Task A: Estimation | 1,815 / 1,429 | +0.15 | +1.64 | **-0.33** | **-0.02** | **-0.36** | -0.0993 | -25.65 |
+| **CNNLSTM (3 Seeds Mean)** | Task A: Estimation | 1,815 / 1,429 | +1.60 | +1.59 | **-0.37** | **+0.01** | **-0.07** | -0.1200 | -25.65 |
+| **ConvLSTM 3-Seed Ensemble** | Task A: Estimation | 1,815 / 1,429 | +1.63 | +2.34 | **-1.39** | **-0.05** | +0.05 | -0.1958 | -30.08 |
+| **ConvLSTM (3 Seeds Mean)** | Task A: Estimation | 1,815 / 1,429 | +1.86 | +2.36 | **-1.31** | +0.17 | **-0.09** | -0.1615 | -30.08 |
+| **Tabular GBDT (Lag-Free, No Imagery)** | Task A: Estimation | 1,815 / 1,429 | N/A | +4.10 | +1.63 | +10.07 | +1.73 | -0.0104 | -19.09 |
+| **Tabular GBDT (With Lag, No Imagery)** | Task B: Nowcasting | 1,815 / 1,429 | N/A | +0.25 | +0.09 | +0.56 | +0.00 | +0.0192 | -19.09 |
+| **Lag-1 Persistence Baseline** | Task B: Nowcasting | 1,815 / 1,429 | N/A | +0.32 | +0.22 | **-0.18** | +0.94 | +0.0125 | -47.67 |
+| **Climatology Baseline** | Task A: Estimation | 1,815 / 1,429 | N/A | +3.59 | +1.09 | **-9.08** | +0.97 | +0.0125 | -19.09 |
 
 ---
 

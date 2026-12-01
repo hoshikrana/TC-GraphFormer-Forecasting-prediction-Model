@@ -12,14 +12,16 @@
 
 ## 1. Ablation Summary Benchmark vs. Full Model References
 
-| Model Configuration | Ablated Component | Seed & Evaluation Mode | VAL Loss | Wind MAE (kt) | Major MAE (kt) | Pressure MAE (hPa) | dV24 MAE (kt) | RI PR-AUC | RI Brier | +24h Track (km) |
-|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **TC-GraphFormer S24 (3-Seed Mean ± Std)** | None (Full Architecture) | 3 Seeds (42, 43, 44) | **16.76 ± 0.67** | **7.28 ± 0.39** | **7.91 ± 0.27** | **5.90 ± 0.46** | **10.00 ± 0.15** | **0.5074 ± 0.0438** | **0.0423 ± 0.0065** | **213.17 ± 0.91** |
-| **TC-GraphFormer S24 3-Seed Ensemble** | None (Full Architecture) | 3-Seed VAL Ensemble | **15.2303** | **6.86** | **7.21** | **5.51** | **9.63** | **0.6015** | **0.0371** | **212.99** |
-| **TC-GraphFormer Full (S24 Seed 42 Ep10)** | None (Full Architecture) | Single Seed 42 (Ep 10) | **15.9896** | **6.85** | **7.68** | 5.75 | **9.86** | **0.5511** | **0.0393** | **212.88** |
-| **TC-GraphFormer (`s24_no_graph_seed42`)** | No Spatial Polar Graph (Sector Pooling) | Single Seed 42 (Ep 5) | 16.4930 | 7.21 | 8.47 | 5.64 | 9.98 | 0.4196 | 0.0427 | 214.00 |
-| **TC-GraphFormer (`s24_no_fusion_seed42`)** | No Cross-Modal Fusion (Modality Pooling) | Single Seed 42 (Ep 3) | 16.0701 | 7.43 | 7.33 | 6.15 | 10.39 | 0.3831 | 0.0409 | 216.26 |
-| **TC-GraphFormer (`s24_no_temporal_seed42`)** | No Temporal Attention (Anchor T=1 Only) | Single Seed 42 (Ep 5) | 17.8388 | 7.67 | 9.53 | **5.28** | 10.49 | 0.4151 | 0.0415 | 213.74 |
+*Per-metric scored observation counts on VAL (`17` storms, `1,815` total sequences): wind `n = 1,815`, major hurricane ($\ge 96\text{ kt}$) `n = 245`, pressure `n = 1,604`, stage `n = 1,549`, $\Delta V_{24\text{h}}$ `n = 1,576`, RI `n = 1,576` (`92` positives, `5.84%` prevalence), +24h track `n = 270`.*
+
+| Model Configuration | Ablated Component | Seed & Evaluation Mode | `n` (Wind / Maj / Pmin / RI / Tr24) | VAL Loss | Wind MAE (kt) | Major MAE (kt) | Pressure MAE (hPa) | dV24 MAE (kt) | RI PR-AUC | RI Brier | +24h Track (km) |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **TC-GraphFormer S24 (3-Seed Mean ± Std)** | None (Full Architecture) | 3 Seeds (42, 43, 44) | 1,815 / 245 / 1,604 / 1,576 / 270 | **16.76 ± 0.67** | **7.28 ± 0.39** | **7.91 ± 0.27** | **5.90 ± 0.46** | **10.00 ± 0.15** | **0.5074 ± 0.0438** | **0.0423 ± 0.0065** | **213.17 ± 0.91** |
+| **TC-GraphFormer S24 3-Seed Ensemble** | None (Full Architecture) | 3-Seed VAL Ensemble | 1,815 / 245 / 1,604 / 1,576 / 270 | **15.2303** | **6.86** | **7.21** | **5.51** | **9.63** | **0.6015** | **0.0371** | **212.99** |
+| **TC-GraphFormer Full (S24 Seed 42 Ep10)** | None (Full Architecture) | Single Seed 42 (Ep 10) | 1,815 / 245 / 1,604 / 1,576 / 270 | **15.9896** | **6.85** | **7.68** | 5.75 | **9.86** | **0.5511** | **0.0393** | **212.88** |
+| **TC-GraphFormer (`s24_no_graph_seed42`)** | No Spatial Polar Graph (Sector Pooling) | Single Seed 42 (Ep 5) | 1,815 / 245 / 1,604 / 1,576 / 270 | 16.4930 | 7.21 | 8.47 | 5.64 | 9.98 | 0.4196 | 0.0427 | 214.00 |
+| **TC-GraphFormer (`s24_no_fusion_seed42`)** | No Cross-Modal Fusion (Modality Pooling) | Single Seed 42 (Ep 3) | 1,815 / 245 / 1,604 / 1,576 / 270 | 16.0701 | 7.43 | 7.33 | 6.15 | 10.39 | 0.3831 | 0.0409 | 216.26 |
+| **TC-GraphFormer (`s24_no_temporal_seed42`)** | No Temporal Attention (Anchor T=1 Only) | Single Seed 42 (Ep 5) | 1,815 / 245 / 1,604 / 1,576 / 270 | 17.8388 | 7.67 | 9.53 | **5.28** | 10.49 | 0.4151 | 0.0415 | 213.74 |
 
 ---
 
