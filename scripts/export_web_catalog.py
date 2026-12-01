@@ -863,7 +863,7 @@ class WebDataExporter:
             # Export storm overview JSON
             storm_data = self.export_storm(storm_id)
             storm_file = storms_dir / f"{storm_id}.json"
-            with open(storm_file, "w", encoding="utf-8") as f:
+            with open(storm_file, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(storm_data, f, indent=2)
             exported_files.append(storm_file)
 
@@ -876,7 +876,7 @@ class WebDataExporter:
                 sid = obs["sample_id"]
                 sample_data = self.export_sample(sid)
                 sample_file = storm_fc_dir / f"{sid}.json"
-                with open(sample_file, "w", encoding="utf-8") as f:
+                with open(sample_file, "w", encoding="utf-8", newline="\n") as f:
                     json.dump(sample_data, f, indent=2)
                 exported_files.append(sample_file)
                 exported_sample_count += 1
@@ -885,7 +885,7 @@ class WebDataExporter:
         print("\n[EXPORTER] Generating master catalog.json...")
         catalog_data = self.export_catalog(storm_ids)
         catalog_file = self.output_dir / "catalog.json"
-        with open(catalog_file, "w", encoding="utf-8") as f:
+        with open(catalog_file, "w", encoding="utf-8", newline="\n") as f:
             json.dump(catalog_data, f, indent=2)
         exported_files.append(catalog_file)
 
@@ -893,7 +893,7 @@ class WebDataExporter:
         print("[EXPORTER] Generating research_metrics.json...")
         metrics_data = self.export_research_metrics()
         metrics_file = self.output_dir / "research_metrics.json"
-        with open(metrics_file, "w", encoding="utf-8") as f:
+        with open(metrics_file, "w", encoding="utf-8", newline="\n") as f:
             json.dump(metrics_data, f, indent=2)
         exported_files.append(metrics_file)
 
@@ -923,7 +923,7 @@ class WebDataExporter:
                 "samples": supported_samples,
             }
             supported_file = self.output_dir / "inference_supported_samples.json"
-            with open(supported_file, "w", encoding="utf-8") as f:
+            with open(supported_file, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(supported_payload, f, indent=2)
             exported_files.append(supported_file)
 
@@ -954,7 +954,7 @@ class WebDataExporter:
         }
 
         manifest_file = self.output_dir / "manifest.json"
-        with open(manifest_file, "w", encoding="utf-8") as f:
+        with open(manifest_file, "w", encoding="utf-8", newline="\n") as f:
             json.dump(manifest_data, f, indent=2)
 
         print("\n============================================================")

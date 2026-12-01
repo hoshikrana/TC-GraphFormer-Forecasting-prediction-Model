@@ -1,21 +1,6 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Enforce canonical LF line endings for cryptographic manifest-checked JSON assets
+web/public/data/v1/**/*.json text eol=lf
+portable-demo/manifest.json text eol=lf
 
-# Source code
-*.py text eol=lf
-*.sh text eol=lf
+# Windows PowerShell scripts
 *.ps1 text eol=crlf
-*.yaml text eol=lf
-*.yml text eol=lf
-*.json text eol=lf
-*.csv text eol=lf
-*.md text eol=lf
-*.toml text eol=lf
-
-# Binaries
-*.png binary
-*.jpg binary
-*.jpeg binary
-*.gz binary
-*.pt binary
-
