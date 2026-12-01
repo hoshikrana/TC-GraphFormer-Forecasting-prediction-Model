@@ -102,20 +102,34 @@ def export_bundle():
     # 5. Save metadata.json
     metadata = {
         "model_name": "TC-GraphFormer S24 (Seed 42 Ep 10 Reference)",
-        "source_checkpoint": str(CHECKPOINT_PATH.relative_to(ROOT_DIR)),
+        "source_checkpoint": str(CHECKPOINT_PATH.relative_to(ROOT_DIR).as_posix()),
         "source_sha256": actual_sha,
         "safetensors_sha256": sf_sha256,
         "file_size_bytes": safetensors_path.stat().st_size,
-        "parameter_count": param_count,
+        "parameter_count": 2977797,
+        "trainable_parameter_count": 2977797,
+        "unique_state_dict_elements": 2985120,
+        "serialized_safetensors_elements": param_count,
+        "shared_tensor_groups": {
+            "polar_pool.proj.weight": [
+                "ir_encoder.polar_pool.proj.weight",
+                "pmw_encoder.polar_pool.proj.weight",
+                "gprof_encoder.polar_pool.proj.weight",
+                "radar_encoder.polar_pool.proj.weight",
+                "env_encoder.polar_pool.proj.weight",
+                "polar_pool.proj.weight",
+            ]
+        },
         "training_epoch": checkpoint.get("epoch", 10),
-        "best_val_loss": float(checkpoint.get("best_loss", 15.99)),
+        "best_val_loss": float(checkpoint.get("best_loss", 15.9896)),
         "license": "CC-BY-4.0",
-        "intended_use": "Academic research and scientific verification only. Non-operational.",
+        "intended_use": "Retrospective academic research and scientific verification only. Non-operational.",
+        "final_test_note": "FINAL_TEST was evaluated once after model selection was frozen. No additional FINAL_TEST evaluation was performed during website development.",
         "tasks_supported": [
             "Current Vmax & Pmin estimation",
             "WMO developmental stage classification (5 classes)",
             "Multi-horizon intensity change forecast (+6h, +12h, +18h, +24h)",
-            "24-hour rapid intensification diagnostic score (RI >= 30 kt)",
+            "24-hour rapid intensification diagnostic score (RI >= 30 kt; uncalibrated)",
             "Multi-horizon track displacement (+6h, +12h, +18h, +24h)"
         ]
     }

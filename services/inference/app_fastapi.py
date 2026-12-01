@@ -82,7 +82,7 @@ def get_models():
                 "name": "TC-GraphFormer S24 (Seed 42 Epoch 10)",
                 "description": "Primary validation checkpoint from the S24 cosine recipe (lr 3e-4, wd 1e-4) trained on 100 GB TC-PRIMED.",
                 "sha256": service.checkpoint_sha256,
-                "parameters": 2982548,
+                "parameters": 2977797,
                 "tasks": [
                     "current_intensity_vmax",
                     "current_pressure_pmin",

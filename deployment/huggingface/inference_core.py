@@ -34,6 +34,7 @@ CANONICAL_STAGE_NAMES = [
 ]
 
 EXPECTED_SHA256 = "352c2dbcfd46d46653904900f9f527547e09769ca165739071ebee41e62da836"
+EXPECTED_SAFETENSORS_SHA256 = "c80323a760d521a85d325d37d487e86ac3308556f7128982601aaf52b5eadde7"
 DEFAULT_CHECKPOINT_PATH = REPO_ROOT / "model.safetensors"
 FIXTURES_DIR = REPO_ROOT / "fixtures"
 
@@ -44,7 +45,7 @@ class InferenceService:
         checkpoint_path: Optional[Path] = None,
         fixtures_dir: Optional[Path] = None,
         device: str = "cpu",
-        strict_sha: bool = False,
+        strict_sha: bool = True,
     ):
         self.device = torch.device(device)
         self.checkpoint_path = Path(checkpoint_path or DEFAULT_CHECKPOINT_PATH)
@@ -80,11 +81,16 @@ class InferenceService:
         if not self.checkpoint_path.exists():
             raise FileNotFoundError(f"Checkpoint not found at: {self.checkpoint_path}")
 
-        print(f"[INFERENCE] Verifying checkpoint checksum: {self.checkpoint_path}")
+        print(f"[INFERENCE] Verifying checkpoint checksum: {self.checkpoint_path.name}")
         self.checkpoint_sha256 = self._compute_sha256(self.checkpoint_path)
-        if self.strict_sha and self.checkpoint_sha256 != EXPECTED_SHA256:
+        expected_hash = (
+            EXPECTED_SAFETENSORS_SHA256
+            if str(self.checkpoint_path).endswith(".safetensors")
+            else EXPECTED_SHA256
+        )
+        if self.strict_sha and self.checkpoint_sha256 != expected_hash:
             raise ValueError(
-                f"Checkpoint SHA-256 mismatch! Expected {EXPECTED_SHA256}, got {self.checkpoint_sha256}"
+                f"Checkpoint SHA-256 mismatch! Expected {expected_hash}, got {self.checkpoint_sha256}"
             )
 
         print(f"[INFERENCE] Instantiating TCGraphFormer (d_model=128, num_stages=5)...")

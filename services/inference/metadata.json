@@ -1,19 +1,33 @@
 {
   "model_name": "TC-GraphFormer S24 (Seed 42 Ep 10 Reference)",
-  "source_checkpoint": "checkpoints\\tcprimed_100gb_exp_s24\\best_checkpoint.pt",
+  "source_checkpoint": "checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt",
   "source_sha256": "352c2dbcfd46d46653904900f9f527547e09769ca165739071ebee41e62da836",
   "safetensors_sha256": "c80323a760d521a85d325d37d487e86ac3308556f7128982601aaf52b5eadde7",
   "file_size_bytes": 12303428,
-  "parameter_count": 3067040,
+  "parameter_count": 2977797,
+  "trainable_parameter_count": 2977797,
+  "unique_state_dict_elements": 2985120,
+  "serialized_safetensors_elements": 3067040,
+  "shared_tensor_groups": {
+    "polar_pool.proj.weight": [
+      "ir_encoder.polar_pool.proj.weight",
+      "pmw_encoder.polar_pool.proj.weight",
+      "gprof_encoder.polar_pool.proj.weight",
+      "radar_encoder.polar_pool.proj.weight",
+      "env_encoder.polar_pool.proj.weight",
+      "polar_pool.proj.weight"
+    ]
+  },
   "training_epoch": 10,
-  "best_val_loss": 15.99,
+  "best_val_loss": 15.9896,
   "license": "CC-BY-4.0",
-  "intended_use": "Academic research and scientific verification only. Non-operational.",
+  "intended_use": "Retrospective academic research and scientific verification only. Non-operational.",
+  "final_test_note": "FINAL_TEST was evaluated once after model selection was frozen. No additional FINAL_TEST evaluation was performed during website development.",
   "tasks_supported": [
     "Current Vmax & Pmin estimation",
     "WMO developmental stage classification (5 classes)",
     "Multi-horizon intensity change forecast (+6h, +12h, +18h, +24h)",
-    "24-hour rapid intensification diagnostic score (RI >= 30 kt)",
+    "24-hour rapid intensification diagnostic score (RI >= 30 kt; uncalibrated)",
     "Multi-horizon track displacement (+6h, +12h, +18h, +24h)"
   ]
 }

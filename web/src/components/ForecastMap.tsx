@@ -11,32 +11,139 @@ interface ForecastMapProps {
   className?: string;
 }
 
-const DARK_MAP_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    "carto-dark": {
-      type: "raster",
-      tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://d.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-      ],
-      tileSize: 256,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>',
-    },
-  },
-  layers: [
-    {
-      id: "carto-dark-layer",
-      type: "raster",
-      source: "carto-dark",
-      minzoom: 0,
-      maxzoom: 19,
-    },
-  ],
-};
+// 100% free, open-source, keyless MapLibre GL dark vector style (OpenFreeMap)
+const DARK_MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
+
+function buildAntimeridianSafeLineGeometry(coords: [number, number][]) {
+  if (coords.length < 2) {
+    return { type: "LineString" as const, coordinates: coords };
+  }
+  const segments: [number, number][][] = [[coords[0]]];
+  for (let i = 1; i < coords.length; i++) {
+    const [lon1, lat1] = coords[i - 1];
+    const [lon2, lat2] = coords[i];
+    if (Math.abs(lon2 - lon1) > 180) {
+      if (lon1 > 0 && lon2 < 0) {
+        const d1 = 180 - lon1;
+        const d2 = lon2 + 180;
+        const t = d1 + d2 > 0 ? d1 / (d1 + d2) : 0.5;
+        const latMid = Number((lat1 + t * (lat2 - lat1)).toFixed(4));
+        segments[segments.length - 1].push([180, latMid]);
+        segments.push([[-180, latMid], [lon2, lat2]]);
+      } else {
+        const d1 = lon1 + 180;
+        const d2 = 180 - lon2;
+        const t = d1 + d2 > 0 ? d1 / (d1 + d2) : 0.5;
+        const latMid = Number((lat1 + t * (lat2 - lat1)).toFixed(4));
+        segments[segments.length - 1].push([-180, latMid]);
+        segments.push([[180, latMid], [lon2, lat2]]);
+      }
+    } else {
+      segments[segments.length - 1].push([lon2, lat2]);
+    }
+  }
+  if (segments.length === 1) {
+    return { type: "LineString" as const, coordinates: segments[0] };
+  }
+  return { type: "MultiLineString" as const, coordinates: segments };
+}
+
+function buildForecastFeatureCollection(forecast: ForecastRecord, revealed: boolean) {
+  const features: any[] = [];
+  const hasIssue =
+    forecast.issue_center.lon !== null && forecast.issue_center.lat !== null;
+  const issueCoord: [number, number] | null = hasIssue
+    ? [forecast.issue_center.lon as number, forecast.issue_center.lat as number]
+    : null;
+
+  // 1. Causal past observation track (<= 72h history)
+  const pastCoords: [number, number][] = [];
+  forecast.history.forEach((h) => {
+    if (h.lon !== null && h.lat !== null) {
+      pastCoords.push([h.lon, h.lat]);
+      features.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [h.lon, h.lat] },
+        properties: {
+          point_type: "past_fix",
+          dt_hours: h.dt_hours,
+        },
+      });
+    }
+  });
+  if (issueCoord) {
+    pastCoords.push(issueCoord);
+  }
+  if (pastCoords.length > 1) {
+    features.push({
+      type: "Feature",
+      geometry: buildAntimeridianSafeLineGeometry(pastCoords),
+      properties: { track_type: "past_observed" },
+    });
+  }
+
+  // 2. Issue center point
+  if (issueCoord) {
+    features.push({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: issueCoord },
+      properties: { point_type: "issue_center" },
+    });
+  }
+
+  // 3. Model predicted track (+6h, +12h, +18h, +24h)
+  const predCoords: [number, number][] = issueCoord ? [issueCoord] : [];
+  forecast.forecast.forecast_centers.forEach((c) => {
+    if (c.lon !== null && c.lat !== null) {
+      predCoords.push([c.lon, c.lat]);
+      features.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [c.lon, c.lat] },
+        properties: {
+          point_type: "predicted_fix",
+          horizon_hours: c.horizon_hours,
+        },
+      });
+    }
+  });
+  if (predCoords.length > 1) {
+    features.push({
+      type: "Feature",
+      geometry: buildAntimeridianSafeLineGeometry(predCoords),
+      properties: { track_type: "predicted_future" },
+    });
+  }
+
+  // 4. Observed future track — STRICTLY ONLY WHEN REVEALED BY USER
+  if (revealed && forecast.observed_outcomes.observed_centers) {
+    const obsCoords: [number, number][] = issueCoord ? [issueCoord] : [];
+    forecast.observed_outcomes.observed_centers.forEach((c) => {
+      if (c.lon !== null && c.lat !== null) {
+        obsCoords.push([c.lon, c.lat]);
+        features.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [c.lon, c.lat] },
+          properties: {
+            point_type: "observed_fix",
+            horizon_hours: c.horizon_hours,
+          },
+        });
+      }
+    });
+    if (obsCoords.length > 1) {
+      features.push({
+        type: "Feature",
+        geometry: buildAntimeridianSafeLineGeometry(obsCoords),
+        properties: { track_type: "future_observed" },
+      });
+    }
+  }
+
+  return {
+    type: "FeatureCollection" as const,
+    features,
+  };
+}
 
 export default function ForecastMap({
   forecast,
@@ -98,10 +205,13 @@ export default function ForecastMap({
     if (map.getSource("forecast-geojson")) map.removeSource("forecast-geojson");
     if (map.getSource("active-horizon-source")) map.removeSource("active-horizon-source");
 
-    // Add forecast geojson source
+    // Build dynamic antimeridian-safe GeoJSON directly from forecast state
+    // (ensures freshly computed forecasts immediately update the map and
+    // observed future tracks are never mounted until revealed === true)
+    const mapGeoJson = buildForecastFeatureCollection(forecast, revealed);
     map.addSource("forecast-geojson", {
       type: "geojson",
-      data: forecast.geojson as any,
+      data: mapGeoJson as any,
     });
 
     // 1. Past observed track (solid slate-cyan line)
@@ -253,13 +363,26 @@ export default function ForecastMap({
       const maxLat = Math.max(...lats);
 
       const pad = 1.5;
-      map.fitBounds(
-        [
-          [minLon - pad, minLat - pad],
-          [maxLon + pad, maxLat + pad],
-        ],
-        { padding: 60, duration: 800 }
-      );
+      if (maxLon - minLon > 180) {
+        const lons360 = lons.map((l) => (l < 0 ? l + 360 : l));
+        const minLon360 = Math.min(...lons360);
+        const maxLon360 = Math.max(...lons360);
+        map.fitBounds(
+          [
+            [minLon360 - pad, Math.max(-85, minLat - pad)],
+            [maxLon360 + pad, Math.min(85, maxLat + pad)],
+          ],
+          { padding: 60, duration: 800 }
+        );
+      } else {
+        map.fitBounds(
+          [
+            [minLon - pad, Math.max(-85, minLat - pad)],
+            [maxLon + pad, Math.min(85, maxLat + pad)],
+          ],
+          { padding: 60, duration: 800 }
+        );
+      }
     }
   }, [forecast, revealed, mapLoaded]);
 

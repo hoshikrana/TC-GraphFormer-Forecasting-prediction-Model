@@ -318,7 +318,7 @@ export default function StormExplorerPage() {
                 {/* Map Component */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs text-slate-400 px-1">
-                    <span>Geographic Trajectory Map (Carto Dark / WGS84)</span>
+                    <span>Geographic Trajectory Map (OpenFreeMap Dark / WGS84)</span>
                     <span>Click any circle marker to select overpass fix</span>
                   </div>
 

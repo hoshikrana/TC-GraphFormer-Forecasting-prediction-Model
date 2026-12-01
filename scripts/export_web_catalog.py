@@ -92,6 +92,45 @@ def to_standard_lon(lon: float) -> float:
     return round(lon_norm, 6)
 
 
+def build_antimeridian_safe_geometry(coords: List[List[float]]) -> Dict[str, Any]:
+    """
+    Build a GeoJSON LineString or MultiLineString that splits cleanly across the
+    antimeridian (+/-180 deg) whenever consecutive points jump by >180 deg longitude.
+    """
+    if len(coords) < 2:
+        return {"type": "LineString", "coordinates": coords}
+
+    segments: List[List[List[float]]] = [[coords[0]]]
+    for i in range(1, len(coords)):
+        lon1, lat1 = coords[i - 1]
+        lon2, lat2 = coords[i]
+        dlon = lon2 - lon1
+        if abs(dlon) > 180.0:
+            # Interpolate latitude at +/-180 deg boundary
+            if lon1 > 0 and lon2 < 0:
+                # Crossing eastward: +180 -> -180
+                dist1 = 180.0 - lon1
+                dist2 = lon2 + 180.0
+                t = dist1 / (dist1 + dist2) if (dist1 + dist2) > 0 else 0.5
+                lat_mid = round(lat1 + t * (lat2 - lat1), 4)
+                segments[-1].append([180.0, lat_mid])
+                segments.append([[-180.0, lat_mid], [lon2, lat2]])
+            else:
+                # Crossing westward: -180 -> +180
+                dist1 = lon1 + 180.0
+                dist2 = 180.0 - lon2
+                t = dist1 / (dist1 + dist2) if (dist1 + dist2) > 0 else 0.5
+                lat_mid = round(lat1 + t * (lat2 - lat1), 4)
+                segments[-1].append([-180.0, lat_mid])
+                segments.append([[180.0, lat_mid], [lon2, lat2]])
+        else:
+            segments[-1].append([lon2, lat2])
+
+    if len(segments) == 1:
+        return {"type": "LineString", "coordinates": segments[0]}
+    return {"type": "MultiLineString", "coordinates": segments}
+
+
 def compute_sha256(filepath: Path) -> str:
     """Compute SHA-256 hash of a file."""
     h = hashlib.sha256()
@@ -146,12 +185,17 @@ class WebDataExporter:
         print(f"[EXPORTER] Loading per-storm metadata from {self.per_storm_path}...")
         self.df_per_storm = pd.read_csv(self.per_storm_path)
         self.storm_names = dict(zip(self.df_per_storm["Storm ID"], self.df_per_storm["Name"]))
-        # Authoritative meteorological agency corrections
+        # Authoritative IBTrACS / ATCF / JTWC / NHC storm display names
         self.storm_names.update({
             "AL122008": "Laura",
             "AL131998": "Mitch",
             "AL142012": "Nadine",
+            "EP031999": "Three-E",
+            "IO042021": "04B",
+            "SH072000": "Jo",
+            "WP072021": "07W (Emong)",
             "WP102018": "Maria",
+            "WP191999": "Virgil",
             "WP262003": "Lupit",
         })
 
@@ -419,7 +463,7 @@ class WebDataExporter:
             if len(fc_coords) > 1:
                 geojson_features.append({
                     "type": "Feature",
-                    "geometry": {"type": "LineString", "coordinates": fc_coords},
+                    "geometry": build_antimeridian_safe_geometry(fc_coords),
                     "properties": {
                         "feature_type": "forecast_track",
                         "model": self.model_name,
@@ -451,7 +495,7 @@ class WebDataExporter:
             if len(obs_coords) > 1:
                 geojson_features.append({
                     "type": "Feature",
-                    "geometry": {"type": "LineString", "coordinates": obs_coords},
+                    "geometry": build_antimeridian_safe_geometry(obs_coords),
                     "properties": {
                         "feature_type": "observed_future_track",
                         "horizons": horizons,
@@ -624,7 +668,7 @@ class WebDataExporter:
         if len(line_coords) > 1:
             trajectory_features.append({
                 "type": "Feature",
-                "geometry": {"type": "LineString", "coordinates": line_coords},
+                "geometry": build_antimeridian_safe_geometry(line_coords),
                 "properties": {
                     "storm_id": storm_id,
                     "storm_name": storm_name,
@@ -725,8 +769,8 @@ class WebDataExporter:
             "title": "TC-GraphFormer Research Benchmark Metrics & Scientific Claims Audit",
             "provenance_statement": (
                 "All metrics are extracted from frozen, audited source tables. "
-                "FINAL_TEST was evaluated strictly once out-of-sample under formal authorization; "
-                "no subsequent model development or hyperparameter tuning occurred. "
+                "FINAL_TEST was evaluated once after model selection was frozen. "
+                "No additional FINAL_TEST evaluation was performed during website development. "
                 "Baselines are partitioned into Task A (estimation without lagged intensity) and "
                 "Task B (operational nowcasting with prior best-track carryover)."
             ),
@@ -820,6 +864,36 @@ class WebDataExporter:
         with open(metrics_file, "w", encoding="utf-8") as f:
             json.dump(metrics_data, f, indent=2)
         exported_files.append(metrics_file)
+
+        # 3b. Export Supported Real Inference Fixtures Index (from services/inference/fixtures)
+        fixtures_manifest_path = REPO_ROOT / "services/inference/fixtures/fixtures_manifest.json"
+        if fixtures_manifest_path.exists():
+            print("[EXPORTER] Generating inference_supported_samples.json...")
+            fm = json.loads(fixtures_manifest_path.read_text(encoding="utf-8"))
+            supported_samples = [
+                {
+                    "sample_id": s["sample_id"],
+                    "storm_id": s["storm_id"],
+                    "storm_name": self.storm_names.get(s["storm_id"], s["storm_id"]),
+                    "timestamp_epoch": s.get("timestamp_epoch"),
+                    "history_length": s.get("history_length"),
+                    "has_radar": s.get("has_radar"),
+                }
+                for s in fm.get("samples", [])
+            ]
+            supported_payload = {
+                "schema_version": "1.0.0",
+                "model_id": self.model_name,
+                "checkpoint_sha256": self.model_info["sha256"],
+                "total_saved_forecasts": exported_sample_count,
+                "supported_compute_count": len(supported_samples),
+                "sample_ids": [s["sample_id"] for s in supported_samples],
+                "samples": supported_samples,
+            }
+            supported_file = self.output_dir / "inference_supported_samples.json"
+            with open(supported_file, "w", encoding="utf-8") as f:
+                json.dump(supported_payload, f, indent=2)
+            exported_files.append(supported_file)
 
         # 4. Generate SHA-256 Manifest
         print("[EXPORTER] Computing SHA-256 checksum manifest...")

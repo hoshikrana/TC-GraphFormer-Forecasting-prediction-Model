@@ -1,51 +1,73 @@
-# Model Card for TC-GraphFormer (S24_Ep10)
+# Model Card for TC-GraphFormer (`S24_Ep10`)
 
 ## Model Details
 
-- **Model Name:** TC-GraphFormer (S24 Seed 42 Epoch 10)
-- **Model Type:** Multi-Modal Spatiotemporal Graph Neural Network + Causal Temporal Transformer
-- **Parameters:** 2,982,548 (~2.98M float32 parameters, 34.4 MB)
+- **Model Name:** TC-GraphFormer (`S24_Ep10`, Seed 42 Epoch 10 Reference Checkpoint)
+- **Model Type:** Multi-Modal Spatiotemporal Graph Neural Network + Causal Continuous-Time Temporal Transformer
+- **Exact Parameter Counts:**
+  - **Unique Model Parameters (`model.parameters()`):** **2,977,797** (~2.98M float32 parameters)
+  - **Trainable Parameters:** **2,977,797** (100% trainable)
+  - **Unique `state_dict` Elements (incl. BatchNorm & geometry buffers):** **2,985,120**
+  - **Serialized Safetensors Elements (`model.safetensors`, 11.73 MB):** **3,067,040** across 333 tensors (includes 5 cloned aliases of the shared `polar_pool.proj.weight` tensor `[128, 128]`; strict `load_state_dict(..., strict=True)` restores shared memory pointers with `0.0` weight difference)
 - **Architecture:** 5 Modality Encoders (IRWIN, PMW, GPROF, Ku Radar, ERA5) $\to$ 16-Sector Polar Pooling $\to$ 80-Token Cross-Modal Attention Fusion $\to$ 16-Node Polar Spatial Graph (8-D physical edges) $\to$ Causal Continuous-Time Temporal Transformer ($\le 4$ frames over $\le 72$ hours) $\to$ 6 Multi-Task Prediction Heads.
-- **Repository Provenance:** Checkpoint `checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt`
-- **Cryptographic SHA-256:** `352c2dbcfd46d46653904900f9f527547e09769ca165739071ebee41e62da836`
-- **Training Recipe:** S24 Cosine (Initial LR: 3e-4, Weight Decay: 1e-4, Cosine Annealing $T_{\max}=24$, Effective Batch: 64 [batch 32 $\times$ accum 2], Mixed Precision FP16, Gradient Clipping 1.0).
+- **Source Checkpoint Provenance:** `checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt` (34.41 MB incl. optimizer state)
+- **Source Checkpoint SHA-256:** `352c2dbcfd46d46653904900f9f527547e09769ca165739071ebee41e62da836`
+- **Safetensors Weights SHA-256:** `c80323a760d521a85d325d37d487e86ac3308556f7128982601aaf52b5eadde7`
+- **Training Recipe:** S24 Cosine (Initial LR: `3e-4`, Weight Decay: `1e-4`, Cosine Annealing $T_{\max}=24$, Effective Batch: 64 [batch 32 $\times$ accum 2], Mixed Precision FP16, Gradient Clipping `1.0`).
+- **License:** MIT (code) / CC-BY-4.0 (research model card and exported demonstration fixtures derived from public NOAA TC-PRIMED archives).
 
 ---
 
 ## Intended Use & Non-Operational Limitations
 
 ### Intended Use
-- **Retrospective Scientific Research & Evaluation:** Benchmarking multi-modal representation learning, topological spatial graph convolutions, and causal continuous-time attention on archived tropical cyclone overpasses.
-- **Academic Demonstration:** Zero-latency public demonstration of multi-task cyclone diagnostics.
+- **Retrospective Scientific Research & Evaluation:** Benchmarking multi-modal representation learning, polar spatial graph convolutions, and causal continuous-time attention on archived tropical cyclone overpasses.
+- **Reproducible Academic Demonstration:** On-demand execution of the verified `S24_Ep10` PyTorch checkpoint on 25 prepared input-only validation fixtures (alongside 1,815 archived historical validation replays).
 
 ### Prohibited & Out-of-Scope Use
-- **Active Operational Weather Warning:** This model is **NOT** an operational forecast tool and must **NOT** be used for emergency navigation, evacuation orders, or civil protection advisories.
-- **Always consult official national meteorological centers** (e.g., NOAA National Hurricane Center, Joint Typhoon Warning Center, Japan Meteorological Agency) for official active warnings.
-- **Uncalibrated Model Scores:** The Rapid Intensification (RI) output is a raw sigmoid probability score from an imbalanced multi-task classification objective. It is **not** an independently calibrated statistical probability.
+- **Not an Operational Weather Warning System:** This model is strictly a retrospective research demonstration and must **NOT** be used for emergency navigation, evacuation orders, maritime routing, or civil protection advisories.
+- **Official Forecasts:** Always consult official national meteorological centers (e.g., NOAA National Hurricane Center, Central Pacific Hurricane Center, Joint Typhoon Warning Center, Japan Meteorological Agency, India Meteorological Department).
+- **Uncalibrated RI Scores:** The 24-hour Rapid Intensification (RI) output is an uncalibrated sigmoid score from an imbalanced multi-task binary classification objective. It is **not** an independently calibrated operational probability.
 
 ---
 
-## Benchmark Performance Summary
+## Frozen Benchmark Performance Summary
 
-| Metric | Validation (VAL, 1,815 obs) | Held-Out Test (FINAL_TEST, 1,429 obs) |
+> **Evaluation Protocol:** `FINAL_TEST` (17 held-out storms, 1,429 observations) was evaluated once after model selection was frozen. No additional `FINAL_TEST` evaluation was performed during website development.
+
+### Single Deployed Checkpoint (`S24 Seed 42 Ep10` — Served by this Endpoint)
+
+| Metric | Validation (`VAL`, 1,815 obs / 17 storms) | Held-Out Test (`FINAL_TEST`, 1,429 obs / 17 storms) |
 |---|---|---|
-| Maximum Sustained Wind ($V_{\max}$) MAE | **6.85 kt** | **7.11 kt** |
-| Central Pressure ($P_{\min}$) MAE | **5.75 hPa** | **5.40 hPa** |
-| Balanced Stage Accuracy | **71.42%** | **68.74%** |
-| +24h Intensity Change ($\Delta V$) MAE | **9.86 kt** | **10.12 kt** |
-| Rapid Intensification (RI) PR-AUC | **0.5511** | **0.6402** |
-| +24h Track Displacement Error | **212.88 km** | **208.45 km** |
+| Maximum Sustained Wind ($V_{\max}$) MAE | **6.85 kt** | **9.18 kt** |
+| Major Cyclone ($\ge 96$ kt) Wind MAE | **7.68 kt** | **7.40 kt** |
+| Minimum Central Pressure ($P_{\min}$) MAE | **5.75 hPa** | **5.20 hPa** |
+| Balanced Stage Accuracy | **71.42%** | **55.33%** |
+| +24h Intensity Change ($\Delta V_{24}$) MAE | **9.86 kt** | **10.11 kt** |
+| Rapid Intensification (RI) PR-AUC | **0.5511** | **0.3240** |
+| +24h Track Displacement Error | **212.88 km** | **187.45 km** (+6.61 km vs causal velocity) |
 
-*Note: The 3-seed ensemble (Seeds 42, 43, 44) achieves improved performance (VAL Wind MAE: 6.86 kt, RI PR-AUC: 0.6015) but requires 3x the serving compute.*
+### Primary Paper Model (`S24 3-Seed Ensemble`: Seed 42 Ep10 + Seed 43 Ep6 + Seed 44 Ep12)
+
+| Metric | Validation (`VAL`, 1,815 obs) | Held-Out Test (`FINAL_TEST`, 1,429 obs) |
+|---|---|---|
+| Maximum Sustained Wind ($V_{\max}$) MAE | **6.86 kt** | **9.09 kt** |
+| Major Cyclone ($\ge 96$ kt) Wind MAE | **7.21 kt** | **6.27 kt** |
+| Minimum Central Pressure ($P_{\min}$) MAE | **5.51 hPa** | **4.90 hPa** |
+| Balanced Stage Accuracy | **68.04%** | **57.23%** |
+| +24h Intensity Change ($\Delta V_{24}$) MAE | **9.63 kt** | **10.16 kt** |
+| Rapid Intensification (RI) PR-AUC | **0.6015** | **0.3222** |
+| +24h Track Displacement Error | **212.99 km** | **186.76 km** (+7.31 km vs causal velocity) |
+
+*Note: On held-out `FINAL_TEST`, statistically significant paired storm-cluster bootstrap improvements (95% CI excluding zero) are observed for $P_{\min}$ MAE vs CNN-LSTM (`-1.14 hPa`) and ConvLSTM (`-0.91 hPa`), and for $V_{\max}$ MAE vs ConvLSTM (`-2.00 kt`). CNN-LSTM (`0.3698`) and lagged Tabular GBDT (`0.3363`) meet or exceed TC-GraphFormer (`0.3222`) on RI PR-AUC (difference not statistically significant).*
 
 ---
 
-## Hardware Requirements & Latency Benchmarks
+## Serving Hardware & Latency Benchmarks
 
-- **Compute:** CPU-native execution. GPU is supported but not required.
-- **Memory Footprint:** ~280 MB resident set size (RSS) in memory.
-- **Cold-Start Time:** ~1.8 seconds (model instantiation + weight loading + SHA-256 verification).
-- **Single-Sample Inference Latency (Intel/AMD x86_64, 4 cores):**
-  - Warm inference: **50–70 ms** per observation fix.
-  - Multi-task output computation: $< 5$ ms.
-
+- **Compute:** CPU-native execution (`torch.inference_mode()`), GPU optional (compatible with Hugging Face CPU Basic or ZeroGPU Spaces).
+- **Memory Footprint:** ~280 MB resident set size (RSS) on CPU.
+- **Cold-Start Time:** ~1.8 seconds local CPU (model instantiation + Safetensors weight load + warmup).
+- **Single-Sample Inference Latency (CPU):**
+  - p50: **~40–45 ms**, p95: **~48–55 ms** per overpass fixture.
+  - Exact floating-point parity against canonical `s24_ep10_val_predictions.npz` across all 25 fixtures: max $V_{\max}$ diff `0.010 kt`, max $P_{\min}$ diff `0.012 hPa`, max RI diff `0.00023`, max track diff `0.012 km`.

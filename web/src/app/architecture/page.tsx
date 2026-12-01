@@ -176,7 +176,7 @@ export default function ArchitecturePage() {
               Complete End-to-End Computational Graph
             </span>
             <span className="text-slate-500 text-xs">|</span>
-            <span className="text-xs font-mono text-cyan-400">2,982,548 Parameters</span>
+            <span className="text-xs font-mono text-cyan-400">2,977,797 Parameters</span>
           </div>
 
           <button

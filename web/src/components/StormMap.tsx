@@ -12,33 +12,8 @@ interface StormMapProps {
   interactive?: boolean;
 }
 
-// Standalone dark-matter style definition using Carto/OSM raster tiles
-const DARK_MAP_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    "carto-dark": {
-      type: "raster",
-      tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://d.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-      ],
-      tileSize: 256,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>',
-    },
-  },
-  layers: [
-    {
-      id: "carto-dark-layer",
-      type: "raster",
-      source: "carto-dark",
-      minzoom: 0,
-      maxzoom: 19,
-    },
-  ],
-};
+// 100% free, open-source, keyless MapLibre GL dark vector style (OpenFreeMap)
+const DARK_MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
 
 export default function StormMap({
   storm,
@@ -153,21 +128,36 @@ export default function StormMap({
       },
     });
 
-    // Fit bounds to storm
-    if (storm.geographic_bounds) {
-      const b = storm.geographic_bounds;
-      if (
-        b.min_lon !== null &&
-        b.max_lon !== null &&
-        b.min_lat !== null &&
-        b.max_lat !== null
-      ) {
-        // Bounds padding
-        const pad = 3;
+    // Fit bounds to storm (antimeridian-safe for Pacific storms crossing +/-180 deg)
+    const validPts = (storm.samples_timeline || []).filter(
+      (s) => s.lon !== null && s.lat !== null
+    );
+    if (validPts.length > 0) {
+      const lons = validPts.map((s) => s.lon as number);
+      const lats = validPts.map((s) => s.lat as number);
+      const minLat = Math.min(...lats);
+      const maxLat = Math.max(...lats);
+      const rawMinLon = Math.min(...lons);
+      const rawMaxLon = Math.max(...lons);
+      const pad = 3;
+
+      if (rawMaxLon - rawMinLon > 180) {
+        // Normalize to [0, 360] so MapLibre centers cleanly on the antimeridian
+        const lons360 = lons.map((l) => (l < 0 ? l + 360 : l));
+        const minLon360 = Math.min(...lons360);
+        const maxLon360 = Math.max(...lons360);
         map.fitBounds(
           [
-            [b.min_lon - pad, b.min_lat - pad],
-            [b.max_lon + pad, b.max_lat + pad],
+            [minLon360 - pad, Math.max(-85, minLat - pad)],
+            [maxLon360 + pad, Math.min(85, maxLat + pad)],
+          ],
+          { padding: 40, duration: 1000 }
+        );
+      } else {
+        map.fitBounds(
+          [
+            [rawMinLon - pad, Math.max(-85, minLat - pad)],
+            [rawMaxLon + pad, Math.min(85, maxLat + pad)],
           ],
           { padding: 40, duration: 1000 }
         );
