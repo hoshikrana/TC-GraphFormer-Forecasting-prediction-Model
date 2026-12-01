@@ -183,7 +183,7 @@ To guarantee true generalization, splits are conducted **strictly at the tropica
 > [!NOTE]
 > **Data Leakage & Autocorrelation Audit:**
 > 1. **Zero Storm Overlap:** The set intersection between TRAIN, VAL, and FINAL_TEST storm identifiers is strictly empty ($\text{TRAIN} \cap \text{VAL} \cap \text{TEST} = \emptyset$).
-> 2. **Temporal Autocorrelation Caveat:** Although storms are strictly partitioned by identifier, storms occurring within the same calendar season share broad synoptic-scale atmospheric states (e.g., WP102018 *Mangkhut* in VAL shares the 2018 West Pacific monsoon trough pattern with 2018 TRAIN storms; AL122008 *Ike* in VAL shares the 2008 Atlantic active hurricane season pattern with 2008 TRAIN storms). True out-of-distribution generalization must therefore be evaluated with storm-cluster bootstrap confidence intervals.
+> 2. **Temporal Autocorrelation Caveat:** Although storms are strictly partitioned by identifier, storms occurring within the same calendar season share broad synoptic-scale atmospheric states (e.g., WP102018 *Maria* in VAL shares the 2018 West Pacific monsoon trough pattern with 2018 TRAIN storms; AL122008 *Laura* in VAL shares the 2008 Atlantic active hurricane season pattern with 2008 TRAIN storms). True out-of-distribution generalization must therefore be evaluated with storm-cluster bootstrap confidence intervals.
 > 3. **Global Loss Pooling:** All reported validation losses refer to the unweighted sum of task losses pooled over all 1,815 valid VAL observations (global pooled loss), preventing batch-boundary artifacts.
 
 ---
@@ -318,9 +318,9 @@ As part of the optimization campaign, dynamic frame gathering (encode_present_on
 
 Validation loss is heavily concentrated in a small subset of extreme tropical cyclones:
 - Exactly 3 storms account for **58.12%** of total validation weighted wind loss:
-  1. **WP102018 (Super Typhoon Mangkhut):** 26.69% of total weighted wind loss (Category 5 super typhoon, massive eyewall expansion).
+  1. **WP102018 (Super Typhoon Maria):** 26.69% of total weighted wind loss (Category 5 super typhoon, massive eyewall expansion).
   2. **EP072014 (Hurricane Genevieve):** 18.37% of total weighted wind loss (explosive rapid intensification in East Pacific).
-  3. **WP262003 (Typhoon Melor):** 13.06% of total weighted wind loss (erratic intensity fluctuations).
+  3. **WP262003 (Super Typhoon Lupit):** 13.06% of total weighted wind loss (erratic intensity fluctuations).
 - The remaining 14 validation cyclones collectively account for only 41.88% of validation loss.
 
 ---

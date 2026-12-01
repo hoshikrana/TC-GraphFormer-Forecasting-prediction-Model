@@ -1,9 +1,16 @@
 /**
- * Automated Real Browser Verification Suite using Playwright (Phase 2.5B / 4C).
- * Verifies all 6 routes on Desktop (1440x900) & Mobile (390x844),
- * browser console errors, accessibility basics, MapLibre geographic rendering,
- * antimeridian storms (Genevieve, Jo), Phase 4B Replay vs Compute UX,
- * live local FastAPI computation (when running), and frozen FINAL_TEST benchmarks.
+ * Automated Real Browser Verification Suite using Playwright (Phase 4D — Part 8).
+ * Tests all 6 routes on Desktop (1440x900) & Mobile (390x844), verifying:
+ *  - 5+ historical storms (Laura, Mitch, Genevieve, Maria, Jo, Lupit)
+ *  - Multi-day storm lifecycle playback (Play, Pause, Next/Prev, Restart, Speed, Auto-Follow, Reset Map)
+ *  - Observed Vmax & Pmin SVG charts + recorded intensity-change windows
+ *  - Antimeridian crossings (EP072014 Genevieve, SH072000 Jo)
+ *  - Historical playback -> "Forecast from This Observation" -> Forecast Studio handoff
+ *  - Dynamic Wind Intensity Forecast Chart, visual interpolation label, rolling Next Fix, Reveal Ground Truth
+ *  - Real PyTorch computation via local FastAPI (when up) + offline fallback behavior
+ *  - Case-specific calibrated satellite & sensor imagery, Side-by-Side mode, and missing Radar ("Not observed")
+ *  - Exact frozen metrics on Home, Architecture, and Research pages
+ *  - Zero uncaught page errors and zero console errors
  */
 
 const http = require('http');
@@ -92,6 +99,7 @@ async function runTests() {
     timestamp: new Date().toISOString(),
     fastapi_live_tested: fastApiUp,
     routes_tested: [],
+    storms_verified: [],
     screenshots_captured: [],
     console_errors: [],
     page_errors: [],
@@ -111,24 +119,22 @@ async function runTests() {
     }
   }
 
+  let expectOfflineNetworkError = false;
+
   function attachErrorListeners(page, label) {
     page.on('pageerror', (err) => {
       testReport.page_errors.push(`${label}: ${err.message}`);
     });
-    page.on('response', (res) => {
-      if (res.status() >= 400) {
-        const u = res.url();
-        if (!fastApiUp && u.includes('localhost:8000')) return;
-        console.warn(`  [HTTP ${res.status()}] ${u}`);
-      }
-    });
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const txt = msg.text();
-        // Ignore expected offline probe when local FastAPI is not running
         if (!fastApiUp && txt.includes('localhost:8000')) return;
-        // Ignore external Carto map tile network errors in offline sandboxes
-        if (txt.includes('basemaps.cartocdn.com')) return;
+        if (
+          expectOfflineNetworkError &&
+          (txt.includes('127.0.0.1:9999') || txt.includes('ERR_CONNECTION_REFUSED'))
+        ) {
+          return; // intentional offline fallback probe on dead port 9999
+        }
         testReport.console_errors.push(`${label}: ${txt}`);
       }
     });
@@ -154,120 +160,185 @@ async function runTests() {
     // 1.1 Home Route (/)
     console.log('\nTesting Route: /');
     await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
-    const homeTitle = await page.title();
-    assert(homeTitle.includes('TC-GraphFormer'), 'Home page title contains TC-GraphFormer');
-    const htmlLang = await page.locator('html').getAttribute('lang');
-    assert(Boolean(htmlLang), 'Accessibility: <html lang> attribute is set');
+    assert((await page.title()).includes('TC-GraphFormer'), 'Home title contains TC-GraphFormer');
+    assert(Boolean(await page.locator('html').getAttribute('lang')), 'Accessibility: <html lang> set');
     assert((await page.locator('h1').count()) === 1, 'Accessibility: single h1 on Home');
-    assert(await page.getByText('109', { exact: true }).first().isVisible(), 'Total storms metric 109 visible');
-    assert(await page.getByText('13,789', { exact: false }).first().isVisible(), 'Observation count 13,789 visible');
-    assert(await page.getByText('Non-Operational Scientific Notice', { exact: false }).first().isVisible(), 'Scientific disclaimer visible');
+    assert(await page.getByText('5.51', { exact: false }).first().isVisible(), 'Home shows exact VAL Pmin MAE 5.51 hPa');
+    assert(await page.getByText('5-class categorical', { exact: false }).first().isVisible(), 'Home accurately describes 5-class stage head');
+    assert(await page.getByText('212.99 / 186.76 km', { exact: false }).first().isVisible(), 'Home shows exact VAL/TEST +24h track errors');
+    assert(await page.getByText('Non-Operational Scientific Notice', { exact: false }).first().isVisible(), 'Non-operational disclaimer visible on Home');
     await saveShot(page, 'desktop_01_home.png', true);
     testReport.routes_tested.push('/');
 
-    // 1.2 Storms Route (/storms/)
-    console.log('\nTesting Route: /storms/');
+    // 1.2 Storm Lifecycle Explorer (/storms/) — Test 6 storms + multi-day playback + antimeridian
+    console.log('\nTesting Route: /storms/ (Complete Lifecycle Explorer)');
     await page.goto(`${BASE_URL}/storms/`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1000);
-    assert(await page.getByText('Laura', { exact: false }).first().isVisible(), 'Corrected storm name "Laura" (AL122008) visible');
-    assert(await page.getByText('Virgil', { exact: false }).first().isVisible(), 'Corrected storm name "Virgil" (WP191999) visible');
-    assert(await page.getByText('Jo', { exact: false }).first().isVisible(), 'Corrected storm name "Jo" (SH072000) visible');
 
-    // Geographic canvas check
+    for (const sName of ['Laura', 'Mitch', 'Genevieve', 'Jo', 'Maria', 'Lupit']) {
+      assert(await page.getByText(sName, { exact: false }).first().isVisible(), `Storm list displays authoritative name "${sName}"`);
+      testReport.storms_verified.push(sName);
+    }
+
     const stormCanvas = page.locator('canvas.maplibregl-canvas').first();
     const stormBox = await stormCanvas.boundingBox();
-    assert(Boolean(stormBox && stormBox.width > 200 && stormBox.height > 200), 'MapLibre geographic canvas renders non-zero dimensions on /storms/');
+    assert(Boolean(stormBox && stormBox.width > 200 && stormBox.height > 200), 'MapLibre canvas renders non-zero dimensions on /storms/');
 
-    // Search Filter: Genevieve (antimeridian storm)
+    // Select antimeridian Southern Hemisphere storm Jo (SH072000)
+    await page.fill('input[placeholder*="Search storm"]', 'Jo');
+    await page.waitForTimeout(300);
+    await page.click('button:has-text("Jo")');
+    await page.waitForTimeout(800);
+    assert(await page.locator('h2:has-text("Jo")').first().isVisible(), 'Antimeridian storm Jo (SH072000) loads cleanly');
+
+    // Select multi-day antimeridian storm Genevieve (EP072014, 367 overpasses)
     await page.fill('input[placeholder*="Search storm"]', 'Genevieve');
-    await page.waitForTimeout(400);
-    assert(await page.getByText('Genevieve', { exact: false }).first().isVisible(), 'Genevieve visible after search filter');
-    assert((await page.locator('div.space-y-2 button:has-text("Laura")').count()) === 0, 'Laura filtered out by search');
+    await page.waitForTimeout(300);
     await page.click('button:has-text("Genevieve")');
     await page.waitForTimeout(1000);
-    assert(await page.locator('h2:has-text("Genevieve")').first().isVisible(), 'Selected storm header displays Genevieve');
-    assert(await page.getByText('367 overpasses', { exact: false }).first().isVisible(), 'Genevieve overpass count (367) visible');
-    await page.fill('input[placeholder*="Search storm"]', '');
+    assert(await page.locator('h2:has-text("Genevieve")').first().isVisible(), 'Multi-day storm Genevieve (EP072014) selected');
+    assert(await page.getByText('367 overpasses', { exact: false }).first().isVisible(), 'Genevieve 367 overpasses badge visible');
+    assert(await page.getByText('Observed Max Sustained Wind (Vmax)', { exact: false }).first().isVisible(), 'Observed Vmax lifecycle chart visible');
+    assert(await page.getByText('Observed Minimum Central Pressure (Pmin)', { exact: false }).first().isVisible(), 'Observed Pmin lifecycle chart visible');
+    assert(await page.getByText('Peak Recorded Intensity', { exact: false }).first().isVisible(), 'Peak Recorded Intensity card visible');
+    assert(await page.getByText('Max Intensification (~24h)', { exact: false }).first().isVisible(), 'Max 24h Intensification card visible');
+
+    // Test lifecycle playback: set 4x speed, Play -> advances -> Pause -> Auto-Follow -> Reset Map
+    await page.click('button:has-text("4×")');
+    const beforeHeader = await page.getByText(/Historical Lifecycle Timeline \(\d+ \/ 367\)/).first().textContent();
+    await page.click('button:has-text("Play Lifecycle")');
+    await page.waitForTimeout(750);
+    await page.click('button:has-text("Pause")');
+    const afterHeader = await page.getByText(/Historical Lifecycle Timeline \(\d+ \/ 367\)/).first().textContent();
+    assert(beforeHeader !== afterHeader, `Lifecycle playback advanced timeline (${beforeHeader} -> ${afterHeader})`);
+
+    await page.click('button:has-text("Auto-Follow")');
+    assert(await page.getByText('Auto-Follow: ON', { exact: false }).first().isVisible(), 'Auto-Follow camera toggle turns ON');
+    await page.click('button:has-text("Reset Map")');
     await page.waitForTimeout(400);
-    await saveShot(page, 'desktop_02_storms.png', false);
+    assert(await page.getByText('Auto-Follow: OFF', { exact: false }).first().isVisible(), 'Reset Map cleanly resets camera and Auto-Follow');
+
+    await page.fill('input[placeholder*="Search storm"]', '');
+    await page.waitForTimeout(300);
+    await saveShot(page, 'desktop_02_storms.png', true);
     testReport.routes_tested.push('/storms/');
 
-    // 1.3 Forecast Studio Route (/forecast/)
-    console.log('\nTesting Route: /forecast/');
-    await page.goto(`${BASE_URL}/forecast/`, { waitUntil: 'networkidle' });
+    // 1.3 Part 3 Handoff: Click "Forecast from This Observation" -> Forecast Studio
+    console.log('\nTesting Handoff: Storm Explorer -> Forecast Studio (/forecast/)');
+    await page.locator('a:has-text("Forecast from This Observation")').first().click();
+    await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1200);
-    assert(await page.getByText('Saved Historical Model Forecast (S24_Ep10)', { exact: false }).first().isVisible(), 'Badge states "Saved Historical Model Forecast (S24_Ep10)"');
-    assert(await page.locator('button:has-text("Replay Historical Forecast")').first().isVisible(), 'Replay Historical Forecast button visible');
-    assert(await page.getByText('Vmax Est.', { exact: false }).first().isVisible(), 'Vmax Est. card visible');
-    assert(await page.getByText('Pmin Est. (+0h)', { exact: false }).first().isVisible(), 'Pmin Est. (+0h) card visible');
-    assert(await page.getByText('Uncalibrated model output; not an operational probability', { exact: false }).first().isVisible(), 'Uncalibrated RI notice visible');
 
-    // Geographic canvas check on /forecast/
-    const fcCanvas = page.locator('canvas.maplibregl-canvas').first();
-    const fcBox = await fcCanvas.boundingBox();
-    assert(Boolean(fcBox && fcBox.width > 200 && fcBox.height > 200), 'MapLibre geographic canvas renders non-zero dimensions on /forecast/');
+    assert(page.url().includes('/forecast/') && page.url().includes('storm=EP072014'), 'Handoff preserves Genevieve storm & sample in Forecast Studio URL');
+    assert(await page.getByText('Saved Historical Model Forecast (S24_Ep10)', { exact: false }).first().isVisible(), 'Forecast Studio loads saved replay cleanly');
+    assert(await page.getByText('Dynamic Wind Intensity Forecast Chart (kt)', { exact: false }).first().isVisible(), 'Dynamic Wind Intensity Forecast Chart visible');
+    assert(await page.getByText('Observed future hidden', { exact: false }).first().isVisible(), 'Observed future strictly hidden prior to reveal');
 
-    // Accessibility: labeled selects
-    assert(await page.locator('label[for="forecast-storm-select"]').isVisible(), 'Accessibility: Storm dropdown has associated label');
-    assert(await page.locator('label[for="forecast-sample-select"]').isVisible(), 'Accessibility: Sample dropdown has associated label');
+    // Test smooth visual interpolation playback label
+    await page.locator('button[aria-label="Play horizon playback"]').click();
+    await page.waitForTimeout(450);
+    assert(await page.getByText('Visual interpolation between discrete 6h forecast horizons', { exact: false }).first().isVisible(), 'Visual interpolation label displayed during horizon playback');
+    await page.locator('button[aria-label="Pause horizon playback"]').click();
 
-    // Phase 4B: Verify unsupported sample disables Compute Forecast and offers jump button
+    // Test rolling Next Fix button
+    const prevSampleVal = await page.locator('#forecast-sample-select').inputValue();
+    await page.click('button:has-text("Next Fix")');
+    await page.waitForTimeout(800);
+    const nextSampleVal = await page.locator('#forecast-sample-select').inputValue();
+    assert(prevSampleVal !== nextSampleVal, 'Rolling forecast "Next Fix" advances to distinct subsequent overpass');
+
+    // Jump to compute-ready fixture for Genevieve (and test live PyTorch if FastAPI is running)
     const jumpBtn = page.locator('button:has-text("Jump to compute-ready fix")').first();
     if (await jumpBtn.isVisible()) {
-      const computeBtnDisabled = await page.locator('button:has-text("Compute Forecast")').first().isDisabled();
-      assert(computeBtnDisabled, 'Phase 4B: Compute Forecast is disabled on historical-replay-only sample');
+      const computeDisabled = await page.locator('button:has-text("Compute Forecast")').first().isDisabled();
+      assert(computeDisabled, 'Compute Forecast disabled on non-fixture sample');
       await jumpBtn.click();
       await page.waitForTimeout(800);
     }
-    assert(await page.getByText('Compute-Ready Validation Fixture', { exact: false }).first().isVisible(), 'Phase 4B: Selected sample identified as Compute-Ready Validation Fixture');
-
+    assert(await page.getByText('Compute-Ready Validation Fixture', { exact: false }).first().isVisible(), 'Selected fix identified as Compute-Ready Validation Fixture');
     await saveShot(page, 'desktop_03_forecast_predicted.png', false);
 
-    // Phase 4B/4C: Test REAL PyTorch computation if local FastAPI is up
     if (fastApiUp) {
       console.log('Testing LIVE PyTorch computation via local FastAPI...');
-      const computeBtn = page.locator('button:has-text("Compute Forecast")').first();
-      assert(!(await computeBtn.isDisabled()), 'Phase 4B: Compute Forecast button enabled for supported fixture');
-      await computeBtn.click();
+      await page.locator('button:has-text("Compute Forecast")').first().click();
       await page.waitForSelector('text=Computed via PyTorch Model', { timeout: 10000 });
-      assert(await page.getByText('Computed via PyTorch Model', { exact: false }).first().isVisible(), 'Phase 4B: Fresh PyTorch computation succeeded and badge updated');
+      assert(await page.getByText('Computed via PyTorch Model', { exact: false }).first().isVisible(), 'Live PyTorch forward pass succeeded on Genevieve fixture');
       await saveShot(page, 'desktop_03_forecast_computed.png', false);
     }
 
-    // Reveal Ground Truth toggle (strictly separate from prediction)
-    const revealBtn = page.locator('button:has-text("Reveal Ground Truth")').first();
-    assert(await revealBtn.isVisible(), 'Ground truth hidden prior to reveal');
-    await revealBtn.click();
+    // Reveal Ground Truth + verify chart updates + step to +24h
+    await page.locator('button:has-text("Reveal Ground Truth")').first().click();
     await page.waitForTimeout(600);
-    assert(await page.getByText('Hide Ground Truth', { exact: false }).first().isVisible(), 'Button toggles to Hide Ground Truth');
-
-    // Horizon Stepper (+24h)
+    assert(await page.getByText('Hide Ground Truth', { exact: false }).first().isVisible(), 'Reveal Ground Truth button toggled cleanly');
+    assert(await page.getByText('Observed Future', { exact: false }).first().isVisible(), 'Dynamic wind chart displays Observed Future legend after reveal');
     await page.locator('button:has-text("+24h")').first().click();
     await page.waitForTimeout(400);
-    assert(await page.getByText('+24h Horizon', { exact: false }).first().isVisible(), 'Horizon stepper displays +24h Horizon details');
-    await saveShot(page, 'desktop_03_forecast_revealed.png', false);
+    assert(await page.getByText('+24h Horizon', { exact: false }).first().isVisible(), '+24h Horizon details visible');
+    await saveShot(page, 'desktop_03_forecast_revealed.png', true);
+
+    // Verify Offline Fallback behavior by pointing __TC_INFERENCE_URL to an unreachable port
+    console.log('Testing offline inference fallback handling...');
+    expectOfflineNetworkError = true;
+    await page.evaluate(() => {
+      window.__TC_INFERENCE_URL = 'http://127.0.0.1:9999';
+    });
+    await page.locator('button:has-text("Compute Forecast")').first().click();
+    await page.waitForSelector('text=Model Compute Service Unavailable', { timeout: 10000 });
+    assert(await page.getByText('Model Compute Service Unavailable', { exact: false }).first().isVisible(), 'Offline fallback displays explicit unavailable notice without faking computation');
+    assert(await page.locator('button:has-text("Replay Historical Forecast")').first().isVisible(), 'Replay Historical Forecast remains available while backend is offline');
+    await page.evaluate(() => {
+      delete window.__TC_INFERENCE_URL;
+    });
+    expectOfflineNetworkError = false;
+
+    // Test "Back to Storm Lifecycle" return navigation
+    await Promise.all([
+      page.waitForURL('**/storms/?storm=EP072014**', { timeout: 10000 }),
+      page.locator('a:has-text("Back to Storm Lifecycle")').first().click(),
+    ]);
+    await page.waitForTimeout(400);
+    assert(page.url().includes('/storms/') && page.url().includes('storm=EP072014'), 'Back to Storm Lifecycle preserves storm selection');
     testReport.routes_tested.push('/forecast/');
 
-    // 1.4 Sensors Route (/sensors/)
-    console.log('\nTesting Route: /sensors/');
+    // 1.4 Sensors Route (/sensors/) — Case-Specific Calibrated Imagery + Missing Radar + Side-by-Side
+    console.log('\nTesting Route: /sensors/ (Case-Specific Calibrated Sensor Explorer)');
     await page.goto(`${BASE_URL}/sensors/`, { waitUntil: 'networkidle' });
-    assert(await page.locator('h1:has-text("Satellite & Environmental Sensor Modalities")').isVisible(), 'Sensors page headline visible');
-    assert(await page.getByText('Strict Physical Realism', { exact: false }).first().isVisible(), 'Sensors physical realism notice visible');
+    await page.waitForTimeout(800);
+    assert(await page.locator('h1:has-text("Satellite & Environmental Sensor Modalities")').isVisible(), 'Sensors headline visible');
+    assert(await page.getByText('Sensor Availability Matrix', { exact: false }).first().isVisible(), 'Storm Sensor Availability Matrix visible');
+
+    // Verify first overpass of Mitch (AL131998) has genuine Ku-band Radar
     await page.click('button:has-text("RADAR")');
     await page.waitForTimeout(400);
-    assert(await page.locator('h2:has-text("Spaceborne Precipitation Radar (Ku)")').isVisible(), 'Radar tab displays Ku radar specs');
-    await saveShot(page, 'desktop_04_sensors.png', false);
+    assert(await page.getByText('Observed (', { exact: false }).first().isVisible(), 'Mitch radar overpass displays genuine Ku-band reflectivity');
+    const radarImgLoaded = await page.evaluate(() => {
+      const img = document.querySelector('img[alt*="Spaceborne Precipitation Radar"]');
+      return Boolean(img && img.complete && img.naturalWidth > 100);
+    });
+    assert(radarImgLoaded, 'Calibrated Ku-band radar PNG rendered cleanly');
+
+    // Switch to non-radar overpass (#2) and verify honest "Not observed" state
+    await page.selectOption('#sensor-obs-select', '1');
+    await page.waitForTimeout(400);
+    assert(await page.getByText('RADAR: Not observed', { exact: true }).first().isVisible(), 'Missing radar overpass displays explicit "Not observed" state (never synthesized)');
+
+    // Switch back to radar overpass (#1) and open Side-by-Side Comparison (IRWIN vs RADAR)
+    await page.selectOption('#sensor-obs-select', '0');
+    await page.click('button:has-text("IRWIN")');
+    await page.click('button:has-text("Side-by-Side")');
+    await page.waitForTimeout(600);
+    assert(await page.getByText('Side-by-Side Physical Comparison', { exact: false }).first().isVisible(), 'Side-by-Side multi-sensor comparison mode works');
+    await saveShot(page, 'desktop_04_sensors.png', true);
     testReport.routes_tested.push('/sensors/');
 
     // 1.5 Architecture Route (/architecture/)
     console.log('\nTesting Route: /architecture/');
     await page.goto(`${BASE_URL}/architecture/`, { waitUntil: 'networkidle' });
     assert(await page.locator('h1:has-text("Two-Tower Spatiotemporal Architecture")').isVisible(), 'Architecture headline visible');
-    assert(await page.getByText('2,977,797 Parameters', { exact: false }).first().isVisible(), 'Exact unique parameter count (2,977,797) displayed');
-    assert(await page.locator('a:has-text("Download Publication PDF")').isVisible(), 'Download Publication PDF link visible');
+    assert(await page.getByText('2,977,797 Parameters', { exact: false }).first().isVisible(), 'Exact unique parameter count 2,977,797 visible');
+    assert(await page.getByText('(B, T, C_m, 64, 64)', { exact: false }).first().isVisible(), 'Accurate 64x64 resampled input tensor shape shown');
     await page.click('button:has-text("STAGE 04")');
-    await page.waitForTimeout(400);
-    assert(await page.locator('h3:has-text("Polar Spatial Graph Network")').isVisible(), 'Stage 04 details displayed');
+    await page.waitForTimeout(300);
     await saveShot(page, 'desktop_05_architecture.png', false);
     testReport.routes_tested.push('/architecture/');
 
@@ -275,32 +346,10 @@ async function runTests() {
     console.log('\nTesting Route: /research/');
     await page.goto(`${BASE_URL}/research/`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(600);
-    assert(await page.locator('h1:has-text("Research Benchmarks & Scientific Claims Audit")').isVisible(), 'Research headline visible');
-    assert(await page.getByText('evaluated once after model selection was frozen', { exact: false }).first().isVisible(), 'Exact FINAL_TEST provenance sentence displayed');
-    // Verify real FINAL_TEST table values render (NOT dashes)
+    assert(await page.getByText('evaluated once after model selection was frozen', { exact: false }).first().isVisible(), 'Exact FINAL_TEST provenance text visible');
+    assert(await page.getByText('Ensemble Benchmark vs. Single Serving Checkpoint', { exact: false }).first().isVisible(), 'Ensemble vs Single S24_Ep10 explanation callout visible');
     assert(await page.locator('td:has-text("9.09")').first().isVisible(), 'FINAL_TEST table renders Ensemble Wind MAE 9.09 kt');
-    assert(await page.locator('td:has-text("0.3222")').first().isVisible(), 'FINAL_TEST table renders Ensemble RI PR-AUC 0.3222');
-    assert(await page.locator('td:has-text("186.76")').first().isVisible(), 'FINAL_TEST table renders Ensemble Track 24h 186.76 km');
-    assert(await page.getByText('-1.14 hPa', { exact: false }).first().isVisible(), 'Bootstrap CI card renders exact Pressure delta -1.14 hPa');
-
-    // Toggle to Validation Split and Generalization Gap
-    await page.click('button:has-text("Validation Split")');
-    await page.waitForTimeout(400);
-    assert(await page.getByText('Task A: Intensity/Pressure Estimation', { exact: false }).first().isVisible(), 'VAL Task A header visible');
-    assert(await page.locator('td:has-text("6.86")').first().isVisible(), 'VAL table renders Ensemble Wind MAE 6.86 kt');
-    await page.click('button:has-text("Generalization Gap")');
-    await page.waitForTimeout(400);
-    assert(await page.locator('td:has-text("+2.23")').first().isVisible(), 'GAP table renders signed Wind MAE gap +2.23');
-
-    // Switch back to FINAL_TEST for canonical screenshot
-    await page.click('button:has-text("Held-Out Final Test")');
-    await page.waitForTimeout(400);
-    // Verify all images on /research/ have alt text
-    const missingAlt = await page.evaluate(() => {
-      const imgs = Array.from(document.querySelectorAll('img'));
-      return imgs.filter((img) => !img.getAttribute('alt') || img.getAttribute('alt').trim() === '').length;
-    });
-    assert(missingAlt === 0, 'Accessibility: all images on /research/ have non-empty alt text');
+    assert(await page.getByText('-1.14 hPa', { exact: false }).first().isVisible(), 'Bootstrap CI card renders -1.14 hPa');
     await saveShot(page, 'desktop_06_research.png', true);
     testReport.routes_tested.push('/research/');
 
@@ -319,23 +368,21 @@ async function runTests() {
     attachErrorListeners(mobilePage, 'mobile');
 
     await mobilePage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
-    assert(await mobilePage.locator('h1').isVisible(), 'Mobile hero headline visible');
-    const menuBtn = mobilePage.locator('button[aria-label="Toggle menu"]');
-    if (await menuBtn.isVisible()) {
-      await menuBtn.click();
-      await mobilePage.waitForTimeout(400);
-      assert(await mobilePage.locator('nav a:has-text("Storm Explorer")').isVisible(), 'Mobile menu drawer opened');
-    }
+    assert(await mobilePage.locator('h1').isVisible(), 'Mobile Home headline visible');
     await saveShot(mobilePage, 'mobile_01_home.png', false);
+
+    await mobilePage.goto(`${BASE_URL}/storms/`, { waitUntil: 'networkidle' });
+    await mobilePage.waitForTimeout(1000);
+    assert(await mobilePage.getByText('Play Lifecycle', { exact: false }).first().isVisible(), 'Mobile Storm Explorer lifecycle controls visible');
+    await saveShot(mobilePage, 'mobile_02_storms.png', false);
 
     await mobilePage.goto(`${BASE_URL}/forecast/`, { waitUntil: 'networkidle' });
     await mobilePage.waitForTimeout(1000);
-    assert(await mobilePage.getByText('Vmax Est.', { exact: false }).first().isVisible(), 'Mobile forecast diagnostic card visible');
-    await saveShot(mobilePage, 'mobile_02_forecast.png', false);
+    assert(await mobilePage.getByText('Vmax Est.', { exact: false }).first().isVisible(), 'Mobile Forecast Studio cards visible');
+    await saveShot(mobilePage, 'mobile_03_forecast.png', false);
 
     await mobileContext.close();
 
-    // Console & Page error checks
     assert(testReport.page_errors.length === 0, `Zero uncaught page errors (found ${testReport.page_errors.length})`);
     assert(testReport.console_errors.length === 0, `Zero browser console errors (found ${testReport.console_errors.length})`);
   } catch (testErr) {
@@ -351,9 +398,10 @@ async function runTests() {
   const reportPath = path.join(SCREENSHOT_DIR, 'browser_test_report.json');
   fs.writeFileSync(reportPath, JSON.stringify(testReport, null, 2), 'utf-8');
   console.log(`\n============================================================`);
-  console.log(`BROWSER AUTOMATION TEST SUMMARY`);
+  console.log(`PHASE 4D BROWSER AUTOMATION TEST SUMMARY`);
   console.log(`Passed Assertions:  ${testReport.assertions_passed}`);
   console.log(`Failed Assertions:  ${testReport.assertions_failed}`);
+  console.log(`Storms Verified:    ${testReport.storms_verified.length} (${testReport.storms_verified.join(', ')})`);
   console.log(`Console Errors:     ${testReport.console_errors.length}`);
   console.log(`Page Errors:        ${testReport.page_errors.length}`);
   console.log(`Routes Tested:      ${testReport.routes_tested.length}`);

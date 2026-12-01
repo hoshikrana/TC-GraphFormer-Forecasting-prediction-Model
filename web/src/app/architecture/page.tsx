@@ -37,10 +37,10 @@ const PIPELINE_STAGES: PipelineStage[] = [
     name: "Modality-Specific Encoders",
     stageNumber: "01",
     category: "2D Spatial Feature Extraction",
-    inputShape: "(B, T, C_m, 201, 201)",
-    outputShape: "(B, T, d_model, 25, 25)",
+    inputShape: "(B, T, C_m, 64, 64) [Radar: 16×32×32]",
+    outputShape: "(B, T, d_model, H', W')",
     parameters: "~1.12M params (across 5 stems)",
-    summary: "Five independent convolutional stems tailored to each sensor's physical dynamics and channel depth.",
+    summary: "Five independent convolutional stems ingesting storm-centered 64×64 tensors resampled from native TC-PRIMED swaths (and 16×32×32 3D radar CAPPI volumes).",
     mechanics: [
       "IR Encoder: 1 channel (10.8 µm brightness temp) -> Conv7x7 stem -> 3 Residual stages with GELU.",
       "PMW Encoder: 4 channels (19H, 19V, 37H, 89V GHz) -> Dual-band multi-scale feature extractor.",
@@ -199,15 +199,20 @@ export default function ArchitecturePage() {
 
         <div
           className={cn(
-            "relative w-full bg-slate-950 flex items-center justify-center p-4 transition-all duration-300",
-            isDiagramExpanded ? "h-[850px]" : "h-[450px] sm:h-[520px]"
+            "relative w-full bg-slate-950 flex items-center justify-center p-6 overflow-auto transition-all duration-300",
+            isDiagramExpanded ? "min-h-[920px]" : "min-h-[540px]"
           )}
         >
-          <img
-            src="/images/tc_graphformer_architecture.png"
-            alt="TC-GraphFormer Architecture Diagram"
-            className="max-h-full max-w-full object-contain rounded-lg shadow-lg"
-          />
+          <div className="bg-white/95 rounded-xl p-3 shadow-2xl border border-slate-700/60 max-w-5xl w-full flex items-center justify-center">
+            <img
+              src="/images/tc_graphformer_architecture.png"
+              alt="TC-GraphFormer Two-Tower Multi-Modal Architecture Diagram"
+              className={cn(
+                "w-full h-auto object-contain rounded",
+                isDiagramExpanded ? "max-h-[1400px]" : "max-h-[560px]"
+              )}
+            />
+          </div>
         </div>
 
         <div className="p-4 border-t border-slate-800 bg-slate-950/60 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">

@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useState, useMemo, useRef, useCallback, Suspense } from "react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
+import ForecastIntensityChart from "@/components/ForecastIntensityChart";
 import { fetchCatalog, fetchStorm, fetchForecast } from "@/lib/api";
 import {
   checkBackendHealth,
@@ -32,6 +34,9 @@ import {
   Database,
   XCircle,
   Sparkles,
+  SkipBack,
+  SkipForward,
+  ArrowLeft,
 } from "lucide-react";
 
 const ForecastMap = dynamic(() => import("@/components/ForecastMap"), {
@@ -89,8 +94,9 @@ function ForecastStudioContent() {
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Horizon step playback
+  // Horizon step playback (with smooth visual interpolation between discrete 6h horizons)
   const [activeHorizon, setActiveHorizon] = useState<number>(0);
+  const [animatedHour, setAnimatedHour] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
   const supportedSampleSet = useMemo(() => {
@@ -323,18 +329,46 @@ function ForecastStudioContent() {
     }
   };
 
-  // Horizon animation loop
+  // Horizon animation loop using smooth visual interpolation between discrete 6h model horizons
   useEffect(() => {
-    if (!isPlaying) return;
-    const interval = setInterval(() => {
-      setActiveHorizon((prev) => {
-        const currentIndex = HORIZONS.indexOf(prev as (typeof HORIZONS)[number]);
-        const nextIndex = (currentIndex + 1) % HORIZONS.length;
-        return HORIZONS[nextIndex];
-      });
-    }, 1800);
-    return () => clearInterval(interval);
+    if (!isPlaying) {
+      setAnimatedHour(null);
+      return;
+    }
+    let rafId = 0;
+    const durationMs = 6400; // 24h cycle in 6.4 seconds
+    const startTs = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = (now - startTs) % durationMs;
+      const frac = elapsed / durationMs;
+      const hCont = frac * 24;
+      setAnimatedHour(hCont);
+      const nearestDiscrete = HORIZONS[Math.min(4, Math.floor((hCont + 3) / 6))];
+      setActiveHorizon(nearestDiscrete);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      setAnimatedHour(null);
+    };
   }, [isPlaying]);
+
+  // Rolling historical forecast stepping (Prev / Next overpass issue fix)
+  const selectedSampleIdx = useMemo(() => {
+    if (!stormDetail || !selectedSampleId) return -1;
+    return stormDetail.samples_timeline.findIndex((s) => s.sample_id === selectedSampleId);
+  }, [stormDetail, selectedSampleId]);
+
+  const handleRollIssueFix = (delta: number) => {
+    if (!stormDetail || selectedSampleIdx < 0) return;
+    const nextIdx = selectedSampleIdx + delta;
+    if (nextIdx >= 0 && nextIdx < stormDetail.samples_timeline.length) {
+      setSelectedSampleId(stormDetail.samples_timeline[nextIdx].sample_id);
+    }
+  };
 
   // Reveal observed outcome toggle (kept strictly separate from forecast generation)
   const toggleReveal = () => {
@@ -647,9 +681,43 @@ function ForecastStudioContent() {
           </div>
         </div>
 
-        {/* Explicit Replay vs Compute Capability Status Bar */}
+        {/* Explicit Replay vs Compute Capability & Rolling Navigation Bar */}
         <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-2 text-slate-400">
+            <Link
+              href={`/storms/?storm=${selectedStormId}&sample=${selectedSampleId}`}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300 font-medium transition-colors"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span>Back to Storm Lifecycle</span>
+            </Link>
+
+            <div className="inline-flex items-center rounded-lg bg-slate-950 border border-slate-800 overflow-hidden">
+              <button
+                onClick={() => handleRollIssueFix(-1)}
+                disabled={selectedSampleIdx <= 0 || studioState === "loading_saved"}
+                className="px-2 py-1 hover:bg-slate-800 disabled:opacity-40 text-slate-300 flex items-center gap-1 border-r border-slate-800"
+                title="Step to previous verified overpass issue time"
+              >
+                <SkipBack className="w-3 h-3" />
+                <span>Prev Fix</span>
+              </button>
+              <button
+                onClick={() => handleRollIssueFix(1)}
+                disabled={
+                  !stormDetail ||
+                  selectedSampleIdx < 0 ||
+                  selectedSampleIdx >= stormDetail.samples_timeline.length - 1 ||
+                  studioState === "loading_saved"
+                }
+                className="px-2 py-1 hover:bg-slate-800 disabled:opacity-40 text-slate-300 flex items-center gap-1"
+                title="Step to next verified overpass issue time (rolling 24h forecast)"
+              >
+                <span>Next Fix</span>
+                <SkipForward className="w-3 h-3" />
+              </button>
+            </div>
+
             {isSelectedSampleComputable ? (
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-medium">
                 <Sparkles className="w-3 h-3" />
@@ -700,22 +768,25 @@ function ForecastStudioContent() {
 
       {forecast && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Map & Horizon Controller (7 cols) */}
+          {/* Left: Map, Horizon Controller & Dynamic Wind Chart (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
             <ForecastMap
               forecast={forecast}
               revealed={studioState === "revealed"}
               activeHorizon={activeHorizon}
-              className="h-[520px]"
+              animatedHour={animatedHour}
+              className="h-[500px]"
             />
 
             {/* Horizon Scrubber Strip */}
             <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-slate-200">Forecast Horizon Stepper</span>
                   <span className="text-[11px] text-slate-500 font-mono">
-                    (+0h to +24h Progression)
+                    {isPlaying
+                      ? "Visual interpolation between discrete 6h forecast horizons"
+                      : "(Discrete +0h to +24h Model Horizons)"}
                   </span>
                 </div>
 
@@ -796,9 +867,11 @@ function ForecastStudioContent() {
                       <span className="text-slate-500 block text-[11px]">Position:</span>
                       <span className="font-mono text-slate-300">
                         {currentHorizonData.center?.lat !== null &&
-                        currentHorizonData.center?.lat !== undefined
-                          ? `${currentHorizonData.center.lat.toFixed(1)}°N, ${currentHorizonData.center.lon?.toFixed(1)}°E`
-                          : "N/A"}
+                        currentHorizonData.center?.lat !== undefined &&
+                        currentHorizonData.center?.lon !== null &&
+                        currentHorizonData.center?.lon !== undefined
+                          ? `${Math.abs(currentHorizonData.center.lat).toFixed(1)}°${currentHorizonData.center.lat >= 0 ? "N" : "S"}, ${Math.abs(currentHorizonData.center.lon).toFixed(1)}°${currentHorizonData.center.lon >= 0 ? "E" : "W"}`
+                          : "Not available"}
                       </span>
                     </div>
 
@@ -808,7 +881,7 @@ function ForecastStudioContent() {
                         <span className="font-mono font-semibold text-amber-400">
                           {currentHorizonData.trackError !== null
                             ? `${Math.round(currentHorizonData.trackError)} km`
-                            : "N/A"}
+                            : "Not available"}
                         </span>
                       ) : (
                         <span className="text-slate-500 font-mono">Hidden</span>
@@ -818,6 +891,17 @@ function ForecastStudioContent() {
                 </div>
               )}
             </div>
+
+            {/* Dynamic Wind Intensity Forecast Chart */}
+            <ForecastIntensityChart
+              forecast={forecast}
+              revealed={studioState === "revealed"}
+              activeHorizon={activeHorizon}
+              onSelectHorizon={(h) => {
+                setIsPlaying(false);
+                setActiveHorizon(h);
+              }}
+            />
           </div>
 
           {/* Right: Meteorological Diagnostic Cards (5 cols) */}

@@ -8,6 +8,7 @@ interface ForecastMapProps {
   forecast: ForecastRecord | null;
   revealed: boolean;
   activeHorizon: number; // 0, 6, 12, 18, 24
+  animatedHour?: number | null; // Optional continuous visual interpolation 0..24 during playback
   className?: string;
 }
 
@@ -149,6 +150,7 @@ export default function ForecastMap({
   forecast,
   revealed,
   activeHorizon,
+  animatedHour = null,
   className = "w-full h-[520px]",
 }: ForecastMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -386,52 +388,79 @@ export default function ForecastMap({
     }
   }, [forecast, revealed, mapLoaded]);
 
-  // Active Horizon Indicator Marker
+  // Active Horizon Indicator Marker (supports smooth visual interpolation between 6h horizons)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapLoaded || !forecast) return;
 
-    if (map.getLayer("active-horizon-point")) map.removeLayer("active-horizon-point");
-    if (map.getSource("active-horizon-source")) map.removeSource("active-horizon-source");
+    const getCoordAtDiscreteHour = (h: number): [number, number] | null => {
+      if (h === 0) {
+        return forecast.issue_center.lon !== null && forecast.issue_center.lat !== null
+          ? [forecast.issue_center.lon, forecast.issue_center.lat]
+          : null;
+      }
+      const fc = forecast.forecast.forecast_centers.find((c) => c.horizon_hours === h);
+      return fc && fc.lon !== null && fc.lat !== null ? [fc.lon, fc.lat] : null;
+    };
 
     let targetCoord: [number, number] | null = null;
-    if (activeHorizon === 0) {
-      if (forecast.issue_center.lon !== null && forecast.issue_center.lat !== null) {
-        targetCoord = [forecast.issue_center.lon, forecast.issue_center.lat];
+    const hCont = animatedHour !== null ? Math.min(24, Math.max(0, animatedHour)) : activeHorizon;
+    const lowerH = Math.floor(hCont / 6) * 6;
+    const upperH = Math.min(24, lowerH + 6);
+    const frac = upperH > lowerH ? (hCont - lowerH) / (upperH - lowerH) : 0;
+
+    const c0 = getCoordAtDiscreteHour(lowerH);
+    const c1 = getCoordAtDiscreteHour(upperH);
+    if (c0 && c1 && frac > 0) {
+      let lon0 = c0[0];
+      let lon1 = c1[0];
+      if (Math.abs(lon1 - lon0) > 180) {
+        if (lon0 < 0) lon0 += 360;
+        if (lon1 < 0) lon1 += 360;
       }
+      let interpLon = lon0 + frac * (lon1 - lon0);
+      if (interpLon > 180) interpLon -= 360;
+      const interpLat = c0[1] + frac * (c1[1] - c0[1]);
+      targetCoord = [interpLon, interpLat];
     } else {
-      const fc = forecast.forecast.forecast_centers.find((c) => c.horizon_hours === activeHorizon);
-      if (fc && fc.lon !== null && fc.lat !== null) {
-        targetCoord = [fc.lon, fc.lat];
-      }
+      targetCoord = c0 || getCoordAtDiscreteHour(activeHorizon);
     }
 
     if (!targetCoord) return;
 
-    map.addSource("active-horizon-source", {
-      type: "geojson",
-      data: {
-        type: "Feature",
-        geometry: {
-          type: "Point",
-          coordinates: targetCoord,
-        },
-        properties: {},
+    const featureData = {
+      type: "Feature" as const,
+      geometry: {
+        type: "Point" as const,
+        coordinates: targetCoord,
       },
-    });
+      properties: {},
+    };
 
-    map.addLayer({
-      id: "active-horizon-point",
-      type: "circle",
-      source: "active-horizon-source",
-      paint: {
-        "circle-radius": 14,
-        "circle-color": "transparent",
-        "circle-stroke-width": 3,
-        "circle-stroke-color": "#22d3ee",
-      },
-    });
-  }, [activeHorizon, forecast, mapLoaded]);
+    const existing = map.getSource("active-horizon-source") as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    if (existing) {
+      existing.setData(featureData);
+    } else {
+      map.addSource("active-horizon-source", {
+        type: "geojson",
+        data: featureData,
+      });
+
+      map.addLayer({
+        id: "active-horizon-point",
+        type: "circle",
+        source: "active-horizon-source",
+        paint: {
+          "circle-radius": 14,
+          "circle-color": "transparent",
+          "circle-stroke-width": 3,
+          "circle-stroke-color": "#22d3ee",
+        },
+      });
+    }
+  }, [activeHorizon, animatedHour, forecast, mapLoaded]);
 
   return (
     <div className={`relative rounded-xl overflow-hidden border border-slate-800 ${className}`}>

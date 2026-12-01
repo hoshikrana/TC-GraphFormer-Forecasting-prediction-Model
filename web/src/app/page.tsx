@@ -125,14 +125,16 @@ export default function HomePage() {
 
                   {/* Representative Metric Snapshot */}
                   <div className="p-4 rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/30 border border-cyan-900/40">
-                    <div className="text-xs text-slate-400 mb-2">Canonical S24 Validation Performance (1,815 obs)</div>
+                    <div className="text-xs text-slate-400 mb-2">
+                      S24 3-Seed Ensemble — Validation (1,815 obs)
+                    </div>
                     <div className="grid grid-cols-3 gap-3 text-center">
                       <div>
                         <div className="text-xl font-bold text-white font-mono">6.86</div>
                         <div className="text-[11px] text-slate-400">Vmax MAE (kt)</div>
                       </div>
                       <div>
-                        <div className="text-xl font-bold text-white font-mono">5.09</div>
+                        <div className="text-xl font-bold text-white font-mono">5.51</div>
                         <div className="text-[11px] text-slate-400">Pmin MAE (hPa)</div>
                       </div>
                       <div>
@@ -140,11 +142,15 @@ export default function HomePage() {
                         <div className="text-[11px] text-slate-400">RI PR-AUC</div>
                       </div>
                     </div>
+                    <div className="mt-2.5 pt-2 border-t border-slate-800/70 text-[11px] text-slate-400 font-mono flex flex-wrap justify-between gap-1">
+                      <span>FINAL_TEST (1,429 obs): 9.09 kt • 4.90 hPa</span>
+                      <span>Interactive Compute: S24_Ep10</span>
+                    </div>
                   </div>
                 </div>
 
                 <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-800/60">
-                  <span>S24 Cosine Recipe | Seed 42 Epoch 10</span>
+                  <span>3-Seed Ensemble Benchmark | S24_Ep10 Serving</span>
                   <Link href="/architecture/" className="text-cyan-400 hover:underline">
                     View tensor pipeline &rarr;
                   </Link>
@@ -174,7 +180,7 @@ export default function HomePage() {
             <div className="border-l-2 border-emerald-500 pl-4">
               <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">1,815</div>
               <div className="text-xs text-slate-400 uppercase tracking-wider font-medium">Supported Val Forecasts</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Instant zero-latency web replay</div>
+              <div className="text-[11px] text-slate-500 mt-0.5">1,815 archived replays • 25 PyTorch compute fixtures</div>
             </div>
 
             <div className="border-l-2 border-purple-500 pl-4">
@@ -212,8 +218,8 @@ export default function HomePage() {
                 Continuous regression estimating 1-minute maximum sustained wind speed in knots.
               </p>
               <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">VAL MAE:</span>
-                <span className="font-mono text-cyan-400 font-semibold">6.86 kt</span>
+                <span className="text-slate-500">Ens VAL / TEST MAE:</span>
+                <span className="font-mono text-cyan-400 font-semibold">6.86 / 9.09 kt</span>
               </div>
             </div>
 
@@ -224,11 +230,11 @@ export default function HomePage() {
               </div>
               <h4 className="text-lg font-semibold text-white">Minimum Central Pressure (Pmin)</h4>
               <p className="mt-2 text-sm text-slate-400">
-                Sea-level pressure minimum at the vortex center, measured in hectopascals (hPa).
+                Instantaneous (+0h) sea-level pressure minimum diagnosis at the vortex center in hPa.
               </p>
               <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">VAL MAE:</span>
-                <span className="font-mono text-blue-400 font-semibold">5.09 hPa</span>
+                <span className="text-slate-500">Ens VAL / TEST MAE:</span>
+                <span className="font-mono text-blue-400 font-semibold">5.51 / 4.90 hPa</span>
               </div>
             </div>
 
@@ -239,11 +245,11 @@ export default function HomePage() {
               </div>
               <h4 className="text-lg font-semibold text-white">Cyclone Development Stage</h4>
               <p className="mt-2 text-sm text-slate-400">
-                10-class categorical classification over WMO stages (Tropical Depression, Storm, Typhoon, Subtropical).
+                5-class categorical classification over WMO developmental stages (TD, TS, HU/TY, EX, DB/LO/WV).
               </p>
               <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">VAL Top-1 Accuracy:</span>
-                <span className="font-mono text-emerald-400 font-semibold">68.3%</span>
+                <span className="text-slate-500">Ens VAL / TEST Bal. Acc:</span>
+                <span className="font-mono text-emerald-400 font-semibold">68.04% / 57.23%</span>
               </div>
             </div>
 
@@ -257,8 +263,8 @@ export default function HomePage() {
                 Multi-horizon intensity trend regression at +6h, +12h, +18h, and +24h into the future.
               </p>
               <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">+24h VAL MAE:</span>
-                <span className="font-mono text-purple-400 font-semibold">8.91 kt</span>
+                <span className="text-slate-500">+24h VAL / TEST MAE:</span>
+                <span className="font-mono text-purple-400 font-semibold">9.63 / 10.16 kt</span>
               </div>
             </div>
 
@@ -269,11 +275,11 @@ export default function HomePage() {
               </div>
               <h4 className="text-lg font-semibold text-white">Rapid Intensification (RI)</h4>
               <p className="mt-2 text-sm text-slate-400">
-                Binary detection of extreme intensification (ΔV ≥ 30 kt in 24 hours), evaluated via PR-AUC.
+                Uncalibrated 24h diagnostic score for extreme intensification (ΔV ≥ 30 kt), evaluated via PR-AUC.
               </p>
               <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">VAL PR-AUC:</span>
-                <span className="font-mono text-amber-400 font-semibold">0.6015</span>
+                <span className="text-slate-500">Ens VAL / TEST PR-AUC:</span>
+                <span className="font-mono text-amber-400 font-semibold">0.6015 / 0.3222</span>
               </div>
             </div>
 
@@ -287,8 +293,8 @@ export default function HomePage() {
                 Tangent-plane geodetic displacement offsets in kilometers for +6h, +12h, +18h, and +24h.
               </p>
               <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">+24h Track Error:</span>
-                <span className="font-mono text-sky-400 font-semibold">109.8 km</span>
+                <span className="text-slate-500">+24h VAL / TEST Error:</span>
+                <span className="font-mono text-sky-400 font-semibold">212.99 / 186.76 km</span>
               </div>
             </div>
           </div>

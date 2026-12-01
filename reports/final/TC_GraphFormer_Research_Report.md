@@ -199,14 +199,14 @@ Analysis of the 1,815 validation sequences reveals severe loss concentration amo
 
 | Storm Identifier | Name & Season | Basin | Total Sequences | Major Hurricane Overpasses ($\ge 96\text{ kt}$) | Peak Wind ($V_{\max}$) | Wind MAE (kt) | Major MAE (kt) | Share of Weighted Wind Loss |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `WP102018` | Typhoon Mangkhut (2018) | WP | 156 | 85 | 145 kt | 9.56 | 8.47 | 28.4% (24.97% of total) |
+| `WP102018` | Super Typhoon Maria (2018) | WP | 156 | 85 | 145 kt | 9.56 | 8.47 | 28.4% (24.97% of total) |
 | `EP072014` | Hurricane Genevieve (2014) | EP | 367 | 56 | 140 kt | 5.01 | 7.55 | 16.8% (21.04% of total) |
-| `WP262003` | Typhoon Nepartak (2003) | WP | 153 | 55 | 143 kt | 7.54 | 6.81 | 12.1% (11.47% of total) |
+| `WP262003` | Super Typhoon Lupit (2003) | WP | 153 | 55 | 143 kt | 7.54 | 6.81 | 12.1% (11.47% of total) |
 | **Top 3 Storms** | — | — | **676** | **196 (80.0%)** | — | — | — | **58.12% of weighted wind loss** |
 | Remaining 14 Storms | — | Global | 1,139 | 49 (20.0%) | $\le 155\text{ kt}$ | 6.64 | 7.82 | 41.88% of weighted wind loss |
 | **Total Validation** | **17 Storms** | — | **1,815** | **245 (100%)** | **155 kt** | **6.85** | **7.68** | **100.0%** |
 
-**Finding:** Out of 245 major-hurricane validation overpasses, 196 (80.0%) belong to just three cyclones (`WP102018`, `EP072014`, `WP262003`). Under quadratic regime weighting (up to $11.0\times$), these three storms contribute **58.12% of the entire validation weighted wind loss** ($8,252.96$ out of $14,199.18$ total weighted wind loss). *Source:* [reports/final/robustness_tables.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/robustness_tables.md). When a model underpredicts Typhoon Mangkhut's peak eyewall, validation loss spikes violently, creating the impression of severe global overfitting when 14 of 17 storms are forecasting accurately.
+**Finding:** Out of 245 major-hurricane validation overpasses, 196 (80.0%) belong to just three cyclones (`WP102018`, `EP072014`, `WP262003`). Under quadratic regime weighting (up to $11.0\times$), these three storms contribute **58.12% of the entire validation weighted wind loss** ($8,252.96$ out of $14,199.18$ total weighted wind loss). *Source:* [reports/final/robustness_tables.md](file:///D:/Enjula%20uchoi/TC-GraphFormer-verified/reports/final/robustness_tables.md). When a model underpredicts Super Typhoon Maria's peak eyewall, validation loss spikes violently, creating the impression of severe global overfitting when 14 of 17 storms are forecasting accurately.
 
 ### 4.3 Validation Volatility & Refutation of the EMA-Lag Sole Cause Hypothesis
 In unregularized training (S24), validation loss oscillated non-monotonically across epochs ($16.0 \to 18.3 \to 16.0 \to 19.3$). Weight EMA with decay $\beta=0.999$ successfully eradicated this variance, producing a strictly monotonic validation curve ($93.58 \to \dots \to 17.92$).
@@ -455,14 +455,14 @@ Under severe satellite dropouts, TC-GraphFormer **degrades more gracefully; the 
 > **Scientific Interpretability Disclaimer:** Visualizations of cross-modal attention weights and polar graph edge activations represent descriptive internal feature routing and structural representations within the neural network, not physical causation.
 
 Explainability heatmaps were generated for five representative validation cyclones spanning diverse oceanic basins, life stages, and structural profiles:
-1. **Super Typhoon Mangkhut (`WP102018`):** Evaluated at (a) **Rapid Intensification Onset** (tightening core attention, convective burst routing from GPROF/PMW inner sectors) and (b) **Peak Intensity (145 kt)** (highly symmetric annular eyewall routing across inner polar sectors).
+1. **Super Typhoon Maria (`WP102018`):** Evaluated at (a) **Rapid Intensification Onset** (tightening core attention, convective burst routing from GPROF/PMW inner sectors) and (b) **Peak Intensity (145 kt)** (highly symmetric annular eyewall routing across inner polar sectors).
 2. **Hurricane Genevieve (`EP072014`):** Long-duration Eastern Pacific major hurricane transitioning into Central Pacific; attention highlights multi-frame convective persistence in deep microwave channels.
-3. **Hurricane Ike (`AL122008`):** Atlantic hurricane exhibiting a broad, asymmetric wind field; outer-annulus sector tokens receive elevated attention weights corresponding to peripheral rainband structures.
-4. **Hurricane Georges (`AL131998`):** Category 4 Caribbean hurricane; demonstrates strong cross-modal coupling between IR cloud-top temperature and ERA5 vertical wind shear.
-5. **Typhoon Melor (`WP262003`):** Western Pacific Category 4 cyclone; captures rapid transition from asymmetric shear-distorted convection to a compact symmetric eye.
+3. **Tropical Storm Laura (`AL122008`):** North Atlantic cyclone exhibiting a broad, asymmetric wind field; outer-annulus sector tokens receive elevated attention weights corresponding to peripheral rainband structures.
+4. **Hurricane Mitch (`AL131998`):** Category 5 Caribbean hurricane; demonstrates strong cross-modal coupling between IR cloud-top temperature and ERA5 vertical wind shear.
+5. **Super Typhoon Lupit (`WP262003`):** Western Pacific Category 5 cyclone; captures rapid transition from asymmetric shear-distorted convection to a compact symmetric eye.
 
 ![Explainability WP102018 RI Onset](figures/explainability/WP102018_ri_onset_explainability.png)  
-*Figure 4: Attention routing for Typhoon Mangkhut (WP102018) at Rapid Intensification Onset.*
+*Figure 4: Attention routing for Super Typhoon Maria (WP102018) at Rapid Intensification Onset.*
 
 ![Explainability EP072014 Major Hurricane](figures/explainability/EP072014_major_hurricane_explainability.png)  
 *Figure 5: Modality and sector attention distributions for Hurricane Genevieve (EP072014) at major hurricane intensity.*
@@ -504,23 +504,23 @@ To prevent aggregate metrics from masking systemic blind spots across storm cate
 
 | Storm ID | Name | Year | Basin | Obs (N) | Peak V (kt) | Wind MAE (kt) | Wind Bias (kt) | Major MAE (kt) | RI Events (N) | +24h Track (km) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `AL122008` | Ike | 2008 | AL | 128 | 70 | 10.17 | -9.15 | N/A | 0 | 441.58 |
-| `AL131998` | Georges | 1998 | AL | 94 | 155 | 7.75 | -1.74 | 8.17 | 11 | 578.04 |
-| `AL142012` | Michael | 2012 | AL | 422 | 80 | 5.31 | +0.58 | N/A | 0 | 316.59 |
+| `AL122008` | Laura | 2008 | AL | 128 | 70 | 10.17 | -9.15 | N/A | 0 | 441.58 |
+| `AL131998` | Mitch | 1998 | AL | 94 | 155 | 7.75 | -1.74 | 8.17 | 11 | 578.04 |
+| `AL142012` | Nadine | 2012 | AL | 422 | 80 | 5.31 | +0.58 | N/A | 0 | 316.59 |
 | `CP052015` | Malia | 2015 | CP | 95 | 44 | 5.27 | -1.73 | N/A | 0 | 318.12 |
-| `EP031999` | Beatriz | 1999 | EP | 9 | 30 | 3.23 | -1.42 | N/A | 0 | 398.75 |
+| `EP031999` | Three-E | 1999 | EP | 9 | 30 | 3.23 | -1.42 | N/A | 0 | 398.75 |
 | `EP072014` | Genevieve | 2014 | EP | 367 | 140 | 5.01 | +0.73 | 7.55 | 25 | 386.60 |
 | `EP091998` | Howard | 1998 | EP | 44 | 129 | 6.81 | -4.18 | 8.14 | 7 | 348.51 |
 | `IO012003` | 01B | 2003 | IO | 105 | 60 | 7.66 | +4.08 | N/A | 2 | 233.55 |
 | `IO041998` | 04A | 1998 | IO | 12 | 35 | 3.07 | +0.11 | N/A | 0 | 230.96 |
-| `IO042021` | Gulab/Shaheen | 2021 | IO | 55 | 40 | 5.12 | +5.00 | N/A | 0 | 359.56 |
+| `IO042021` | 04B | 2021 | IO | 55 | 40 | 5.12 | +5.00 | N/A | 0 | 359.56 |
 | `IO071998` | 07B | 1998 | IO | 35 | 71 | 7.73 | -2.27 | N/A | 3 | 309.24 |
-| `SH072000` | Eline | 2000 | SH | 26 | 64 | 19.65 | +19.65 | N/A | 0 | 540.27 |
-| `WP072021` | Cempaka | 2021 | WP | 24 | 30 | 3.24 | -3.22 | N/A | 0 | 606.86 |
-| `WP102018` | Mangkhut | 2018 | WP | 156 | 145 | 9.56 | -7.49 | 8.47 | 21 | 376.84 |
+| `SH072000` | Jo | 2000 | SH | 26 | 64 | 19.65 | +19.65 | N/A | 0 | 540.27 |
+| `WP072021` | 07W (Emong) | 2021 | WP | 24 | 30 | 3.24 | -3.22 | N/A | 0 | 606.86 |
+| `WP102018` | Maria | 2018 | WP | 156 | 145 | 9.56 | -7.49 | 8.47 | 21 | 376.84 |
 | `WP181998` | Zeb | 1998 | WP | 53 | 155 | 8.91 | -5.20 | 5.52 | 12 | 564.48 |
-| `WP191999` | Bart | 1999 | WP | 37 | 68 | 10.71 | -1.90 | N/A | 6 | 251.52 |
-| `WP262003` | Melor | 2003 | WP | 153 | 143 | 7.54 | +3.77 | 6.81 | 5 | 401.31 |
+| `WP191999` | Virgil | 1999 | WP | 37 | 68 | 10.71 | -1.90 | N/A | 6 | 251.52 |
+| `WP262003` | Lupit | 2003 | WP | 153 | 143 | 7.54 | +3.77 | 6.81 | 5 | 401.31 |
 
 ---
 

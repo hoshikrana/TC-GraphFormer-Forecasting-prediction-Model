@@ -195,6 +195,11 @@ export default function ResearchPage() {
           <span>Bootstrap: N=2,000 paired storm-cluster (Seed 0)</span>
           <span>Recipe: S24 Cosine (lr 3e-4, wd 1e-4)</span>
         </div>
+
+        <div className="pt-2 border-t border-slate-800/80 text-xs text-slate-300 leading-relaxed">
+          <strong className="text-cyan-300">Ensemble Benchmark vs. Single Serving Checkpoint:</strong>{" "}
+          Headline paper metrics report the frozen <strong>3-Seed Ensemble</strong> (Seed 42 Ep10 + Seed 43 Ep6 + Seed 44 Ep12; FINAL_TEST Wind MAE 9.09 kt, Pmin MAE 4.90 hPa). Interactive Forecast Studio replays and executable PyTorch forward passes run the single <strong>S24 Seed 42 Ep10</strong> checkpoint (<strong>2,977,797</strong> unique trainable parameters, SHA-256 <code>352c2dbc...</code>; VAL Wind MAE 6.85 kt, FINAL_TEST Wind MAE 9.18 kt) for low-latency single-model CPU serving.
+        </div>
       </div>
 
       {/* Partition Switcher Tabs */}
