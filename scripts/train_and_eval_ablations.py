@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path.cwd()
 sys.path.insert(0, str(REPO_ROOT))
 
 from src.evaluation.canonical_eval import evaluate, storm_bootstrap, save_canonical_predictions_npz, _compute_resample_metrics
@@ -286,7 +286,7 @@ def evaluate_ablations():
 
 def run_missing_sensor_robustness():
     print("\n" + "=" * 70)
-    print("MISSING-SENSOR ROBUSTNESS EVALUATION (EVALUATION-TIME ONLY, ZERO RETRAINING)")
+    print("MISSING-SENSOR ROBUSTNESS EVALUATION (VAL ONLY, SEED-42 CHECKPOINTS, ZERO RETRAINING)")
     print("=" * 70, flush=True)
 
     final_dir = REPO_ROOT / "reports/final"
@@ -294,15 +294,15 @@ def run_missing_sensor_robustness():
 
     models_to_test = [
         {
-            "model_name": "TC-GraphFormer S24 (Reference)",
+            "model_name": "TC-GraphFormer S24 (Seed 42 Ep10)",
             "ckpt": REPO_ROOT / "checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt",
         },
         {
-            "model_name": "CNNLSTM (Seed 42 Best)",
+            "model_name": "CNNLSTM (Seed 42)",
             "ckpt": REPO_ROOT / "checkpoints/tcprimed_100gb_exp_cnnlstm_seed42/best_checkpoint.pt",
         },
         {
-            "model_name": "ConvLSTM (Seed 42 Best)",
+            "model_name": "ConvLSTM (Seed 42)",
             "ckpt": REPO_ROOT / "checkpoints/tcprimed_100gb_exp_convlstm_seed42/best_checkpoint.pt",
         },
     ]
@@ -319,23 +319,34 @@ def run_missing_sensor_robustness():
 
     rows = []
     baseline_metrics = {}
+    scored_counts = None
 
     for m_info in models_to_test:
         m_name = m_info["model_name"]
         ckpt_path = m_info["ckpt"]
-        print(f"\n--- Testing Robustness for {m_name} ---", flush=True)
+        print(f"\n--- Testing Robustness for {m_name} ({ckpt_path.name}) ---", flush=True)
 
         for drop_code, drop_label in scenarios:
             drop_arg = None if drop_code == "none" else drop_code
             print(f"  Evaluating scenario: {drop_label} ...", flush=True)
             res = evaluate(ckpt_path, split="val", drop_modality=drop_arg)
 
-            loss = res.get("eval_loss_global", res.get("val_loss_global", 0.0))
-            wind = res["wind_mae_kt"]
-            major = res["major_hurricane_mae_kt"]
-            pressure = res["pressure_mae_hpa"]
-            ri = res["ri_pr_auc"]
-            track = res["track_24h_km"]
+            if scored_counts is None:
+                p_arr = res["predictions"]
+                scored_counts = {
+                    "n_wind": int(np.sum(p_arr["v_mask"])),
+                    "n_major": int(np.sum(p_arr["maj_mask"])),
+                    "n_pressure": int(np.sum(p_arr["p_mask"])),
+                    "n_ri": int(np.sum(p_arr["ri_mask"])),
+                    "n_track_24h": int(np.sum(p_arr["tr_mask"][:, 3])),
+                }
+
+            loss = float(res.get("global_v1_reference_loss", 0.0))
+            wind = float(res["wind_mae_kt"])
+            major = float(res["major_hurricane_mae_kt"])
+            pressure = float(res["pressure_mae_hpa"])
+            ri = float(res["ri_pr_auc"])
+            track = float(res["track_24h_km"])
 
             if drop_code == "none":
                 baseline_metrics[m_name] = {
@@ -349,6 +360,7 @@ def run_missing_sensor_robustness():
                 d_loss = 0.0
                 d_wind = 0.0
                 d_major = 0.0
+                d_pressure = 0.0
                 d_ri = 0.0
                 d_track = 0.0
             else:
@@ -356,6 +368,7 @@ def run_missing_sensor_robustness():
                 d_loss = loss - base["loss"]
                 d_wind = wind - base["wind"]
                 d_major = major - base["major"]
+                d_pressure = pressure - base["pressure"]
                 d_ri = ri - base["ri"]
                 d_track = track - base["track"]
 
@@ -363,6 +376,9 @@ def run_missing_sensor_robustness():
                 "model": m_name,
                 "scenario": drop_label,
                 "drop_code": drop_code,
+                "n_wind": scored_counts["n_wind"],
+                "n_major": scored_counts["n_major"],
+                "n_pressure": scored_counts["n_pressure"],
                 "val_loss": round(loss, 4),
                 "val_loss_delta": round(d_loss, 4),
                 "wind_mae_kt": round(wind, 2),
@@ -370,6 +386,7 @@ def run_missing_sensor_robustness():
                 "major_mae_kt": round(major, 2),
                 "major_mae_delta_kt": round(d_major, 2),
                 "pressure_mae_hpa": round(pressure, 2),
+                "pressure_mae_delta_hpa": round(d_pressure, 2),
                 "ri_pr_auc": round(ri, 4),
                 "ri_pr_auc_delta": round(d_ri, 4),
                 "track_24h_km": round(track, 2),
@@ -378,36 +395,56 @@ def run_missing_sensor_robustness():
 
     df_rob = pd.DataFrame(rows)
     df_rob.to_csv(final_dir / "missing_sensor_robustness.csv", index=False)
-    print(f"[OK] Saved {final_dir / 'missing_sensor_robustness.csv'}", flush=True)
+    print(f"\n[OK] Saved {final_dir / 'missing_sensor_robustness.csv'}", flush=True)
+    print("\nFULL REGENERATED MISSING-SENSOR ROBUSTNESS TABLE (VAL, SEED-42):")
+    print(df_rob.to_string(index=False), flush=True)
 
-    # Generate Markdown Report
+    # Extract key all-satellite rows dynamically for objective prose
+    def _row(model_prefix: str, code: str):
+        sub = df_rob[(df_rob["model"].str.startswith(model_prefix)) & (df_rob["drop_code"] == code)]
+        return sub.iloc[0]
+
+    tc_base, tc_sat, tc_env = _row("TC-GraphFormer", "none"), _row("TC-GraphFormer", "all_satellite"), _row("TC-GraphFormer", "env")
+    cn_base, cn_sat, cn_env = _row("CNNLSTM", "none"), _row("CNNLSTM", "all_satellite"), _row("CNNLSTM", "env")
+    cv_base, cv_sat, cv_env = _row("ConvLSTM", "none"), _row("ConvLSTM", "all_satellite"), _row("ConvLSTM", "env")
+
+    # Generate Markdown Report with strictly data-faithful claims
     md_lines = [
-        "# Missing-Sensor Robustness Evaluation Report",
+        "# Missing-Sensor Robustness Evaluation Report (VAL Partition, Seed-42 Checkpoints)",
         "",
         f"**Generated:** {time.strftime('%Y-%m-%d %H:%M:%SZ', time.gmtime())}  ",
-        "**Protocol:** Evaluation-time modality dropping on unseen VAL partition (17 storms, 1,815 observations). **Zero retraining.**  ",
-        "**Architectures Compared:** TC-GraphFormer S24 (Reference), CNNLSTM, and ConvLSTM (all evaluated on identical VAL sequence batches).  ",
+        f"**Protocol:** Evaluation-time modality dropping on the unseen VAL partition (17 storms; scored observations: `n = {scored_counts['n_wind']}` wind, `n = {scored_counts['n_major']}` major hurricane, `n = {scored_counts['n_pressure']}` pressure, `n = {scored_counts['n_ri']}` RI, `n = {scored_counts['n_track_24h']}` +24h track). **Zero retraining. No FINAL_TEST inference.**  ",
+        "**Architectures Compared:** Seed-42 checkpoints of TC-GraphFormer S24 (`best_checkpoint.pt`, Epoch 10), CNNLSTM (`best_checkpoint.pt`), and ConvLSTM (`best_checkpoint.pt`), evaluated in one unified run on identical VAL sequence batches.  ",
         "**Degradation Definition:** $\\Delta = \\text{Metric}_{\\text{drop}} - \\text{Metric}_{\\text{full}}$. Positive $\\Delta$ indicates increased error for loss/MAE/track; negative $\\Delta$ indicates reduced skill for RI PR-AUC.",
+        "",
+        "> [!WARNING]",
+        "> **Out-of-Distribution Caveat:**",
+        "> In the training partition, passive microwave (PMW) observations are present in 98.6% of valid overpasses and environmental reanalysis (ERA5) in 97.4%. Evaluation-time sensor dropping (zeroing out an entire modality and its validity mask) therefore constitutes an **out-of-distribution (OOD) perturbation for all evaluated architectures**, none of which were trained with explicit modality-dropout regularization.",
         "",
         "---",
         "",
-        "## 1. Missing-Sensor Robustness Table",
+        "## 1. Full Missing-Sensor Robustness Table (VAL, Seed-42)",
         "",
         df_rob.to_markdown(index=False),
         "",
         "---",
         "",
-        "## 2. Robustness Key Observations",
+        "## 2. Objective Findings (Strictly Grounded in Table 1)",
         "",
-        "1. **Graceful Degradation vs. Catastrophic Failure:**",
-        "   - TC-GraphFormer's mask-aware attention fusion and sector gating allow it to handle missing sensors without encountering NaN errors or uncalibrated predictions.",
-        "2. **Sensor Importance Hierarchy:**",
-        "   - Compare the degradation across single-sensor drops (IR, PMW, GPROF, RADAR, ENV) to establish empirical sensor reliance.",
-        "   - When all satellite sensors are dropped and only environmental reanalysis (ENV) is preserved, examine residual forecasting skill.",
+        "1. **All-Wind MAE Does NOT Degrade More Gracefully on TC-GraphFormer:**",
+        f"   - Under **Drop All Satellite (ENV Only)**, all-wind MAE rises by **+{tc_sat['wind_mae_delta_kt']:.2f} kt** for TC-GraphFormer ({tc_base['wind_mae_kt']:.2f} → {tc_sat['wind_mae_kt']:.2f} kt), compared to **+{cn_sat['wind_mae_delta_kt']:.2f} kt** for CNNLSTM ({cn_base['wind_mae_kt']:.2f} → {cn_sat['wind_mae_kt']:.2f} kt) and **+{cv_sat['wind_mae_delta_kt']:.2f} kt** for ConvLSTM ({cv_base['wind_mae_kt']:.2f} → {cv_sat['wind_mae_kt']:.2f} kt).",
+        f"   - Under **Drop ENV Only**, TC-GraphFormer also shows the largest all-wind MAE increase (**+{tc_env['wind_mae_delta_kt']:.2f} kt**, to {tc_env['wind_mae_kt']:.2f} kt), vs. +{cn_env['wind_mae_delta_kt']:.2f} kt for CNNLSTM ({cn_env['wind_mae_kt']:.2f} kt) and +{cv_env['wind_mae_delta_kt']:.2f} kt for ConvLSTM ({cv_env['wind_mae_kt']:.2f} kt).",
+        "   - Accordingly, we do **not** claim that TC-GraphFormer shields or degrades more gracefully on all-wind MAE under modality dropout.",
+        "2. **Major-Hurricane Wind MAE Under All-Satellite Dropout:**",
+        f"   - On the extreme subset (`n = {scored_counts['n_major']}` major-hurricane observations ≥ 96 kt) under **Drop All Satellite (ENV Only)**, TC-GraphFormer degrades by **+{tc_sat['major_mae_delta_kt']:.2f} kt** ({tc_base['major_mae_kt']:.2f} → {tc_sat['major_mae_kt']:.2f} kt), whereas CNNLSTM degrades by **+{cn_sat['major_mae_delta_kt']:.2f} kt** ({cn_base['major_mae_kt']:.2f} → {cn_sat['major_mae_kt']:.2f} kt) and ConvLSTM degrades by **+{cv_sat['major_mae_delta_kt']:.2f} kt** ({cv_base['major_mae_kt']:.2f} → {cv_sat['major_mae_kt']:.2f} kt).",
+        "   - Because this behavior is OOD and does not hold uniformly for all-wind MAE or Drop ENV Only, any latent-isolation mechanism remains empirically untested without modality-dropout training.",
+        "3. **Pressure MAE & Single-Modality Hierarchy:**",
+        f"   - Under **Drop All Satellite (ENV Only)**, pressure MAE rises from {tc_base['pressure_mae_hpa']:.2f} → {tc_sat['pressure_mae_hpa']:.2f} hPa (+{tc_sat['pressure_mae_delta_hpa']:.2f} hPa) for TC-GraphFormer, {cn_base['pressure_mae_hpa']:.2f} → {cn_sat['pressure_mae_hpa']:.2f} hPa (+{cn_sat['pressure_mae_delta_hpa']:.2f} hPa) for CNNLSTM, and {cv_base['pressure_mae_hpa']:.2f} → {cv_sat['pressure_mae_hpa']:.2f} hPa (+{cv_sat['pressure_mae_delta_hpa']:.2f} hPa) for ConvLSTM.",
+        f"   - Across single-modality drops, **ENV (ERA5)** causes the largest degradation across all three architectures, followed by **IR** and **GPROF**, while dropping sparse **RADAR** produces near-zero aggregate change.",
     ]
 
     with open(final_dir / "missing_sensor_robustness.md", "w", encoding="utf-8") as f:
-        f.write("\n".join(md_lines))
+        f.write("\n".join(md_lines) + "\n")
     print(f"[OK] Saved {final_dir / 'missing_sensor_robustness.md'}", flush=True)
 
 

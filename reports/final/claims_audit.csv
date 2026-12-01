@@ -13,8 +13,8 @@ TC-GraphFormer S24 3-seed ensemble FINAL_TEST major hurricane MAE,6.27 kt,report
 TC-GraphFormer S24 3-seed ensemble FINAL_TEST central pressure MAE,4.90 hPa,reports/final/final_test_benchmark.csv,VERIFIED
 TC-GraphFormer S24 3-seed ensemble FINAL_TEST balanced stage accuracy,57.23%,reports/final/final_test_benchmark.csv,VERIFIED
 TC-GraphFormer S24 3-seed ensemble FINAL_TEST RI PR-AUC,0.3222,reports/final/final_test_benchmark.csv,VERIFIED
-TC-GraphFormer S24 3-seed ensemble FINAL_TEST +24h track displacement,186.76 km,reports/final/final_test_benchmark.csv,VERIFIED
-TC-GraphFormer S24 3-seed ensemble FINAL_TEST track skill over causal velocity,+7.31 km,reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST +24h track displacement,"186.76 km member-avg (186.54 km vec-avg euc; 185.19 km vec-avg geo; n=219)",reports/final/final_test_benchmark.csv,VERIFIED
+TC-GraphFormer S24 3-seed ensemble FINAL_TEST track skill over causal velocity,"+7.31 km member-avg (+7.52 km vec-avg euc; +7.34 km vec-avg geo)",reports/final/final_test_benchmark.csv,VERIFIED
 TC-GraphFormer S24 3-seed mean FINAL_TEST global loss,17.54 +- 0.52,reports/final/final_test_benchmark.csv,VERIFIED
 CNNLSTM 3-seed ensemble FINAL_TEST global loss,17.6146,reports/final/final_test_benchmark.csv,VERIFIED
 ConvLSTM 3-seed ensemble FINAL_TEST global loss,20.2013,reports/final/final_test_benchmark.csv,VERIFIED
@@ -56,13 +56,16 @@ Tabular GBDT wind MAE,1.15 kt,reports/final/baseline_comparison.csv,VERIFIED
 Tabular GBDT RI PR-AUC,0.3171,reports/final/baseline_comparison.csv,VERIFIED
 Persistence baseline wind MAE,1.61 kt,reports/final/baseline_comparison.csv,VERIFIED
 Climatology baseline wind MAE,24.71 kt,reports/final/baseline_comparison.csv,VERIFIED
-TC-GraphFormer major MAE dropping all satellite,15.67 kt (+7.99 kt delta),reports/final/missing_sensor_robustness.csv,VERIFIED
-CNNLSTM major MAE dropping all satellite,49.88 kt (+40.18 kt delta),reports/final/missing_sensor_robustness.csv,VERIFIED
-ConvLSTM major MAE dropping all satellite,42.85 kt (+33.89 kt delta),reports/final/missing_sensor_robustness.csv,VERIFIED
+TC-GraphFormer all-wind MAE dropping all satellite (VAL seed-42),"16.30 kt (+9.45 kt delta; n=1,815; does NOT degrade less than CNNLSTM/ConvLSTM)",reports/final/missing_sensor_robustness.csv,VERIFIED
+CNNLSTM all-wind MAE dropping all satellite (VAL seed-42),"17.66 kt (+9.02 kt delta; n=1,815)",reports/final/missing_sensor_robustness.csv,VERIFIED
+ConvLSTM all-wind MAE dropping all satellite (VAL seed-42),"16.32 kt (+7.73 kt delta; n=1,815)",reports/final/missing_sensor_robustness.csv,VERIFIED
+TC-GraphFormer major MAE dropping all satellite (VAL seed-42),"15.67 kt (+7.99 kt delta; n=245)",reports/final/missing_sensor_robustness.csv,VERIFIED
+CNNLSTM major MAE dropping all satellite (VAL seed-42),"49.88 kt (+40.18 kt delta; n=245)",reports/final/missing_sensor_robustness.csv,VERIFIED
+ConvLSTM major MAE dropping all satellite (VAL seed-42),"42.85 kt (+33.89 kt delta; n=245)",reports/final/missing_sensor_robustness.csv,VERIFIED
 Top-3 storms share of weighted wind loss,58.12%,reports/final/top3_storm_loss_share.csv,VERIFIED
-WP102018 Mangkhut share of weighted wind loss,26.69%,reports/final/top3_storm_loss_share.csv,VERIFIED
+WP102018 Maria share of weighted wind loss,26.69%,reports/final/top3_storm_loss_share.csv,VERIFIED
 EP072014 Genevieve share of weighted wind loss,18.37%,reports/final/top3_storm_loss_share.csv,VERIFIED
-WP262003 Melor share of weighted wind loss,13.06%,reports/final/top3_storm_loss_share.csv,VERIFIED
+WP262003 Lupit share of weighted wind loss,13.06%,reports/final/top3_storm_loss_share.csv,VERIFIED
 Major hurricane overpass count in VAL,245,reports/final/saffir_simpson_breakdown.csv,VERIFIED
 Rapid Intensification sequence count in VAL,92,reports/final/ri_vs_non_ri_breakdown.csv,VERIFIED
 Non-RI sequence count in VAL,"1,484",reports/final/ri_vs_non_ri_breakdown.csv,VERIFIED
@@ -93,7 +96,10 @@ Tabular GBDT 24h future intensity forecast error,12.55 kt,reports/final/baseline
 Present-only masking mean validation loss across epochs 6-15,"18.03 (vs baseline 18.20, delta -0.17)",reports/canonical/s24_present_only_comparison.json,VERIFIED
 Present-only ensemble RI PR-AUC vs baseline ensemble,0.5943 vs 0.6015 (delta -0.0072),reports/canonical/s24_present_only_ensemble_vs_baseline_ensemble_bootstrap.json,VERIFIED
 Present-only ensemble +24h track displacement degradation,"+1.57 km [+0.77, +2.72]*",reports/canonical/s24_present_only_ensemble_vs_baseline_ensemble_bootstrap.json,VERIFIED
-FINAL_TEST Generalization Gap RI prevalence shift,5.07% VAL -> 9.56% TEST (+4.49%),reports/final/generalization_gap_table.md,VERIFIED
+FINAL_TEST Generalization Gap RI prevalence shift,"5.84% VAL (92/1,576) -> 7.09% TEST (87/1,227) (+1.25 pp)",reports/final/generalization_gap_table.md,VERIFIED
+VAL and FINAL_TEST RI PR-AUC chance baselines (tie-grouped),"0.0584 VAL (n=1,576) / 0.0709 TEST (n=1,227)",reports/final/generalization_gap_table.csv,VERIFIED
+Dataset season span (storm_split_manifest.csv),"1997-2025 overall (TRAIN 1997-2025; VAL 1998-2021; TEST 1998-2019)",reports/pipeline_100gb/storm_split_manifest.csv,VERIFIED
+Explainability maps (scripts/export_explainability_maps.py),"HEURISTIC_PROXY_NOT_REAL_ATTENTION (removed from report; not real attention)",reports/final/figures/explainability/explainability_catalog.json,DISCLOSED_HEURISTIC
 FINAL_TEST Generalization Gap Central Pressure MAE,-0.61 hPa (improved generalization),reports/final/generalization_gap_table.md,VERIFIED
 FINAL_TEST Generalization Gap Wind MAE,+2.23 kt (expanded error on severe storms),reports/final/generalization_gap_table.md,VERIFIED
-FINAL_TEST Evaluation Protocol,Evaluated exactly once out-of-sample; zero post-hoc tuning,reports/final/final_test_benchmark.md,VERIFIED
+FINAL_TEST Evaluation Protocol,Evaluated exactly once out-of-sample; zero post-hoc tuning or additional inference,reports/final/final_test_benchmark.md,VERIFIED

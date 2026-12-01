@@ -47,49 +47,51 @@
 
 | Storm ID   | Name          |   Year | Basin   |   Obs (N) |   Peak V (kt) |   Wind MAE (kt) |   Wind Bias (kt) | Major MAE (kt)   |   RI Events (N) |   +24h Track Error (km) |
 |:-----------|:--------------|-------:|:--------|----------:|--------------:|----------------:|-----------------:|:-----------------|----------------:|------------------------:|
-| AL122008   | Ike           |   2008 | AL      |       128 |            70 |           10.17 |            -9.15 | N/A              |               0 |                  441.58 |
-| AL131998   | Georges       |   1998 | AL      |        94 |           155 |            7.75 |            -1.74 | 8.17             |              11 |                  578.04 |
-| AL142012   | Michael       |   2012 | AL      |       422 |            80 |            5.31 |             0.58 | N/A              |               0 |                  316.59 |
+| AL122008   | Laura         |   2008 | AL      |       128 |            70 |           10.17 |            -9.15 | N/A              |               0 |                  441.58 |
+| AL131998   | Mitch         |   1998 | AL      |        94 |           155 |            7.75 |            -1.74 | 8.17             |              11 |                  578.04 |
+| AL142012   | Nadine        |   2012 | AL      |       422 |            80 |            5.31 |             0.58 | N/A              |               0 |                  316.59 |
 | CP052015   | Malia         |   2015 | CP      |        95 |            44 |            5.27 |            -1.73 | N/A              |               0 |                  318.12 |
-| EP031999   | Beatriz       |   1999 | EP      |         9 |            30 |            3.23 |            -1.42 | N/A              |               0 |                  398.75 |
+| EP031999   | Three-E       |   1999 | EP      |         9 |            30 |            3.23 |            -1.42 | N/A              |               0 |                  398.75 |
 | EP072014   | Genevieve     |   2014 | EP      |       367 |           140 |            5.01 |             0.73 | 7.55             |              25 |                  386.6  |
 | EP091998   | Howard        |   1998 | EP      |        44 |           129 |            6.81 |            -4.18 | 8.14             |               7 |                  348.51 |
 | IO012003   | 01B           |   2003 | IO      |       105 |            60 |            7.66 |             4.08 | N/A              |               2 |                  233.55 |
 | IO041998   | 04A           |   1998 | IO      |        12 |            35 |            3.07 |             0.11 | N/A              |               0 |                  230.96 |
-| IO042021   | Gulab/Shaheen |   2021 | IO      |        55 |            40 |            5.12 |             5    | N/A              |               0 |                  359.56 |
+| IO042021   | 04B           |   2021 | IO      |        55 |            40 |            5.12 |             5    | N/A              |               0 |                  359.56 |
 | IO071998   | 07B           |   1998 | IO      |        35 |            71 |            7.73 |            -2.27 | N/A              |               3 |                  309.24 |
-| SH072000   | Eline         |   2000 | SH      |        26 |            64 |           19.65 |            19.65 | N/A              |               0 |                  540.27 |
-| WP072021   | Cempaka       |   2021 | WP      |        24 |            30 |            3.24 |            -3.22 | N/A              |               0 |                  606.86 |
-| WP102018   | Mangkhut      |   2018 | WP      |       156 |           145 |            9.56 |            -7.49 | 8.47             |              21 |                  376.84 |
+| SH072000   | Jo            |   2000 | SH      |        26 |            64 |           19.65 |            19.65 | N/A              |               0 |                  540.27 |
+| WP072021   | 07W (Emong)   |   2021 | WP      |        24 |            30 |            3.24 |            -3.22 | N/A              |               0 |                  606.86 |
+| WP102018   | Maria         |   2018 | WP      |       156 |           145 |            9.56 |            -7.49 | 8.47             |              21 |                  376.84 |
 | WP181998   | Zeb           |   1998 | WP      |        53 |           155 |            8.91 |            -5.2  | 5.52             |              12 |                  564.48 |
-| WP191999   | Bart          |   1999 | WP      |        37 |            68 |           10.71 |            -1.9  | N/A              |               6 |                  251.52 |
-| WP262003   | Melor         |   2003 | WP      |       153 |           143 |            7.54 |             3.77 | 6.81             |               5 |                  401.31 |
+| WP191999   | Virgil        |   1999 | WP      |        37 |            68 |           10.71 |            -1.9  | N/A              |               6 |                  251.52 |
+| WP262003   | Lupit         |   2003 | WP      |       153 |           143 |            7.54 |             3.77 | 6.81             |               5 |                  401.31 |
 
 ---
 
 ## 4. Rapid Intensification (RI) vs. Non-RI Subgroup Analysis
 
-| Condition                          | Definition           |   Observations (N) |   Share (%) |   Wind MAE (kt) |   Wind Bias (kt) |   dV24 MAE (kt) |
-|:-----------------------------------|:---------------------|-------------------:|------------:|----------------:|-----------------:|----------------:|
-| Rapid Intensification (RI = 1)     | dV24 >= 30 kt (+24h) |                 92 |        5.07 |           12.69 |             5.41 |           20.88 |
-| Non-Rapid Intensification (RI = 0) | dV24 < 30 kt (+24h)  |               1484 |       81.76 |            6.35 |            -0.58 |            9.17 |
+*Scored RI observations: `n = 1,576` valid RI labels out of `1,815` total VAL observations (`239` observations lack a +24h future intensity target). Prevalence = `92 / 1,576 = 5.84%`.*
+
+| Condition                          | Definition           |   Observations (N) |   Share of Valid RI (%) |   Share of All VAL (%) |   Wind MAE (kt) |   Wind Bias (kt) |   dV24 MAE (kt) |
+|:-----------------------------------|:---------------------|-------------------:|------------------------:|-----------------------:|----------------:|-----------------:|----------------:|
+| Rapid Intensification (RI = 1)     | dV24 >= 30 kt (+24h) |                 92 |                    5.84 |                   5.07 |           12.69 |             5.41 |           20.88 |
+| Non-Rapid Intensification (RI = 0) | dV24 < 30 kt (+24h)  |               1484 |                   94.16 |                  81.76 |            6.35 |            -0.58 |            9.17 |
 
 **Key Findings:**
-- During active RI events (dV24 >= 30 kt, N=92), wind MAE is 12.69 kt (+5.41 kt bias) and dV24 MAE is 20.88 kt.
-- For non-RI observations (N=1,484), wind MAE is 6.35 kt (-0.58 kt bias) and dV24 MAE is 9.17 kt.
+- During active RI events (dV24 >= 30 kt, `n = 92` of `1,576` valid RI observations, `5.84%` prevalence), wind MAE is 12.69 kt (+5.41 kt bias) and dV24 MAE is 20.88 kt.
+- For non-RI observations (`n = 1,484`, `94.16%` of valid RI observations), wind MAE is 6.35 kt (-0.58 kt bias) and dV24 MAE is 9.17 kt.
 
 ---
 
 ## 5. Loss Concentration: Top-3 Storm Loss Share
 
-Across all 1,815 observations in the validation partition, the total weighted intensity loss is **14199.18**. Three intense, long-duration super typhoons account for **58.12%** of the entire weighted wind loss:
+Across all 1,815 observations in the validation partition, the total weighted intensity loss is **14199.18**. Three intense, long-duration tropical cyclones account for **58.12%** of the entire weighted wind loss:
 
 | Storm ID   | Name             | Basin   |   Obs (N) |   Weighted Wind Loss |   Share of Total Wind Loss (%) |
 |:-----------|:-----------------|:--------|----------:|---------------------:|-------------------------------:|
-| WP102018   | Mangkhut (2018)  | WP      |       156 |              3790.01 |                          26.69 |
+| WP102018   | Maria (2018)     | WP      |       156 |              3790.01 |                          26.69 |
 | EP072014   | Genevieve (2014) | EP      |       367 |              2608.65 |                          18.37 |
-| WP262003   | Melor (2003)     | WP      |       153 |              1854.3  |                          13.06 |
+| WP262003   | Lupit (2003)     | WP      |       153 |              1854.3  |                          13.06 |
 
 **Implications for University Research Evaluation:**
-- The top 3 storms (WP102018 Mangkhut, EP072014 Genevieve, WP262003 Melor) represent 38.6% of observations but **58.12%** of the weighted wind loss.
+- The top 3 storms (WP102018 Maria, EP072014 Genevieve, WP262003 Lupit) represent 38.6% of observations (`676 / 1,815`) but **58.12%** of the weighted wind loss.
 - This proves that validation loss is dominated by a small handful of extreme cyclone events, necessitating storm-clustered bootstrap confidence intervals rather than naive sample-level standard errors.

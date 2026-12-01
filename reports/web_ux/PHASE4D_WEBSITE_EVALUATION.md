@@ -139,3 +139,4 @@ Then open `http://localhost:3000/` in any modern browser. Forecast Studio automa
 
 - **Professor Demonstration Readiness (Local):** **READY.** All six routes, full multi-day cyclone lifecycle playback, bidirectional Storm Explorer $\leftrightarrow$ Forecast Studio workflow, live local PyTorch inference (`~45–90 ms`), calibrated NetCDF-4 multi-sensor visual comparisons, and exact frozen research tables have been end-to-end verified locally with zero errors.
 - **Public Cloud Deployment Readiness:** **PAUSED BY USER DECISION.** The static export (`36.52 MB`, `1,988` files, largest file `1.72 MB`) and isolated Hugging Face Space bundle (`deployment/huggingface/`) remain clean and ready whenever you choose to authorize public deployment in a future step.
+

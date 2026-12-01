@@ -911,6 +911,14 @@ class TCPRIMEDDataset(Dataset):
                 key_hash = hashlib.sha256(repr(cache_key).encode("utf-8")).hexdigest()[:16]
                 safe_sid = "".join(c if (c.isalnum() or c in ("_", "-")) else "_" for c in sample_id)
                 disk_cache_path = os.path.join(d_dir, f"{part_label}_{safe_sid}_{key_hash}.pt")
+                if (
+                    not os.path.exists(disk_cache_path)
+                    and os.environ.get("TC_REUSE_EXISTING_CACHE") == "1"
+                ):
+                    import glob as _glob
+                    matches = sorted(_glob.glob(os.path.join(d_dir, f"{part_label}_{safe_sid}_*.pt")))
+                    if matches:
+                        disk_cache_path = matches[0]
 
         loaded_from_cache = False
         if cache_key is not None and cache_key in sample_cache:

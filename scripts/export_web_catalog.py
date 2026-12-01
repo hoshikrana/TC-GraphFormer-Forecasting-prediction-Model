@@ -760,6 +760,10 @@ class WebDataExporter:
         gap_csv = REPO_ROOT / "reports/final/generalization_gap_table.csv"
         df_gap = pd.read_csv(gap_csv) if gap_csv.exists() else None
 
+        # Load Missing-Sensor Robustness table (VAL, seed-42 checkpoints)
+        rob_csv = REPO_ROOT / "reports/final/missing_sensor_robustness.csv"
+        df_rob = pd.read_csv(rob_csv) if rob_csv.exists() else None
+
         # Load TEST Bootstrap comparisons JSON
         boot_test_json = REPO_ROOT / "reports/canonical_test/test_bootstrap_comparisons.json"
         boot_test = json.loads(boot_test_json.read_text(encoding="utf-8")) if boot_test_json.exists() else {}
@@ -775,8 +779,34 @@ class WebDataExporter:
                 "Task B (operational nowcasting with prior best-track carryover)."
             ),
             "splits": {
-                "VAL": {"storms": 17, "observations": 1815, "purpose": "Model selection & hyperparameter validation"},
-                "FINAL_TEST": {"storms": 17, "observations": 1429, "purpose": "Strictly held-out out-of-sample generalization"},
+                "TRAIN": {
+                    "storms": 75,
+                    "observations": 10545,
+                    "season_range": "1997-2025",
+                    "purpose": "Supervised training & MFM pretraining",
+                },
+                "VAL": {
+                    "storms": 17,
+                    "observations": 1815,
+                    "season_range": "1998-2021",
+                    "scored_counts": {"wind": 1815, "major": 245, "pressure": 1604, "stage": 1549, "dv24": 1576, "ri": 1576, "track_24h": 270},
+                    "ri_positives": 92,
+                    "ri_valid": 1576,
+                    "ri_prevalence_pct": 5.84,
+                    "ri_chance_pr_auc": 0.0584,
+                    "purpose": "Model selection & hyperparameter validation",
+                },
+                "FINAL_TEST": {
+                    "storms": 17,
+                    "observations": 1429,
+                    "season_range": "1998-2019",
+                    "scored_counts": {"wind": 1429, "major": 164, "pressure": 1173, "stage": 1170, "dv24": 1227, "ri": 1227, "track_24h": 219},
+                    "ri_positives": 87,
+                    "ri_valid": 1227,
+                    "ri_prevalence_pct": 7.09,
+                    "ri_chance_pr_auc": 0.0709,
+                    "purpose": "Strictly held-out out-of-sample generalization",
+                },
             },
             "task_definitions": {
                 "Task_A": "Intensity/Pressure Estimation (Without lagged intensity; uses satellite imagery + synoptic ERA5)",
@@ -785,13 +815,15 @@ class WebDataExporter:
             "validation_benchmarks_table": df_val.replace({np.nan: None}).to_dict(orient="records"),
             "held_out_test_benchmarks_table": df_test.replace({np.nan: None}).to_dict(orient="records"),
             "generalization_gap_table": df_gap.replace({np.nan: None}).to_dict(orient="records") if df_gap is not None else [],
+            "missing_sensor_robustness_table": df_rob.replace({np.nan: None}).to_dict(orient="records") if df_rob is not None else [],
             "paired_bootstrap_significance_test": boot_test,
             "scientific_takeaways": {
-                "central_pressure": "TC-GraphFormer achieves statistically significant gains over CNNLSTM (delta -1.14 hPa) and ConvLSTM (delta -0.91 hPa).",
-                "wind_mae": "TC-GraphFormer achieves statistically significant gains over ConvLSTM (delta -2.00 kt), while difference vs CNNLSTM (delta -0.76 kt) crosses zero.",
-                "rapid_intensification": "CNNLSTM (0.3698) and Tabular GBDT (0.3363) demonstrate parity or slight point advantage over TC-GraphFormer (0.3222) on TEST; difference is not statistically significant.",
-                "track_displacement": "ConvLSTM achieves lowest +24h track error (184.29 km; +9.77 km skill over causal velocity, p=0.009). TC-GraphFormer achieves 186.76 km (+7.31 km skill, p=0.054).",
+                "central_pressure": "TC-GraphFormer achieves statistically significant gains over CNNLSTM (delta -1.14 hPa) and ConvLSTM (delta -0.91 hPa) on FINAL_TEST (n=1,173).",
+                "wind_mae": "TC-GraphFormer achieves statistically significant gains over ConvLSTM (delta -2.00 kt) on FINAL_TEST (n=1,429), while difference vs CNNLSTM (delta -0.76 kt) crosses zero.",
+                "rapid_intensification": "On FINAL_TEST (n=1,227 valid RI obs, 87 positives, 7.09% prevalence, chance PR-AUC 0.0709), CNNLSTM (0.3698) and Tabular GBDT (0.3363) meet or exceed TC-GraphFormer (0.3222); difference is not statistically significant.",
+                "track_displacement": "On FINAL_TEST (n=219), ConvLSTM achieves lowest +24h track error (184.29 km member-avg / 183.89 km vec-avg / 182.54 km geodesic; +9.77 km skill). TC-GraphFormer achieves 186.76 km member-avg / 186.54 km vec-avg / 185.19 km geodesic (+7.31 km / +7.52 km skill).",
                 "ablation_findings": "Temporal transformer is the single critical architectural module (no_temporal degrades loss by +1.08 above 3-seed mean); graph and fusion modules operate within seed noise.",
+                "missing_sensor_robustness": "On VAL (seed-42, n=1,815), TC-GraphFormer does NOT degrade less on all-wind MAE (+9.45 kt Drop All Satellite vs +9.02 kt CNNLSTM / +7.73 kt ConvLSTM; +11.95 kt Drop ENV Only), though major-hurricane MAE (n=245) degrades less under all-satellite drop (+7.99 kt vs +40.18 / +33.89 kt).",
             },
         }
 

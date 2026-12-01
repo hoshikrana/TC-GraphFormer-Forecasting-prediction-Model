@@ -190,10 +190,10 @@ export default function ResearchPage() {
         </div>
 
         <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center gap-6 text-[11px] text-slate-400 font-mono">
-          <span>VAL: 17 storms / 1,815 obs (~5% RI)</span>
-          <span>FINAL_TEST: 17 storms / 1,429 obs (9.56% RI)</span>
+          <span>Dataset: 109 storms (1997–2025)</span>
+          <span>VAL: 17 storms / 1,815 obs (1998–2021; RI 92/1,576 = 5.84%)</span>
+          <span>FINAL_TEST: 17 storms / 1,429 obs (1998–2019; RI 87/1,227 = 7.09%)</span>
           <span>Bootstrap: N=2,000 paired storm-cluster (Seed 0)</span>
-          <span>Recipe: S24 Cosine (lr 3e-4, wd 1e-4)</span>
         </div>
 
         <div className="pt-2 border-t border-slate-800/80 text-xs text-slate-300 leading-relaxed">
@@ -474,6 +474,11 @@ export default function ResearchPage() {
               <strong>Ablation Findings (Single-Seed):</strong>{" "}
               {takeaways.ablation_findings ||
                 "Temporal transformer is the single critical architectural module (no_temporal degrades loss by +1.08 above 3-seed mean); graph and fusion modules operate within seed noise."}
+            </li>
+            <li>
+              <strong>Missing-Sensor Robustness (VAL, Seed-42):</strong>{" "}
+              {takeaways.missing_sensor_robustness ||
+                "Under OOD modality drops, TC-GraphFormer does not degrade less on all-wind MAE (+9.45 kt all-satellite drop vs +9.02 kt CNNLSTM / +7.73 kt ConvLSTM), though major-hurricane MAE (n=245) degrades less (+7.99 kt vs +40.18 / +33.89 kt)."}
             </li>
           </ul>
         </div>
