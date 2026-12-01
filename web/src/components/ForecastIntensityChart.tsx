@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react";
 import { ForecastRecord } from "@/lib/types";
-import { TrendingUp } from "lucide-react";
 
 interface ForecastIntensityChartProps {
   forecast: ForecastRecord;
@@ -122,34 +121,33 @@ export default function ForecastIntensityChart({
   }, [minHour]);
 
   return (
-    <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+    <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-1.5 font-semibold text-slate-200">
-          <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Dynamic Wind Intensity Forecast Chart (kt)</span>
-        </div>
+        <span className="font-semibold text-[#E7EDF3]">
+          Dynamic Wind Intensity Forecast Chart (kt)
+        </span>
         <div className="flex flex-wrap items-center gap-3 text-[11px]">
-          <span className="flex items-center gap-1.5 text-sky-400">
-            <span className="w-3 h-0.5 bg-sky-400 inline-block" />
+          <span className="flex items-center gap-1.5 text-[#6EA8CE]">
+            <span className="w-3 h-0.5 bg-[#6EA8CE] inline-block" />
             <span>Past Obs</span>
           </span>
-          <span className="flex items-center gap-1.5 text-cyan-300">
+          <span className="flex items-center gap-1.5 text-[#4CA6A2]">
             <span
               className="w-3 h-0.5 inline-block"
-              style={{ borderBottom: "2px dashed #22d3ee" }}
+              style={{ borderBottom: "2px dashed #4CA6A2" }}
             />
             <span>Predicted (+6..+24h)</span>
           </span>
           {revealed ? (
-            <span className="flex items-center gap-1.5 text-amber-400">
+            <span className="flex items-center gap-1.5 text-[#D99B4E]">
               <span
                 className="w-3 h-0.5 inline-block"
-                style={{ borderBottom: "2px dotted #f59e0b" }}
+                style={{ borderBottom: "2px dotted #D99B4E" }}
               />
               <span>Observed Future</span>
             </span>
           ) : (
-            <span className="text-slate-500 italic">Observed future hidden</span>
+            <span className="text-[#8D9BA8] italic">Observed future hidden</span>
           )}
         </div>
       </div>
@@ -166,8 +164,8 @@ export default function ForecastIntensityChart({
           y={PAD_T}
           width={Math.max(0, xOf(maxHour) - xOf(0))}
           height={plotH}
-          fill="#082f49"
-          opacity={0.22}
+          fill="#1D2936"
+          opacity={0.55}
         />
 
         {/* Horizontal gridlines */}
@@ -180,7 +178,7 @@ export default function ForecastIntensityChart({
                 x2={W - PAD_R}
                 y1={y}
                 y2={y}
-                stroke={t === 64 || t === 96 ? "#334155" : "#1e293b"}
+                stroke={t === 64 || t === 96 ? "#34485E" : "#223040"}
                 strokeDasharray={t === 64 || t === 96 ? "4 3" : undefined}
                 strokeWidth={1}
               />
@@ -188,7 +186,7 @@ export default function ForecastIntensityChart({
                 x={PAD_L - 6}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-slate-500 text-[10px] font-mono"
+                className="fill-[#8D9BA8] text-[10px] font-mono"
               >
                 {t}
               </text>
@@ -202,14 +200,14 @@ export default function ForecastIntensityChart({
           x2={xOf(0)}
           y1={PAD_T}
           y2={H - PAD_B}
-          stroke="#64748b"
+          stroke="#54667A"
           strokeWidth={1.2}
           strokeDasharray="3 3"
         />
         <text
           x={xOf(0) + 4}
           y={PAD_T + 10}
-          className="fill-slate-400 text-[9px] font-mono"
+          className="fill-[#8D9BA8] text-[9px] font-mono"
         >
           Issue +0h
         </text>
@@ -220,23 +218,23 @@ export default function ForecastIntensityChart({
           x2={xOf(activeHorizon)}
           y1={PAD_T}
           y2={H - PAD_B}
-          stroke="#22d3ee"
+          stroke="#4CA6A2"
           strokeWidth={1.5}
-          opacity={0.75}
+          opacity={0.8}
         />
 
         {/* Past observed track */}
         {pastPts.length > 1 && (
-          <path d={toPath(pastPts)} fill="none" stroke="#38bdf8" strokeWidth={2} />
+          <path d={toPath(pastPts)} fill="none" stroke="#6EA8CE" strokeWidth={2} />
         )}
         {pastPts.map((p, idx) => (
           <circle
             key={`past-${idx}`}
             cx={xOf(p.h)}
             cy={yOf(p.v)}
-            r={3.2}
-            fill="#38bdf8"
-            stroke="#082f49"
+            r={3}
+            fill="#6EA8CE"
+            stroke="#0D141C"
             strokeWidth={1}
           >
             <title>{`Past ${p.h.toFixed(1)}h: ${p.v.toFixed(1)} kt`}</title>
@@ -248,8 +246,8 @@ export default function ForecastIntensityChart({
           <path
             d={toPath(predPts)}
             fill="none"
-            stroke="#22d3ee"
-            strokeWidth={2.5}
+            stroke="#4CA6A2"
+            strokeWidth={2.4}
             strokeDasharray="5 3"
           />
         )}
@@ -260,11 +258,11 @@ export default function ForecastIntensityChart({
               key={`pred-${p.h}`}
               cx={xOf(p.h)}
               cy={yOf(p.v)}
-              r={isActive ? 6 : 4.2}
+              r={isActive ? 5.5 : 4}
               className="cursor-pointer"
-              fill={isActive ? "#ffffff" : "#06b6d4"}
-              stroke={isActive ? "#22d3ee" : "#ffffff"}
-              strokeWidth={isActive ? 2.5 : 1.3}
+              fill={isActive ? "#E7EDF3" : "#4CA6A2"}
+              stroke={isActive ? "#4CA6A2" : "#0D141C"}
+              strokeWidth={isActive ? 2.2 : 1.2}
               onClick={() => onSelectHorizon(p.h)}
             >
               <title>{`Predicted +${p.h}h: ${p.v.toFixed(1)} kt`}</title>
@@ -277,7 +275,7 @@ export default function ForecastIntensityChart({
           <path
             d={toPath(obsFuturePts)}
             fill="none"
-            stroke="#f59e0b"
+            stroke="#D99B4E"
             strokeWidth={2.2}
             strokeDasharray="2 3"
           />
@@ -291,8 +289,8 @@ export default function ForecastIntensityChart({
               width={7}
               height={7}
               transform={`rotate(45 ${xOf(p.h)} ${yOf(p.v)})`}
-              fill="#f59e0b"
-              stroke="#ffffff"
+              fill="#D99B4E"
+              stroke="#0D141C"
               strokeWidth={1}
             >
               <title>{`Observed +${p.h}h: ${p.v.toFixed(1)} kt`}</title>
@@ -308,8 +306,8 @@ export default function ForecastIntensityChart({
             textAnchor="middle"
             className={
               h === activeHorizon
-                ? "fill-cyan-300 text-[10px] font-mono font-bold"
-                : "fill-slate-500 text-[10px] font-mono"
+                ? "fill-[#4CA6A2] text-[10px] font-mono font-bold"
+                : "fill-[#8D9BA8] text-[10px] font-mono"
             }
           >
             {h > 0 ? `+${h}h` : `${h}h`}
@@ -318,7 +316,7 @@ export default function ForecastIntensityChart({
       </svg>
 
       {revealed && missingFutureCount > 0 && (
-        <div className="text-[11px] text-amber-300/90 font-mono">
+        <div className="text-[11px] text-[#D99B4E] font-mono">
           Note: {missingFutureCount} of 4 future horizons have no observed best-track target (storm dissipated / record ended); missing horizons are not interpolated.
         </div>
       )}

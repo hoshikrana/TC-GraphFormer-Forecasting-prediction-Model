@@ -1,159 +1,254 @@
 import React from "react";
 import Link from "next/link";
-import {
-  Radar,
-  Activity,
-  Wind,
-  Gauge,
-  Compass,
-  Zap,
-  TrendingUp,
-  Layers,
-  ArrowRight,
-  ShieldAlert,
-  Database,
-  Cpu,
-  CheckCircle2,
-  AlertTriangle,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+
+const PREDICTION_TASKS = [
+  {
+    code: "HEAD 01",
+    title: "Current Intensity (Vmax)",
+    description:
+      "Continuous regression estimating 1-minute maximum sustained wind speed in knots at overpass time (+0h).",
+    metricLabel: "Ens VAL / TEST MAE (n=1,815 / 1,429)",
+    metricValue: "6.86 / 9.09 kt",
+  },
+  {
+    code: "HEAD 02",
+    title: "Minimum Central Pressure (Pmin)",
+    description:
+      "Instantaneous (+0h) sea-level pressure minimum diagnosis at the vortex center in hPa.",
+    metricLabel: "Ens VAL / TEST MAE (n=1,604 / 1,173)",
+    metricValue: "5.51 / 4.90 hPa",
+  },
+  {
+    code: "HEAD 03",
+    title: "Cyclone Development Stage",
+    description:
+      "5-class categorical classification over WMO developmental stages (TD, TS, HU/TY, EX, DB/LO/WV).",
+    metricLabel: "Ens VAL / TEST Bal. Acc (n=1,549 / 1,170)",
+    metricValue: "68.04% / 57.23%",
+  },
+  {
+    code: "HEAD 04",
+    title: "Future Intensity Change (ΔV)",
+    description:
+      "Multi-horizon wind intensity trend regression at +6h, +12h, +18h, and +24h lead times.",
+    metricLabel: "+24h VAL / TEST MAE (n=1,576 / 1,227)",
+    metricValue: "9.63 / 10.16 kt",
+  },
+  {
+    code: "HEAD 05",
+    title: "Rapid Intensification (RI)",
+    description:
+      "Uncalibrated 24h diagnostic score for extreme intensification (ΔV ≥ 30 kt), evaluated via PR-AUC.",
+    metricLabel: "Ens VAL / TEST PR-AUC (5.84% / 7.09% pos)",
+    metricValue: "0.6015 / 0.3222",
+  },
+  {
+    code: "HEAD 06",
+    title: "Track Displacement (Δx, Δy)",
+    description:
+      "Tangent-plane geodetic displacement offsets in kilometers at +6h, +12h, +18h, and +24h horizons.",
+    metricLabel: "+24h VAL / TEST Error (n=270 / 219)",
+    metricValue: "212.99 / 186.76 km",
+  },
+];
+
+const MODALITIES = [
+  {
+    code: "01",
+    id: "IRWIN",
+    title: "Geostationary IR",
+    units: "K (10.8 µm)",
+    summary: "Cloud-top brightness temperature with continuous temporal coverage.",
+  },
+  {
+    code: "02",
+    id: "PMW",
+    title: "Passive Microwave",
+    units: "K (19–91 GHz)",
+    summary: "Penetrates cirrus canopy to expose eyewall and inner-core convection.",
+  },
+  {
+    code: "03",
+    id: "GPROF",
+    title: "Goddard Profiling",
+    units: "mm/hr, kg/m²",
+    summary: "Surface precipitation rate and integrated hydrometeor water paths.",
+  },
+  {
+    code: "04",
+    id: "Ku Radar",
+    title: "Precipitation Radar",
+    units: "dBZ (13.8 GHz)",
+    summary: "Sparse TRMM PR / GPM DPR 3D reflectivity swaths; never synthesized when absent.",
+  },
+  {
+    code: "05",
+    id: "ERA5",
+    title: "Synoptic Reanalysis",
+    units: "hPa, °C, m/s",
+    summary: "Causal deep-layer shear, SST, moisture, and mean sea-level pressure fields.",
+  },
+];
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-800/80 bg-slate-950">
-        {/* Subtle decorative radial glow & grid */}
-        <div className="absolute inset-0 bg-radial-glow opacity-75 pointer-events-none" />
-        <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column: Headline and CTAs */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-800/50 text-cyan-300 text-xs font-medium">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                <span>TC-GraphFormer Research Platform</span>
-                <span className="text-slate-500">|</span>
-                <span className="text-slate-400">100 GB TC-PRIMED Dataset</span>
+    <div className="flex flex-col flex-1 bg-[#0D141C]">
+      {/* Editorial Hero with Genuine Calibrated Multi-Sensor Preview */}
+      <section className="border-b border-[#263545] py-10 lg:py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left Column: Scientific Introduction & Primary Navigation */}
+            <div className="lg:col-span-7 space-y-5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-[#8D9BA8]">
+                <span className="text-[#4CA6A2] font-semibold uppercase tracking-wider">
+                  TC-GraphFormer Research Platform
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>NOAA TC-PRIMED (1997–2025)</span>
+                <span aria-hidden="true">·</span>
+                <span>2,977,797 Parameters</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-                Multi-Modal Spatiotemporal{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500">
-                  Tropical Cyclone
-                </span>{" "}
-                Forecasting
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight text-[#E7EDF3] leading-[1.15]">
+                Multi-Modal Spatiotemporal Tropical Cyclone Forecasting
               </h1>
 
-              <p className="text-lg text-slate-300 max-w-2xl leading-relaxed">
-                A two-tower neural architecture combining 16-sector polar spatial graph networks and causal temporal Transformers to estimate cyclone intensity, predict rapid intensification, and project 24-hour geodetic track displacements.
+              <p className="text-base text-[#B8C5D1] max-w-2xl leading-relaxed">
+                A two-tower neural architecture combining 16-sector polar spatial graph networks and
+                causal temporal Transformers to diagnose vortex intensity, score rapid
+                intensification, and forecast 24-hour geodetic track displacements from archived
+                multi-sensor satellite overpasses.
               </p>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              {/* Primary Workflow Actions */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
-                  href="/forecast/"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 transition-all duration-200"
+                  href="/storms/"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#4CA6A2] hover:bg-[#5CB8B4] text-[#0D141C] font-semibold text-sm transition-colors"
                 >
-                  <Activity className="w-4 h-4" />
-                  <span>Launch Forecast Studio</span>
+                  <span>Explore 17 Historical Storms</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <Link
-                  href="/storms/"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-medium text-sm border border-slate-700/80 hover:border-slate-600 transition-all duration-200"
+                  href="/forecast/"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#17212C] hover:bg-[#1D2936] text-[#E7EDF3] font-medium text-sm border border-[#263545] hover:border-[#3D546B] transition-colors"
                 >
-                  <Compass className="w-4 h-4 text-slate-400" />
-                  <span>Explore 17 Historical Storms</span>
+                  <span>Open Forecast Studio</span>
                 </Link>
 
                 <Link
                   href="/research/"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-slate-400 hover:text-cyan-300 font-medium text-sm transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-[#8D9BA8] hover:text-[#E7EDF3] transition-colors"
                 >
-                  <span>Benchmarks & Papers</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Benchmarks &amp; Audit</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
 
-              {/* Research Disclaimer Pill */}
-              <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800 text-xs text-slate-400">
-                <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-slate-300">Non-Operational Scientific Notice:</strong>{" "}
-                  This system is a retrospective research demonstration evaluated on archived satellite overpasses. It is not an active forecasting office. For emergency warnings, refer to NOAA NHC or JTWC.
+              {/* Frozen Headline Performance Strip */}
+              <div className="grid grid-cols-3 gap-3 pt-2">
+                <div className="p-3 rounded-lg bg-[#17212C] border border-[#263545]">
+                  <div className="text-[11px] font-mono text-[#8D9BA8]">
+                    Vmax MAE (VAL / TEST)
+                  </div>
+                  <div className="text-lg font-semibold font-mono text-[#E7EDF3] tabular-nums mt-0.5">
+                    6.86 / 9.09 <span className="text-xs font-normal text-[#8D9BA8]">kt</span>
+                  </div>
                 </div>
+                <div className="p-3 rounded-lg bg-[#17212C] border border-[#263545]">
+                  <div className="text-[11px] font-mono text-[#8D9BA8]">
+                    Pmin MAE (VAL / TEST)
+                  </div>
+                  <div className="text-lg font-semibold font-mono text-[#E7EDF3] tabular-nums mt-0.5">
+                    5.51 / 4.90 <span className="text-xs font-normal text-[#8D9BA8]">hPa</span>
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-[#17212C] border border-[#263545]">
+                  <div className="text-[11px] font-mono text-[#8D9BA8]">
+                    RI PR-AUC (VAL / TEST)
+                  </div>
+                  <div className="text-lg font-semibold font-mono text-[#4CA6A2] tabular-nums mt-0.5">
+                    0.6015 / 0.3222
+                  </div>
+                </div>
+              </div>
+
+              {/* Non-Operational Notice */}
+              <div className="p-3.5 rounded-lg bg-[#131D27] border border-[#263545] text-xs text-[#8D9BA8] leading-relaxed">
+                <strong className="text-[#E7EDF3] font-medium">
+                  Non-Operational Scientific Notice:
+                </strong>{" "}
+                This system is a retrospective research demonstration evaluated on archived
+                satellite overpasses. Headline metrics reflect the frozen 3-seed S24 ensemble;
+                interactive replay and live CPU compute serve the single{" "}
+                <code className="text-[#B8C5D1] font-mono">S24_Ep10</code> checkpoint. For active
+                cyclones, consult NOAA NHC, JTWC, or JMA.
               </div>
             </div>
 
-            {/* Right Column: Interactive Decorative Visual & Stat Card */}
+            {/* Right Column: Real Calibrated Satellite Observation Preview */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-2xl border border-slate-800 bg-slate-900/50 p-6 shadow-2xl backdrop-blur-sm">
-                <div className="flex items-center justify-between pb-4 border-b border-slate-800/80">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-cyan-500" />
-                    <span className="text-xs font-semibold text-slate-200 uppercase tracking-wider">
-                      Architecture Overview
-                    </span>
-                  </div>
-                  <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-cyan-400 font-mono">
-                    2.98M params
+              <div className="rounded-lg border border-[#263545] bg-[#17212C] overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-[#263545] bg-[#131D27] flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[#E7EDF3]">
+                    Hurricane Mitch (AL131998) — Calibrated Overpass
+                  </span>
+                  <span className="font-mono text-[11px] text-[#8D9BA8] tabular-nums">
+                    1998-10-25 02:04 UTC
                   </span>
                 </div>
 
-                {/* Model Flow Schematic Summary */}
-                <div className="py-6 space-y-4">
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                      <div className="text-slate-400 mb-1">5 Modality Encoders</div>
-                      <div className="font-semibold text-slate-200">IR, PMW, GPROF, Ku, ERA5</div>
+                <div className="p-3 bg-[#0D141C] grid grid-cols-2 gap-2.5">
+                  <figure className="space-y-1.5">
+                    <div className="rounded border border-[#263545] bg-[#0B1118] overflow-hidden aspect-[4/3] flex items-center justify-center">
+                      <img
+                        src="/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981025020441/irwin.png"
+                        alt="Calibrated 10.8 micron geostationary infrared brightness temperature for Hurricane Mitch on 1998-10-25 02:04 UTC"
+                        className="w-full h-full object-contain"
+                      />
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                      <div className="text-slate-400 mb-1">Spatial Graph Tower</div>
-                      <div className="font-semibold text-cyan-300">16 Polar Nodes, 8D Edges</div>
-                    </div>
-                    <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                      <div className="text-slate-400 mb-1">Temporal Tower</div>
-                      <div className="font-semibold text-sky-300">4 Frames over ≤ 72h</div>
-                    </div>
-                    <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                      <div className="text-slate-400 mb-1">Simultaneous Heads</div>
-                      <div className="font-semibold text-emerald-400">6 Multi-Task Outputs</div>
-                    </div>
-                  </div>
+                    <figcaption className="text-[11px] font-mono text-[#8D9BA8] flex justify-between">
+                      <span className="text-[#E7EDF3]">IRWIN 10.8 µm</span>
+                      <span>194–293 K</span>
+                    </figcaption>
+                  </figure>
 
-                  {/* Representative Metric Snapshot */}
-                  <div className="p-4 rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/30 border border-cyan-900/40">
-                    <div className="text-xs text-slate-400 mb-2">
-                      S24 3-Seed Ensemble — Validation (1,815 obs)
+                  <figure className="space-y-1.5">
+                    <div className="rounded border border-[#263545] bg-[#0B1118] overflow-hidden aspect-[4/3] flex items-center justify-center">
+                      <img
+                        src="/data/v1/sensor_cases/AL131998/SMP_AL131998_TMI_TRMM_19981025020441/radar.png"
+                        alt="Calibrated TRMM PR Ku-band precipitation radar reflectivity for Hurricane Mitch on 1998-10-25 02:04 UTC"
+                        className="w-full h-full object-contain"
+                      />
                     </div>
-                    <div className="grid grid-cols-3 gap-3 text-center">
-                      <div>
-                        <div className="text-xl font-bold text-white font-mono">6.86</div>
-                        <div className="text-[11px] text-slate-400">Vmax MAE (kt)</div>
-                      </div>
-                      <div>
-                        <div className="text-xl font-bold text-white font-mono">5.51</div>
-                        <div className="text-[11px] text-slate-400">Pmin MAE (hPa)</div>
-                      </div>
-                      <div>
-                        <div className="text-xl font-bold text-cyan-400 font-mono">0.6015</div>
-                        <div className="text-[11px] text-slate-400">RI PR-AUC</div>
-                      </div>
-                    </div>
-                    <div className="mt-2.5 pt-2 border-t border-slate-800/70 text-[11px] text-slate-400 font-mono flex flex-wrap justify-between gap-1">
-                      <span>FINAL_TEST (1,429 obs): 9.09 kt • 4.90 hPa</span>
-                      <span>Interactive Compute: S24_Ep10</span>
-                    </div>
-                  </div>
+                    <figcaption className="text-[11px] font-mono text-[#8D9BA8] flex justify-between">
+                      <span className="text-[#E7EDF3]">TRMM Ku Radar</span>
+                      <span>15.5–49.4 dBZ</span>
+                    </figcaption>
+                  </figure>
                 </div>
 
-                <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-800/60">
-                  <span>3-Seed Ensemble Benchmark | S24_Ep10 Serving</span>
-                  <Link href="/architecture/" className="text-cyan-400 hover:underline">
-                    View tensor pipeline &rarr;
-                  </Link>
+                <div className="px-4 py-3 border-t border-[#263545] bg-[#131D27] space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#8D9BA8] tabular-nums">
+                    <span>Best Track: 102 kt · 960 hPa · HU</span>
+                    <span>TRMM / TMI · 15.69°N, 78.55°W</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-1.5 border-t border-[#1D2936]">
+                    <Link
+                      href="/sensors/?storm=AL131998"
+                      className="text-[#4CA6A2] hover:text-[#5CB8B4] font-medium"
+                    >
+                      Inspect all 5 sensor fields &rarr;
+                    </Link>
+                    <Link
+                      href="/forecast/?storm=AL131998&sample=SMP_AL131998_TMI_TRMM_19981025020441"
+                      className="text-[#6EA8CE] hover:text-[#E7EDF3] font-medium"
+                    >
+                      Open forecast fix &rarr;
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -161,230 +256,171 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Dataset & Scale Metrics Ribbon */}
-      <section className="border-b border-slate-800 bg-slate-900/30 py-8">
+      {/* Dataset & Scale Specification Strip */}
+      <section className="border-b border-[#263545] bg-[#131D27] py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="border-l-2 border-cyan-500 pl-4">
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">109</div>
-              <div className="text-xs text-slate-400 uppercase tracking-wider font-medium">Total Historical Storms</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">75 Train / 17 Val / 17 Test</div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="border-l-2 border-[#4CA6A2] pl-3.5">
+              <div className="text-2xl font-semibold text-[#E7EDF3] font-mono tabular-nums">
+                109
+              </div>
+              <div className="text-xs text-[#E7EDF3] font-medium">Historical Storms (1997–2025)</div>
+              <div className="text-[11px] text-[#8D9BA8] font-mono mt-0.5">
+                75 Train · 17 Val · 17 Test
+              </div>
             </div>
 
-            <div className="border-l-2 border-blue-500 pl-4">
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">13,789</div>
-              <div className="text-xs text-slate-400 uppercase tracking-wider font-medium">Overpass Sequences</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">100 GB Multi-Sensor TC-PRIMED</div>
+            <div className="border-l-2 border-[#6EA8CE] pl-3.5">
+              <div className="text-2xl font-semibold text-[#E7EDF3] font-mono tabular-nums">
+                13,789
+              </div>
+              <div className="text-xs text-[#E7EDF3] font-medium">Overpass Sequences</div>
+              <div className="text-[11px] text-[#8D9BA8] font-mono mt-0.5">
+                100 GB Multi-Sensor TC-PRIMED
+              </div>
             </div>
 
-            <div className="border-l-2 border-emerald-500 pl-4">
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">1,815</div>
-              <div className="text-xs text-slate-400 uppercase tracking-wider font-medium">Supported Val Forecasts</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">1,815 archived replays • 25 PyTorch compute fixtures</div>
+            <div className="border-l-2 border-[#D99B4E] pl-3.5">
+              <div className="text-2xl font-semibold text-[#E7EDF3] font-mono tabular-nums">
+                1,815
+              </div>
+              <div className="text-xs text-[#E7EDF3] font-medium">Supported Val Forecasts</div>
+              <div className="text-[11px] text-[#8D9BA8] font-mono mt-0.5">
+                1,815 archived · 25 PyTorch fixtures
+              </div>
             </div>
 
-            <div className="border-l-2 border-purple-500 pl-4">
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">6 Heads</div>
-              <div className="text-xs text-slate-400 uppercase tracking-wider font-medium">Multi-Task Architecture</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Wind, Pmin, Stage, dV, RI, Track</div>
+            <div className="border-l-2 border-[#8D9BA8] pl-3.5">
+              <div className="text-2xl font-semibold text-[#E7EDF3] font-mono tabular-nums">
+                6 Heads
+              </div>
+              <div className="text-xs text-[#E7EDF3] font-medium">Multi-Task Outputs</div>
+              <div className="text-[11px] text-[#8D9BA8] font-mono mt-0.5">
+                Wind, Pmin, Stage, ΔV, RI, Track
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Six Prediction Tasks Section */}
-      <section className="py-16 sm:py-24 bg-slate-950 border-b border-slate-800">
+      <section className="py-12 lg:py-14 border-b border-[#263545]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2">
-              Multi-Task Formulation
-            </h2>
-            <h3 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Six Meteorological Predictions in One Forward Pass
-            </h3>
-            <p className="mt-4 text-base text-slate-400">
-              Rather than training isolated models for each diagnostic variable, TC-GraphFormer optimizes a unified spatiotemporal representation across continuous physical variables and discrete meteorological regimes.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Task 1: Wind */}
-            <div className="p-6 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-800/60 transition-all group">
-              <div className="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-4 group-hover:scale-105 transition-transform">
-                <Wind className="w-5 h-5" />
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div className="max-w-2xl">
+              <div className="text-xs font-mono text-[#4CA6A2] uppercase tracking-wider mb-1">
+                Multi-Task Formulation
               </div>
-              <h4 className="text-lg font-semibold text-white">Current Intensity (Vmax)</h4>
-              <p className="mt-2 text-sm text-slate-400">
-                Continuous regression estimating 1-minute maximum sustained wind speed in knots.
+              <h2 className="text-2xl font-semibold text-[#E7EDF3] tracking-tight">
+                Six Meteorological Predictions in One Forward Pass
+              </h2>
+              <p className="mt-1.5 text-sm text-[#8D9BA8]">
+                A single 2.98M-parameter spatiotemporal backbone jointly predicts instantaneous
+                intensity diagnostics and 6–24h trajectory and intensity evolution.
               </p>
-              <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Ens VAL / TEST MAE:</span>
-                <span className="font-mono text-cyan-400 font-semibold">6.86 / 9.09 kt</span>
-              </div>
-            </div>
-
-            {/* Task 2: Pressure */}
-            <div className="p-6 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-800/60 transition-all group">
-              <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-4 group-hover:scale-105 transition-transform">
-                <Gauge className="w-5 h-5" />
-              </div>
-              <h4 className="text-lg font-semibold text-white">Minimum Central Pressure (Pmin)</h4>
-              <p className="mt-2 text-sm text-slate-400">
-                Instantaneous (+0h) sea-level pressure minimum diagnosis at the vortex center in hPa.
-              </p>
-              <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Ens VAL / TEST MAE:</span>
-                <span className="font-mono text-blue-400 font-semibold">5.51 / 4.90 hPa</span>
-              </div>
-            </div>
-
-            {/* Task 3: Development Stage */}
-            <div className="p-6 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-800/60 transition-all group">
-              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4 group-hover:scale-105 transition-transform">
-                <Layers className="w-5 h-5" />
-              </div>
-              <h4 className="text-lg font-semibold text-white">Cyclone Development Stage</h4>
-              <p className="mt-2 text-sm text-slate-400">
-                5-class categorical classification over WMO developmental stages (TD, TS, HU/TY, EX, DB/LO/WV).
-              </p>
-              <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Ens VAL / TEST Bal. Acc:</span>
-                <span className="font-mono text-emerald-400 font-semibold">68.04% / 57.23%</span>
-              </div>
-            </div>
-
-            {/* Task 4: Intensity Change dV */}
-            <div className="p-6 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-800/60 transition-all group">
-              <div className="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-4 group-hover:scale-105 transition-transform">
-                <TrendingUp className="w-5 h-5" />
-              </div>
-              <h4 className="text-lg font-semibold text-white">Future Intensity Change (ΔV)</h4>
-              <p className="mt-2 text-sm text-slate-400">
-                Multi-horizon intensity trend regression at +6h, +12h, +18h, and +24h into the future.
-              </p>
-              <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">+24h VAL / TEST MAE:</span>
-                <span className="font-mono text-purple-400 font-semibold">9.63 / 10.16 kt</span>
-              </div>
-            </div>
-
-            {/* Task 5: Rapid Intensification */}
-            <div className="p-6 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-800/60 transition-all group">
-              <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-105 transition-transform">
-                <Zap className="w-5 h-5" />
-              </div>
-              <h4 className="text-lg font-semibold text-white">Rapid Intensification (RI)</h4>
-              <p className="mt-2 text-sm text-slate-400">
-                Uncalibrated 24h diagnostic score for extreme intensification (ΔV ≥ 30 kt), evaluated via PR-AUC.
-              </p>
-              <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Ens VAL / TEST PR-AUC:</span>
-                <span className="font-mono text-amber-400 font-semibold">0.6015 / 0.3222</span>
-              </div>
-            </div>
-
-            {/* Task 6: Track Displacement */}
-            <div className="p-6 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-800/60 transition-all group">
-              <div className="w-10 h-10 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 mb-4 group-hover:scale-105 transition-transform">
-                <Compass className="w-5 h-5" />
-              </div>
-              <h4 className="text-lg font-semibold text-white">Track Displacement (Δx, Δy)</h4>
-              <p className="mt-2 text-sm text-slate-400">
-                Tangent-plane geodetic displacement offsets in kilometers for +6h, +12h, +18h, and +24h.
-              </p>
-              <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500">+24h VAL / TEST Error:</span>
-                <span className="font-mono text-sky-400 font-semibold">212.99 / 186.76 km</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Sensor Modalities Grid */}
-      <section className="py-16 bg-slate-900/40 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div>
-              <span className="text-xs font-semibold text-cyan-400 uppercase tracking-wider">
-                Multi-Sensor Inputs
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-bold text-white mt-1">
-                Five Complementary Physical Modalities
-              </h3>
             </div>
             <Link
-              href="/sensors/"
-              className="mt-4 md:mt-0 inline-flex items-center gap-1.5 text-sm text-cyan-400 hover:text-cyan-300 font-medium"
+              href="/architecture/"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#4CA6A2] hover:text-[#5CB8B4] whitespace-nowrap"
             >
-              <span>Explore sensor swaths & physics</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Inspect architecture &amp; tensors</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="text-xs font-mono text-cyan-400 font-semibold">01. IRWIN</div>
-              <div className="font-bold text-white mt-1">Geostationary IR</div>
-              <div className="text-xs text-slate-400 mt-1">10.8 µm cloud-top brightness temperature; 100% temporal continuity.</div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="text-xs font-mono text-cyan-400 font-semibold">02. PMW</div>
-              <div className="font-bold text-white mt-1">Passive Microwave</div>
-              <div className="text-xs text-slate-400 mt-1">19–85 GHz low-frequency deep convection and eyewall inner-core structure.</div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="text-xs font-mono text-cyan-400 font-semibold">03. GPROF</div>
-              <div className="font-bold text-white mt-1">Goddard Profiling</div>
-              <div className="text-xs text-slate-400 mt-1">Surface precipitation rate and liquid/ice water path estimates.</div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="text-xs font-mono text-cyan-400 font-semibold">04. Ku Radar</div>
-              <div className="font-bold text-white mt-1">Precipitation Radar</div>
-              <div className="text-xs text-slate-400 mt-1">3D CAPPI volumetric reflectivity slices (TRMM/GPM); rare high-resolution view.</div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="text-xs font-mono text-cyan-400 font-semibold">05. Synoptic ERA5</div>
-              <div className="font-bold text-white mt-1">Environmental Reanalysis</div>
-              <div className="text-xs text-slate-400 mt-1">Deep-layer vertical wind shear, sea-surface temperature, and mid-troposphere humidity.</div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {PREDICTION_TASKS.map((task) => (
+              <div
+                key={task.code}
+                className="p-5 rounded-lg bg-[#17212C] border border-[#263545] flex flex-col justify-between"
+              >
+                <div>
+                  <div className="text-[10px] font-mono text-[#8D9BA8] uppercase tracking-wider">
+                    {task.code}
+                  </div>
+                  <h3 className="text-base font-semibold text-[#E7EDF3] mt-1">{task.title}</h3>
+                  <p className="mt-2 text-xs text-[#8D9BA8] leading-relaxed">{task.description}</p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[#263545] flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[#8D9BA8] text-[11px]">{task.metricLabel}</span>
+                  <span className="font-mono font-semibold text-[#E7EDF3] tabular-nums whitespace-nowrap">
+                    {task.metricValue}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Honest Scientific Evaluation Banner */}
-      <section className="py-12 bg-slate-950">
+      {/* Five Physical Modalities Strip */}
+      <section className="py-12 border-b border-[#263545] bg-[#131D27]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-8">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-3xl">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Strict Scientific Audit & Rigorous Benchmarks</span>
-                </div>
-                <h3 className="text-xl font-bold text-white">
-                  Audited Validation & Held-Out Final Test Evaluations
-                </h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
-                  All comparisons adhere to strict partition separation: Task A (instantaneous multi-modal estimation) and Task B (lagged nowcasting). Paired storm-cluster bootstrap confidence intervals (N=2000) are reported without cherry-picking.
-                </p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <div className="text-xs font-mono text-[#4CA6A2] uppercase tracking-wider mb-1">
+                Multi-Sensor Inputs
               </div>
-
-              <Link
-                href="/research/"
-                className="shrink-0 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-sm border border-slate-700 transition-colors"
-              >
-                Inspect Research Tables
-              </Link>
+              <h2 className="text-xl font-semibold text-[#E7EDF3] tracking-tight">
+                Five Complementary Physical Modalities
+              </h2>
             </div>
+            <Link
+              href="/sensors/"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#4CA6A2] hover:text-[#5CB8B4]"
+            >
+              <span>Explore calibrated swaths &amp; masks</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {MODALITIES.map((mod) => (
+              <div
+                key={mod.id}
+                className="p-4 rounded-lg bg-[#0D141C] border border-[#263545] space-y-1.5"
+              >
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className="text-[#4CA6A2] font-semibold">
+                    {mod.code}. {mod.id}
+                  </span>
+                  <span className="text-[#8D9BA8]">{mod.units}</span>
+                </div>
+                <div className="text-sm font-semibold text-[#E7EDF3]">{mod.title}</div>
+                <p className="text-xs text-[#8D9BA8] leading-relaxed">{mod.summary}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Scientific Audit Callout */}
+      <section className="py-10 bg-[#0D141C]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-lg border border-[#263545] bg-[#17212C] p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div className="space-y-1.5 max-w-3xl">
+              <div className="text-xs font-mono text-[#4CA6A2] uppercase tracking-wider">
+                Audited Evaluation Protocol
+              </div>
+              <h2 className="text-lg font-semibold text-[#E7EDF3]">
+                Validation (1998–2021) &amp; Held-Out FINAL_TEST (1998–2019)
+              </h2>
+              <p className="text-xs text-[#8D9BA8] leading-relaxed">
+                All comparisons enforce strict Task A (lag-free multi-modal estimation) vs. Task B
+                (lagged best-track nowcasting) separation with paired storm-cluster bootstrap
+                confidence intervals (N = 2,000), explicit sample counts, and honest negative
+                findings.
+              </p>
+            </div>
+            <Link
+              href="/research/"
+              className="shrink-0 px-4 py-2.5 rounded-lg bg-[#0D141C] hover:bg-[#1D2936] text-[#E7EDF3] font-medium text-xs border border-[#263545] hover:border-[#4CA6A2] transition-colors"
+            >
+              Inspect Research Tables
+            </Link>
           </div>
         </div>
       </section>
     </div>
   );
 }
-

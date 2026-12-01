@@ -1,22 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import {
-  Cpu,
-  Layers,
-  Network,
-  Clock,
-  Activity,
-  Download,
-  ExternalLink,
-  ChevronRight,
-  Maximize2,
-  Minimize2,
-  Eye,
-  CheckCircle2,
-  FileText,
-} from "lucide-react";
+import { Download, Maximize2, Minimize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PipelineStage {
@@ -39,14 +24,15 @@ const PIPELINE_STAGES: PipelineStage[] = [
     category: "2D Spatial Feature Extraction",
     inputShape: "(B, T, C_m, 64, 64) [Radar: 16×32×32]",
     outputShape: "(B, T, d_model, H', W')",
-    parameters: "~1.12M params (across 5 stems)",
-    summary: "Five independent convolutional stems ingesting storm-centered 64×64 tensors resampled from native TC-PRIMED swaths (and 16×32×32 3D radar CAPPI volumes).",
+    parameters: "~1.12M params (5 stems)",
+    summary:
+      "Five independent convolutional stems ingesting storm-centered 64×64 tensors resampled from native TC-PRIMED swaths (and 16×32×32 3D radar CAPPI volumes).",
     mechanics: [
-      "IR Encoder: 1 channel (10.8 µm brightness temp) -> Conv7x7 stem -> 3 Residual stages with GELU.",
-      "PMW Encoder: 4 channels (19H, 19V, 37H, 89V GHz) -> Dual-band multi-scale feature extractor.",
-      "GPROF Encoder: 4 channels (Rain rate, total precipitable water, liquid/ice paths).",
-      "Radar Encoder: 1 channel (Ku 3D CAPPI composite) -> Mask-aware conv stem with zero-preservation.",
-      "Env Encoder: 6 channels (ERA5 shear vector, SST, 700 hPa RH, 200 hPa divergence).",
+      "IR Encoder: 1 channel (10.8 µm brightness temperature) through Conv7×7 stem and residual blocks with GELU.",
+      "PMW Encoder: 4 channels (19H, 19V, 37H, 89V GHz) extracting inner-core convective scattering features.",
+      "GPROF Encoder: 4 channels (surface rain rate, convective precipitation, liquid and ice water paths).",
+      "Radar Encoder: 1 channel (Ku 3D CAPPI volumetric reflectivity) with mask-aware zero preservation.",
+      "Env Encoder: 6 channels (ERA5 deep-layer shear, SST, 700 hPa RH, 200 hPa divergence, MSLP).",
     ],
   },
   {
@@ -57,12 +43,13 @@ const PIPELINE_STAGES: PipelineStage[] = [
     inputShape: "(B, T, d_model, H', W')",
     outputShape: "(B, T, 16, d_model)",
     parameters: "~66K params",
-    summary: "Maps Cartesian feature maps into 16 storm-centered physical polar sectors matching cyclone atmospheric dynamics.",
+    summary:
+      "Maps Cartesian feature grids into 16 storm-centered physical polar sectors aligned with cyclone vortex geometry.",
     mechanics: [
-      "Discretizes cyclone vortex into 4 concentric radial rings: [0–50 km] eye, [50–150 km] eyewall, [150–300 km] inner rainbands, [300–500 km] outer circulation.",
-      "Subdivides each radial ring into 4 azimuthal quadrants: Northeast (NE), Southeast (SE), Southwest (SW), Northwest (NW).",
-      "Computes valid area-weighted pooling: sectors with < 5% valid sensor coverage are masked out.",
-      "Projects each sector feature map into a unified d_model = 128 dimensional representation.",
+      "4 concentric radial rings: [0–50 km] eye, [50–150 km] eyewall, [150–300 km] inner rainbands, [300–500 km] outer circulation.",
+      "4 azimuthal quadrants per ring: Northeast (NE), Southeast (SE), Southwest (SW), Northwest (NW).",
+      "Valid area-weighted pooling masks out sectors with < 5% valid sensor swath coverage.",
+      "Projects each sector representation into a unified d_model = 128 embedding.",
     ],
   },
   {
@@ -73,12 +60,13 @@ const PIPELINE_STAGES: PipelineStage[] = [
     inputShape: "(B, T, 80, d_model)",
     outputShape: "(B, T, 80, d_model)",
     parameters: "~395K params (2 layers, 4 heads)",
-    summary: "Cross-attends across all 5 modalities (80 tokens total) with hard masking for missing sensors and partial swaths.",
+    summary:
+      "Cross-attends across all 5 modalities (80 tokens total) with hard binary masking for missing sensors and partial swaths.",
     mechanics: [
-      "Constructs 80 tokens per time frame: 5 modalities x 16 polar sectors.",
-      "Injects learnable modality type embeddings + polar coordinate positional encodings.",
-      "Applies mask-aware scaled dot-product attention: absent sensors (e.g. Ku radar missing in 93% of overpasses) are strictly zeroed out.",
-      "Stochastic Depth (DropPath) and modality dropout during training enforce cross-sensor resilience.",
+      "Constructs 80 tokens per time frame: 5 modalities × 16 polar sectors.",
+      "Injects learnable modality embeddings and polar geometric positional encodings.",
+      "Mask-aware scaled dot-product attention prevents absent sensors (e.g., Ku radar absent in ~93% of fixes) from leaking spurious activations.",
+      "Stochastic depth and modality dropout during training regularize cross-sensor dependencies.",
     ],
   },
   {
@@ -87,14 +75,15 @@ const PIPELINE_STAGES: PipelineStage[] = [
     stageNumber: "04",
     category: "Topological Vortex Message Passing",
     inputShape: "(B, T, 16, d_model)",
-    outputShape: "(B, T, d_model) (readout)",
+    outputShape: "(B, T, d_model)",
     parameters: "~420K params (2 MPNN layers)",
-    summary: "Simulates cyclonic vortex circulation via edge-conditioned graph attention over 16 polar nodes connected by 8D physical edges.",
+    summary:
+      "Propagates vortex structural context across 16 polar nodes connected by 8D geometric and cyclonic edge attributes.",
     mechanics: [
-      "Spatial Node Aggregator: projects 80 fused multimodal tokens into 16 unified polar graph nodes via MLP.",
-      "Graph Edges: 8-dimensional geometric edge attributes encoding radial separation (dr), azimuthal angle (dtheta), Coriolis parameter (f), and cyclonic tangential alignment.",
-      "Edge-Conditioned Message Passing: nodes communicate along the physical cyclonic tangential wind vector.",
-      "Global Readout: multi-head attention pooling aggregates 16 nodes into a single comprehensive spatial representation per overpass.",
+      "Aggregates 80 fused modality tokens into 16 unified polar graph nodes.",
+      "8-dimensional edge attributes encode radial offset (dr), azimuthal angle (dtheta), Coriolis parameter (f), and tangential alignment.",
+      "Edge-conditioned message passing couples eye, eyewall, rainband, and outer-core nodes.",
+      "Attention readout pools the 16 spatial nodes into one state vector per overpass.",
     ],
   },
   {
@@ -102,15 +91,16 @@ const PIPELINE_STAGES: PipelineStage[] = [
     name: "Continuous-Time Causal Transformer",
     stageNumber: "05",
     category: "Causal History & Trend Modeling",
-    inputShape: "(B, T <= 4, d_model)",
+    inputShape: "(B, T ≤ 4, d_model)",
     outputShape: "(B, d_model)",
     parameters: "~395K params (2 layers, 4 heads)",
-    summary: "Models temporal vortex evolution over up to 4 historical overpasses spanning <= 72 hours using continuous-time elapsed intervals.",
+    summary:
+      "Models temporal evolution across up to 4 historical overpasses spanning ≤ 72 hours using continuous-time elapsed intervals.",
     mechanics: [
-      "Handles irregular satellite revisit intervals (1 to 24 hours between fixes) via continuous-time rotary/relative positional encodings based on dt in hours.",
-      "Strictly causal lower-triangular attention mask guarantees zero future information leakage.",
-      "Aggregates multi-day vortex structural trends, core convective bursts, and environmental shear trajectories.",
-      "Extracts the final contextualized state vector for multi-task prediction.",
+      "Handles irregular satellite revisit times (1–24 hours) via continuous-time relative encodings from elapsed dt in hours.",
+      "Lower-triangular causal mask enforces zero future information leakage.",
+      "Captures multi-overpass convective bursts, structural symmetrization, and shear trends.",
+      "Single-seed ablation confirms temporal attention is the most critical architectural module (+1.08 loss penalty when removed).",
     ],
   },
   {
@@ -119,16 +109,17 @@ const PIPELINE_STAGES: PipelineStage[] = [
     stageNumber: "06",
     category: "Multi-Task Specialized MLPs",
     inputShape: "(B, d_model)",
-    outputShape: "6 Task Outputs (Continuous & Discrete)",
+    outputShape: "6 Task Outputs",
     parameters: "~580K params",
-    summary: "Simultaneously outputs 6 physical and diagnostic predictions in a single forward pass without task interference.",
+    summary:
+      "Simultaneously outputs 6 physical, categorical, and kinematic predictions in one forward pass.",
     mechanics: [
-      "Head 1 (Current Wind): 2-layer MLP -> Vmax (kt) [Smooth L1 Loss].",
-      "Head 2 (Current Pressure): 2-layer MLP -> Pmin (hPa) [Smooth L1 Loss].",
-      "Head 3 (Development Stage): Linear classifier -> 10-class stage logits [Cross-Entropy Loss].",
-      "Head 4 (Intensity Change dV): Multi-horizon MLP -> 4 values (+6, +12, +18, +24h) [Smooth L1 Loss].",
-      "Head 5 (Rapid Intensification): 2-layer MLP -> RI probability logit (+24h dV >= 30 kt) [BCE Loss with pos_weight=18.10].",
-      "Head 6 (Track Displacement): Multi-horizon MLP -> 4 x (dx, dy) tangent-plane km displacements [Huber Loss].",
+      "Head 1 (Current Wind): 2-layer MLP → Vmax (kt) [Smooth L1 Loss].",
+      "Head 2 (Current Pressure): 2-layer MLP → Pmin (hPa) at +0h [Smooth L1 Loss].",
+      "Head 3 (Development Stage): Linear classifier → 5-class WMO stage logits (TD, TS, HU/TY, EX, DB/LO/WV) [Cross-Entropy].",
+      "Head 4 (Intensity Change ΔV): Multi-horizon MLP → +6h, +12h, +18h, +24h kt offsets [Smooth L1 Loss].",
+      "Head 5 (Rapid Intensification): 2-layer MLP → uncalibrated +24h RI score (ΔV ≥ 30 kt) [BCE pos_weight=18.10].",
+      "Head 6 (Track Displacement): Multi-horizon MLP → 4 × (dx, dy) km tangent-plane offsets [Huber Loss].",
     ],
   },
 ];
@@ -137,166 +128,195 @@ export default function ArchitecturePage() {
   const [activeStageId, setActiveStageId] = useState<string>("encoders");
   const [isDiagramExpanded, setIsDiagramExpanded] = useState<boolean>(false);
 
-  const activeStage = PIPELINE_STAGES.find((s) => s.id === activeStageId) || PIPELINE_STAGES[0];
+  const activeStage =
+    PIPELINE_STAGES.find((s) => s.id === activeStageId) || PIPELINE_STAGES[0];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 flex flex-col space-y-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 flex flex-col space-y-6">
+      {/* Compact Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#263545] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-1">
-            <Cpu className="w-4 h-4" />
-            <span>Neural Architecture Specification</span>
+          <div className="text-xs font-mono text-[#4CA6A2] uppercase tracking-wider mb-1">
+            Neural Architecture Specification
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-[#E7EDF3] tracking-tight">
             Two-Tower Spatiotemporal Architecture
           </h1>
-          <p className="text-sm text-slate-400 mt-1 max-w-3xl">
-            Inspected directly from <code className="text-cyan-300 font-mono">src/models/tc_graphformer.py</code>. Explores the 2.98M parameter pipeline from raw multi-sensor swaths through polar graph convolutions and causal temporal Transformers to 6 prediction heads.
+          <p className="text-xs sm:text-sm text-[#8D9BA8] mt-1 max-w-3xl">
+            Verified directly from{" "}
+            <code className="text-[#E7EDF3] font-mono">src/models/tc_graphformer.py</code> ·{" "}
+            <span className="font-mono text-[#E7EDF3]">2,977,797 Parameters</span> · S24 Recipe (lr=3e-4, wd=1e-4, cosine T_max=24).
           </p>
         </div>
 
-        {/* Action Button: Download Vector Architecture PDF */}
         <a
           href="/images/tc_graphformer_architecture.pdf"
           download="tc_graphformer_architecture.pdf"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs border border-slate-700 transition-colors shadow-sm self-start md:self-auto"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#17212C] hover:bg-[#1D2936] text-[#E7EDF3] font-medium text-xs border border-[#263545] hover:border-[#4CA6A2] transition-colors self-start md:self-auto whitespace-nowrap"
         >
-          <Download className="w-4 h-4 text-cyan-400" />
-          <span>Download Publication PDF (Vector)</span>
+          <Download className="w-3.5 h-3.5 text-[#4CA6A2]" />
+          <span>Download Vector PDF</span>
         </a>
       </div>
 
-      {/* Main Diagram Viewer Card */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 overflow-hidden shadow-2xl">
-        <div className="p-4 border-b border-slate-800/80 bg-slate-950/80 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="text-xs font-semibold text-slate-200">
-              Complete End-to-End Computational Graph
-            </span>
-            <span className="text-slate-500 text-xs">|</span>
-            <span className="text-xs font-mono text-cyan-400">2,977,797 Parameters</span>
-          </div>
-
-          <button
-            onClick={() => setIsDiagramExpanded(!isDiagramExpanded)}
-            className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
-          >
-            {isDiagramExpanded ? (
-              <>
-                <Minimize2 className="w-3.5 h-3.5" />
-                <span>Collapse Diagram</span>
-              </>
-            ) : (
-              <>
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span>Expand Fullscreen</span>
-              </>
-            )}
-          </button>
-        </div>
-
+      {/* Main Split Workspace: Left = Natural-Aspect Portrait Schematic, Right = Stage & Tensor Inspector */}
+      <div
+        className={cn(
+          "grid gap-6 items-start",
+          isDiagramExpanded ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"
+        )}
+      >
+        {/* Architecture Schematic Panel */}
         <div
           className={cn(
-            "relative w-full bg-slate-950 flex items-center justify-center p-6 overflow-auto transition-all duration-300",
-            isDiagramExpanded ? "min-h-[920px]" : "min-h-[540px]"
+            "rounded-lg border border-[#263545] bg-[#17212C] overflow-hidden",
+            isDiagramExpanded ? "col-span-1" : "lg:col-span-5"
           )}
         >
-          <div className="bg-white/95 rounded-xl p-3 shadow-2xl border border-slate-700/60 max-w-5xl w-full flex items-center justify-center">
-            <img
-              src="/images/tc_graphformer_architecture.png"
-              alt="TC-GraphFormer Two-Tower Multi-Modal Architecture Diagram"
-              className={cn(
-                "w-full h-auto object-contain rounded",
-                isDiagramExpanded ? "max-h-[1400px]" : "max-h-[560px]"
+          <div className="px-4 py-2.5 border-b border-[#263545] bg-[#131D27] flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#E7EDF3]">
+              End-to-End Computational Graph
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsDiagramExpanded(!isDiagramExpanded)}
+              className="inline-flex items-center gap-1.5 text-xs text-[#8D9BA8] hover:text-[#E7EDF3] transition-colors"
+            >
+              {isDiagramExpanded ? (
+                <>
+                  <Minimize2 className="w-3.5 h-3.5" />
+                  <span>Compact View</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>Expand Full Width</span>
+                </>
               )}
-            />
+            </button>
           </div>
-        </div>
 
-        <div className="p-4 border-t border-slate-800 bg-slate-950/60 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-          <span>Source: Verified publication schematic derived from inspected PyTorch model definition.</span>
-          <span className="font-mono text-slate-500">S24 Recipe: lr=3e-4, wd=1e-4, cosine T_max=24, fp16</span>
-        </div>
-      </div>
-
-      {/* Pipeline Stepper & Tensor Shape Inspector */}
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-xl font-bold text-white">Pipeline Stage & Tensor Dimension Inspector</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Select a computational stage below to inspect mathematical formulations, tensor dimensions, and parameter allocations.
-          </p>
-        </div>
-
-        {/* Stage Selector Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          {PIPELINE_STAGES.map((stage) => {
-            const isActive = stage.id === activeStageId;
-            return (
-              <button
-                key={stage.id}
-                onClick={() => setActiveStageId(stage.id)}
+          <div className="bg-[#0D141C] p-3 flex items-center justify-center overflow-auto">
+            <div
+              className={cn(
+                "bg-[#F3F6F9] rounded border border-[#263545] p-2 flex items-center justify-center",
+                isDiagramExpanded ? "max-w-4xl w-full" : "w-full max-w-[440px]"
+              )}
+            >
+              <img
+                src="/images/tc_graphformer_architecture.png"
+                alt="TC-GraphFormer Two-Tower Multi-Modal Architecture Diagram"
                 className={cn(
-                  "p-3 rounded-xl border text-left transition-all",
-                  isActive
-                    ? "bg-slate-900 border-cyan-500 shadow-md shadow-cyan-500/10 text-white"
-                    : "bg-slate-950/60 border-slate-800 text-slate-400 hover:bg-slate-900 hover:text-slate-200"
+                  "w-full h-auto object-contain",
+                  isDiagramExpanded ? "max-h-[1400px]" : "max-h-[700px]"
                 )}
-              >
-                <div className="text-[10px] font-mono text-cyan-400 font-bold">
-                  STAGE {stage.stageNumber}
-                </div>
-                <div className="text-xs font-bold mt-1 truncate">{stage.name}</div>
-                <div className="text-[10px] font-mono text-slate-500 mt-0.5 truncate">{stage.inputShape}</div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Detailed Stage Deep-Dive Card */}
-        <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-            <div>
-              <div className="text-xs font-mono text-cyan-400 font-semibold uppercase">
-                Stage {activeStage.stageNumber} • {activeStage.category}
-              </div>
-              <h3 className="text-2xl font-bold text-white mt-1">{activeStage.name}</h3>
-              <p className="text-xs text-slate-400 mt-1">{activeStage.summary}</p>
-            </div>
-
-            <div className="flex items-center gap-3 self-start md:self-auto font-mono text-xs">
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-500 block text-[10px]">Parameters</span>
-                <span className="font-semibold text-cyan-400">{activeStage.parameters}</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-500 block text-[10px]">Input Tensor</span>
-                <span className="text-slate-300">{activeStage.inputShape}</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-500 block text-[10px]">Output Tensor</span>
-                <span className="font-semibold text-emerald-400">{activeStage.outputShape}</span>
-              </div>
+              />
             </div>
           </div>
 
-          {/* Detailed Mechanics List */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              Mathematical & Algorithmic Mechanics
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {activeStage.mechanics.map((mech, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed"
+          <div className="px-4 py-2.5 border-t border-[#263545] bg-[#131D27] text-[11px] text-[#8D9BA8] flex items-center justify-between gap-2">
+            <span>Publication schematic matching inspected PyTorch modules.</span>
+            <span className="font-mono text-[#E7EDF3] shrink-0">2,977,797 params</span>
+          </div>
+        </div>
+
+        {/* Interactive Stage & Tensor Dimension Inspector */}
+        <div
+          className={cn(
+            "space-y-4",
+            isDiagramExpanded ? "col-span-1" : "lg:col-span-7"
+          )}
+        >
+          <div>
+            <h2 className="text-base font-semibold text-[#E7EDF3]">
+              Pipeline Stage &amp; Tensor Dimension Inspector
+            </h2>
+            <p className="text-xs text-[#8D9BA8] mt-0.5">
+              Select any stage to inspect tensor dimensions, parameter budgets, and mathematical
+              operations.
+            </p>
+          </div>
+
+          {/* Stage Selector Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {PIPELINE_STAGES.map((stage) => {
+              const isActive = stage.id === activeStageId;
+              return (
+                <button
+                  type="button"
+                  key={stage.id}
+                  onClick={() => setActiveStageId(stage.id)}
+                  className={cn(
+                    "p-3 rounded-lg border text-left transition-colors",
+                    isActive
+                      ? "bg-[#17212C] border-[#4CA6A2] text-[#E7EDF3]"
+                      : "bg-[#131D27] border-[#263545] text-[#8D9BA8] hover:bg-[#17212C] hover:text-[#E7EDF3]"
+                  )}
                 >
-                  <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                  <span>{mech}</span>
+                  <div className="text-[10px] font-mono text-[#4CA6A2] font-semibold">
+                    STAGE {stage.stageNumber}
+                  </div>
+                  <div className="text-xs font-semibold mt-0.5 truncate text-[#E7EDF3]">
+                    {stage.name}
+                  </div>
+                  <div className="text-[10px] font-mono text-[#8D9BA8] mt-0.5 truncate">
+                    {stage.inputShape}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Stage Specification Card */}
+          <div className="p-5 rounded-lg bg-[#17212C] border border-[#263545] space-y-5">
+            <div className="border-b border-[#263545] pb-4 space-y-3">
+              <div>
+                <div className="text-[11px] font-mono text-[#4CA6A2] uppercase">
+                  Stage {activeStage.stageNumber} · {activeStage.category}
                 </div>
-              ))}
+                <h3 className="text-xl font-semibold text-[#E7EDF3] mt-0.5">
+                  {activeStage.name}
+                </h3>
+                <p className="text-xs text-[#8D9BA8] mt-1 leading-relaxed">
+                  {activeStage.summary}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono text-xs">
+                <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                  <span className="text-[#8D9BA8] block text-[10px]">Parameters</span>
+                  <span className="font-semibold text-[#4CA6A2]">{activeStage.parameters}</span>
+                </div>
+                <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                  <span className="text-[#8D9BA8] block text-[10px]">Input Tensor</span>
+                  <span className="text-[#E7EDF3] break-all">{activeStage.inputShape}</span>
+                </div>
+                <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                  <span className="text-[#8D9BA8] block text-[10px]">Output Tensor</span>
+                  <span className="font-semibold text-[#6EA8CE] break-all">
+                    {activeStage.outputShape}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <h4 className="text-[11px] font-mono text-[#8D9BA8] uppercase tracking-wider">
+                Algorithmic &amp; Physical Mechanics
+              </h4>
+              <ul className="space-y-2">
+                {activeStage.mechanics.map((mech, idx) => (
+                  <li
+                    key={idx}
+                    className="p-3 rounded bg-[#0D141C] border border-[#263545] text-xs text-[#B8C5D1] leading-relaxed flex items-start gap-2.5"
+                  >
+                    <span className="font-mono text-[10px] text-[#4CA6A2] mt-0.5 shrink-0">
+                      0{idx + 1}
+                    </span>
+                    <span>{mech}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
@@ -304,4 +324,3 @@ export default function ArchitecturePage() {
     </div>
   );
 }
-

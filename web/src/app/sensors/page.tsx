@@ -3,18 +3,7 @@
 import React, { useEffect, useState, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  Layers,
-  ShieldAlert,
-  Columns2,
-  Maximize2,
-  CheckCircle2,
-  XCircle,
-  Activity,
-  ArrowRight,
-  Clock,
-  Info,
-} from "lucide-react";
+import { Columns2, Maximize2, ArrowRight } from "lucide-react";
 import { cn, formatUtcIso } from "@/lib/utils";
 
 interface ModalitySpec {
@@ -223,43 +212,38 @@ function SensorExplorerContent() {
     data: CaseModalityData | null,
     panelLabel?: string
   ) => (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 overflow-hidden shadow-xl flex flex-col">
-      <div className="px-4 py-3 border-b border-slate-800 bg-slate-950/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div className="rounded-lg border border-[#263545] bg-[#17212C] overflow-hidden flex flex-col">
+      <div className="px-4 py-2.5 border-b border-[#263545] bg-[#131D27] flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
           {panelLabel && (
-            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">
+            <span className="px-1.5 py-0.5 rounded bg-[#0D141C] border border-[#263545] text-[#8D9BA8] font-mono text-[10px]">
               {panelLabel}
             </span>
           )}
-          <span className="font-bold text-white">{spec.name}</span>
+          <span className="font-semibold text-[#E7EDF3]">{spec.name}</span>
         </div>
         {data?.available ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Observed ({data.valid_coverage_pct}% box coverage)</span>
+          <span className="text-[11px] font-mono text-[#4CA6A2] tabular-nums">
+            Observed ({data.valid_coverage_pct}% box coverage)
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] font-mono text-amber-400">
-            <XCircle className="w-3.5 h-3.5" />
-            <span>Not observed</span>
-          </span>
+          <span className="text-[11px] font-mono text-[#D99B4E]">Not observed</span>
         )}
       </div>
 
-      <div className="relative w-full min-h-[340px] sm:min-h-[380px] bg-slate-950 flex items-center justify-center p-3">
+      <div className="relative w-full min-h-[320px] sm:min-h-[360px] bg-[#0B1118] flex items-center justify-center p-3">
         {data?.available && data.image_url ? (
           <img
             src={data.image_url}
             alt={`${spec.name} calibrated observation for ${activeStorm?.storm_name} (${activeObs?.timestamp_utc})`}
-            className="max-h-[400px] w-auto object-contain rounded-lg"
+            className="max-h-[390px] w-auto object-contain rounded"
           />
         ) : (
-          <div className="max-w-md text-center p-6 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-            <XCircle className="w-8 h-8 text-amber-400 mx-auto" />
-            <div className="text-sm font-bold text-white">
+          <div className="max-w-md text-center p-5 rounded-lg bg-[#17212C] border border-[#263545] space-y-2">
+            <div className="text-sm font-semibold text-[#D99B4E]">
               {spec.shortLabel}: Not observed
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#8D9BA8] leading-relaxed">
               {data?.reason ||
                 "This sensor did not observe the cyclone during the selected overpass. Missing swaths are represented with binary zero-masks in TC-GraphFormer and are never fabricated."}
             </p>
@@ -268,33 +252,34 @@ function SensorExplorerContent() {
       </div>
 
       {/* Physical Provenance & Colorbar Metadata Footer */}
-      <div className="p-4 border-t border-slate-800 bg-slate-950/60 text-[11px] text-slate-400 space-y-1.5">
+      <div className="px-4 py-3 border-t border-[#263545] bg-[#131D27] text-[11px] text-[#8D9BA8] space-y-1">
         {data?.available ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>
-                <strong className="text-slate-200">Variable:</strong>{" "}
-                <code className="text-cyan-300">{data.variable}</code> ({data.units})
+                <strong className="text-[#E7EDF3] font-medium">Variable:</strong>{" "}
+                <code className="text-[#6EA8CE] font-mono">{data.variable}</code> ({data.units})
               </span>
-              <span className="font-mono text-slate-300">
+              <span className="font-mono text-[#E7EDF3] tabular-nums">
                 Range: {data.value_min} – {data.value_max}
                 {data.mean_sst_c !== undefined && data.mean_sst_c !== null
-                  ? ` • Mean SST ${data.mean_sst_c}°C`
+                  ? ` · Mean SST ${data.mean_sst_c}°C`
                   : ""}
               </span>
             </div>
             <div>
-              <strong className="text-slate-200">Extent &amp; Mask:</strong>{" "}
-              {data.spatial_extent} • <strong className="text-slate-200">Colormap:</strong>{" "}
+              <strong className="text-[#E7EDF3] font-medium">Extent &amp; Mask:</strong>{" "}
+              {data.spatial_extent} ·{" "}
+              <strong className="text-[#E7EDF3] font-medium">Colormap:</strong>{" "}
               {data.colormap_label}
             </div>
-            <div className="font-mono text-[10px] text-slate-500 truncate">
+            <div className="font-mono text-[10px] text-[#8D9BA8] truncate">
               NetCDF Provenance: {data.provenance}
             </div>
           </>
         ) : (
           <div>
-            <strong className="text-slate-200">Missing-Data Policy:</strong> Unobserved
+            <strong className="text-[#E7EDF3] font-medium">Missing-Data Policy:</strong> Unobserved
             modalities receive an explicit zero validity mask token inside TC-GraphFormer.
           </div>
         )}
@@ -303,51 +288,42 @@ function SensorExplorerContent() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 flex flex-col space-y-7">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-1">
-          <Layers className="w-4 h-4" />
-          <span>Case-Specific Multi-Sensor Observation Explorer</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 flex flex-col space-y-5">
+      {/* Compact Header */}
+      <div className="border-b border-[#263545] pb-4">
+        <div className="text-xs font-mono text-[#4CA6A2] uppercase tracking-wider mb-1">
+          Case-Specific Multi-Sensor Observation Explorer
         </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#E7EDF3] tracking-tight">
           Satellite &amp; Environmental Sensor Modalities
         </h1>
-        <p className="text-sm text-slate-400 mt-1 max-w-3xl">
-          Inspect genuine calibrated physical satellite swaths and ERA5 synoptic fields exported directly from local processed NOAA TC-PRIMED NetCDF-4 validation containers — with real swath masks and honest missing-radar handling.
+        <p className="text-xs sm:text-sm text-[#8D9BA8] mt-1 max-w-3xl">
+          Calibrated physical observations (K, mm/hr, dBZ, kg/m², hPa) rendered directly from
+          processed NOAA TC-PRIMED NetCDF-4 validation containers — preserving out-of-swath hatched
+          masks and explicit &ldquo;Not observed&rdquo; radar states.
         </p>
       </div>
 
-      {/* Honest Physical Provenance Notice */}
-      <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 flex items-start gap-3 text-xs text-slate-300">
-        <ShieldAlert className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
-        <div>
-          <strong className="text-white">Strict Physical Realism &amp; Calibrated Units:</strong>{" "}
-          These plots render calibrated physical observations (Kelvin, mm/hr, dBZ, kg/m², hPa) directly from processed NetCDF-4 storm containers — NOT normalized neural-network tensors or generic EDA figures. Hatched regions mark genuinely unmeasured / out-of-swath pixels, and spaceborne Ku-band radar displays <strong>&ldquo;Not observed&rdquo;</strong> whenever absent.
-        </div>
-      </div>
-
       {loading ? (
-        <div className="py-16 text-center text-slate-400 text-sm">
+        <div className="py-16 text-center text-[#8D9BA8] text-sm">
           Loading case-specific multi-sensor observation index...
         </div>
       ) : !caseIndex || !activeStorm || !activeObs ? (
-        <div className="p-6 rounded-xl bg-amber-950/30 border border-amber-900/50 text-amber-300 text-sm">
+        <div className="p-5 rounded-lg bg-[#17212C] border border-[#D99B4E]/50 text-[#D99B4E] text-sm">
           Case-specific sensor imagery index not found. Run{" "}
           <code>python scripts/export_case_sensor_imagery.py</code> to generate calibrated assets.
         </div>
       ) : (
         <>
-          {/* Storm & Observation-Time Selector Bar */}
-          <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
-              {/* Curated Storm Selector (4 cols) */}
+          {/* Compact Control Toolbar */}
+          <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] space-y-3">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
               <div className="lg:col-span-4">
                 <label
                   htmlFor="sensor-storm-select"
-                  className="block text-xs font-medium text-slate-400 mb-1"
+                  className="block text-[11px] font-mono text-[#8D9BA8] mb-1"
                 >
-                  Select Curated Validation Storm ({caseIndex.storms.length} storms exported)
+                  Validation Storm ({caseIndex.storms.length} curated cases)
                 </label>
                 <select
                   id="sensor-storm-select"
@@ -356,50 +332,52 @@ function SensorExplorerContent() {
                     setSelectedStormId(e.target.value);
                     setSelectedObsIdx(0);
                   }}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-cyan-500 font-medium"
+                  className="w-full px-3 py-2 bg-[#0D141C] border border-[#263545] rounded-md text-xs text-[#E7EDF3] focus:outline-none focus:border-[#4CA6A2] font-medium"
                 >
                   {caseIndex.storms.map((st) => (
                     <option key={st.storm_id} value={st.storm_id}>
-                      {st.storm_name} ({st.storm_id}) — {st.season} {st.basin} ({st.availability_summary.radar_count} radar fixes)
+                      {st.storm_name} ({st.storm_id}) — {st.season} {st.basin} (
+                      {st.availability_summary.radar_count} radar fixes)
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Observation Time Selector (5 cols) */}
               <div className="lg:col-span-5">
                 <label
                   htmlFor="sensor-obs-select"
-                  className="block text-xs font-medium text-slate-400 mb-1"
+                  className="block text-[11px] font-mono text-[#8D9BA8] mb-1"
                 >
-                  Verified Overpass Timestamp ({activeStorm.observations.length} curated fixes)
+                  Verified Overpass Timestamp ({activeStorm.observations.length} fixes)
                 </label>
                 <select
                   id="sensor-obs-select"
                   value={selectedObsIdx}
                   onChange={(e) => setSelectedObsIdx(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                  className="w-full px-3 py-2 bg-[#0D141C] border border-[#263545] rounded-md text-xs font-mono text-[#E7EDF3] focus:outline-none focus:border-[#4CA6A2]"
                 >
                   {activeStorm.observations.map((obs, idx) => {
                     const hasRad = obs.modalities?.radar?.available;
                     return (
                       <option key={obs.sample_id} value={idx}>
-                        [{idx + 1}] {formatUtcIso(obs.timestamp_utc)} | {obs.instrument} ({obs.platform}) | Vmax: {obs.vmax_kt ?? "N/A"} kt | {hasRad ? "Radar: YES" : "Radar: Not observed"}
+                        [{idx + 1}] {formatUtcIso(obs.timestamp_utc)} | {obs.instrument} (
+                        {obs.platform}) | Vmax: {obs.vmax_kt ?? "N/A"} kt |{" "}
+                        {hasRad ? "Radar: YES" : "Radar: Not observed"}
                       </option>
                     );
                   })}
                 </select>
               </div>
 
-              {/* View Mode & Forecast Jump (3 cols) */}
-              <div className="lg:col-span-3 flex flex-wrap items-center justify-end gap-2">
+              <div className="lg:col-span-3 flex flex-wrap items-center lg:justify-end gap-2">
                 <button
+                  type="button"
                   onClick={() => setCompareMode((v) => !v)}
                   className={cn(
-                    "px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors",
+                    "px-3 py-2 rounded-md border text-xs font-medium inline-flex items-center gap-1.5 transition-colors",
                     compareMode
-                      ? "bg-cyan-500 text-slate-950 border-cyan-400"
-                      : "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700"
+                      ? "bg-[#4CA6A2] text-[#0D141C] border-[#4CA6A2] font-semibold"
+                      : "bg-[#0D141C] hover:bg-[#1D2936] text-[#E7EDF3] border-[#263545]"
                   )}
                 >
                   {compareMode ? (
@@ -409,7 +387,7 @@ function SensorExplorerContent() {
                     </>
                   ) : (
                     <>
-                      <Columns2 className="w-3.5 h-3.5 text-cyan-400" />
+                      <Columns2 className="w-3.5 h-3.5 text-[#4CA6A2]" />
                       <span>Side-by-Side</span>
                     </>
                   )}
@@ -417,9 +395,8 @@ function SensorExplorerContent() {
 
                 <Link
                   href={`/forecast/?storm=${activeStorm.storm_id}&sample=${activeObs.sample_id}`}
-                  className="px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300 text-xs font-medium inline-flex items-center gap-1"
+                  className="px-3 py-2 rounded-md bg-[#0D141C] hover:bg-[#1D2936] border border-[#263545] hover:border-[#4CA6A2] text-[#4CA6A2] text-xs font-medium inline-flex items-center gap-1"
                 >
-                  <Activity className="w-3.5 h-3.5" />
                   <span>Forecast</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
@@ -427,89 +404,84 @@ function SensorExplorerContent() {
             </div>
 
             {/* Selected Overpass Context Strip */}
-            <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="inline-flex items-center gap-1 text-slate-200 font-mono">
-                  <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                  {formatUtcIso(activeObs.timestamp_utc)}
-                </span>
-                <span>•</span>
+            <div className="pt-2.5 border-t border-[#263545] flex flex-wrap items-center justify-between gap-2 text-xs text-[#8D9BA8]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums">
+                <span className="text-[#E7EDF3]">{formatUtcIso(activeObs.timestamp_utc)}</span>
+                <span>·</span>
                 <span>
-                  Sensor: <strong className="text-slate-200">{activeObs.instrument}</strong> ({activeObs.platform})
+                  {activeObs.instrument} ({activeObs.platform})
                 </span>
-                <span>•</span>
+                <span>·</span>
                 <span>
-                  Observed Vmax:{" "}
-                  <strong className="text-cyan-300 font-mono">
-                    {activeObs.vmax_kt !== null ? `${activeObs.vmax_kt} kt` : "Not available"}
+                  Vmax:{" "}
+                  <strong className="text-[#E7EDF3]">
+                    {activeObs.vmax_kt !== null ? `${activeObs.vmax_kt} kt` : "N/A"}
                   </strong>
                 </span>
-                <span>•</span>
+                <span>·</span>
                 <span>
                   Pmin:{" "}
-                  <strong className="text-blue-300 font-mono">
-                    {activeObs.pmin_hpa !== null ? `${activeObs.pmin_hpa} hPa` : "Not available"}
+                  <strong className="text-[#6EA8CE]">
+                    {activeObs.pmin_hpa !== null ? `${activeObs.pmin_hpa} hPa` : "N/A"}
                   </strong>
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-slate-500">
-                {activeObs.sample_id}
-              </span>
+              <span className="text-[11px] font-mono text-[#8D9BA8]">{activeObs.sample_id}</span>
             </div>
           </div>
 
           {/* Modality Selector Tabs */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {MODALITIES.map((mod) => {
               const isActive = mod.id === activeModalityId;
               const isAvail = Boolean(activeObs.modalities?.[mod.id]?.available);
               return (
                 <button
+                  type="button"
                   key={mod.id}
                   onClick={() => setActiveModalityId(mod.id)}
                   className={cn(
-                    "p-3.5 rounded-xl border text-left transition-all",
+                    "p-3 rounded-lg border text-left transition-colors",
                     isActive
-                      ? "bg-slate-900 border-cyan-500 shadow-md shadow-cyan-500/10 text-white"
-                      : "bg-slate-950/60 border-slate-800 text-slate-400 hover:bg-slate-900 hover:text-slate-200"
+                      ? "bg-[#17212C] border-[#4CA6A2] text-[#E7EDF3]"
+                      : "bg-[#131D27] border-[#263545] text-[#8D9BA8] hover:bg-[#17212C] hover:text-[#E7EDF3]"
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11px] font-mono text-cyan-400 uppercase font-semibold">
+                    <span className="text-[11px] font-mono text-[#4CA6A2] uppercase font-semibold">
                       {mod.shortLabel}
                     </span>
                     <span
                       className={cn(
                         "text-[10px] font-mono px-1.5 py-0.5 rounded",
                         isAvail
-                          ? "bg-emerald-950/70 text-emerald-300"
-                          : "bg-slate-900 text-amber-400"
+                          ? "bg-[#0D141C] text-[#4CA6A2] border border-[#263545]"
+                          : "bg-[#0D141C] text-[#D99B4E] border border-[#263545]"
                       )}
                     >
                       {isAvail ? "OBS" : "N/O"}
                     </span>
                   </div>
-                  <div className="text-sm font-bold mt-1 truncate">
+                  <div className="text-xs font-semibold text-[#E7EDF3] mt-1 truncate">
                     {mod.name.split(" ")[0]}
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5 truncate">
-                    {mod.category}
-                  </div>
+                  <div className="text-[11px] text-[#8D9BA8] mt-0.5 truncate">{mod.category}</div>
                 </button>
               );
             })}
           </div>
 
-          {/* Primary Visualization Area: Single Modality OR Side-by-Side Comparison */}
+          {/* Primary Visualization Area */}
           {compareMode ? (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs">
-                <span className="font-semibold text-slate-200">
-                  Side-by-Side Physical Comparison ({activeStorm.storm_name} • {formatUtcIso(activeObs.timestamp_utc)})
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-lg bg-[#17212C] border border-[#263545] text-xs">
+                <span className="font-semibold text-[#E7EDF3]">
+                  Side-by-Side Physical Comparison ({activeStorm.storm_name} ·{" "}
+                  {formatUtcIso(activeObs.timestamp_utc)})
                 </span>
                 <div className="flex items-center gap-2">
-                  <label htmlFor="compare-right-select" className="text-slate-400">
-                    Right Panel Modality:
+                  <label htmlFor="compare-right-select" className="text-[#8D9BA8]">
+                    Right Panel:
                   </label>
                   <select
                     id="compare-right-select"
@@ -517,7 +489,7 @@ function SensorExplorerContent() {
                     onChange={(e) =>
                       setCompareModalityId(e.target.value as ModalitySpec["id"])
                     }
-                    className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 font-mono text-xs"
+                    className="px-2.5 py-1 bg-[#0D141C] border border-[#263545] rounded-md text-[#E7EDF3] font-mono text-xs"
                   >
                     {MODALITIES.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -528,102 +500,82 @@ function SensorExplorerContent() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {renderModalityPanel(activeModSpec, activeModData, "LEFT")}
                 {renderModalityPanel(compareModSpec, compareModData, "RIGHT")}
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-              {/* Left: Calibrated Case-Specific Sensor Imagery (7 cols) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               <div className="lg:col-span-7">
                 {renderModalityPanel(activeModSpec, activeModData)}
               </div>
 
-              {/* Right: Technical Specifications (5 cols) */}
               <div className="lg:col-span-5">
-                <div className="p-6 rounded-xl bg-slate-900/70 border border-slate-800 space-y-4">
-                  <div className="border-b border-slate-800 pb-3">
-                    <div className="text-xs font-mono text-cyan-400 font-semibold">
+                <div className="p-5 rounded-lg bg-[#17212C] border border-[#263545] space-y-3.5">
+                  <div className="border-b border-[#263545] pb-3">
+                    <div className="text-[11px] font-mono text-[#4CA6A2] uppercase">
                       {activeModSpec.category}
                     </div>
-                    <h2 className="text-xl font-bold text-white mt-0.5">
+                    <h2 className="text-lg font-semibold text-[#E7EDF3] mt-0.5">
                       {activeModSpec.name}
                     </h2>
-                    <div className="text-xs text-slate-400 mt-1">
-                      {activeModSpec.instrument}
-                    </div>
+                    <div className="text-xs text-[#8D9BA8] mt-0.5">{activeModSpec.instrument}</div>
                   </div>
 
-                  <div className="space-y-3 text-xs">
-                    <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                      <span className="text-slate-500 block mb-0.5 font-medium">
-                        Physical Quantity &amp; Units
-                      </span>
-                      <span className="font-semibold text-slate-200">
+                  <dl className="space-y-2.5 text-xs">
+                    <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                      <dt className="text-[#8D9BA8] text-[11px]">Physical Quantity &amp; Units</dt>
+                      <dd className="font-medium text-[#E7EDF3] mt-0.5">
                         {activeModSpec.physicalQuantity}
-                      </span>
+                      </dd>
                     </div>
-
-                    <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                      <span className="text-slate-500 block mb-0.5 font-medium">
-                        Spatial Resolution &amp; Extent
-                      </span>
-                      <span className="font-semibold text-slate-200">
+                    <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                      <dt className="text-[#8D9BA8] text-[11px]">Spatial Resolution &amp; Extent</dt>
+                      <dd className="font-medium text-[#E7EDF3] mt-0.5">
                         {activeModSpec.resolution}
-                      </span>
+                      </dd>
                     </div>
-
-                    <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                      <span className="text-slate-500 block mb-0.5 font-medium">
-                        Spectral Channels / Layers
-                      </span>
-                      <span className="font-semibold text-slate-200">
-                        {activeModSpec.channels}
-                      </span>
+                    <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                      <dt className="text-[#8D9BA8] text-[11px]">Spectral Channels / Layers</dt>
+                      <dd className="font-medium text-[#E7EDF3] mt-0.5">{activeModSpec.channels}</dd>
                     </div>
-
-                    <div className="p-3 rounded-lg bg-cyan-950/20 border border-cyan-900/40">
-                      <span className="text-cyan-400 block mb-0.5 font-semibold">
+                    <div className="p-2.5 rounded bg-[#131D27] border border-[#4CA6A2]/40">
+                      <dt className="text-[#4CA6A2] text-[11px] font-medium">
                         Role in TC-GraphFormer
-                      </span>
-                      <p className="text-slate-300 leading-relaxed">
+                      </dt>
+                      <dd className="text-[#B8C5D1] mt-0.5 leading-relaxed">
                         {activeModSpec.keyRole}
-                      </p>
+                      </dd>
                     </div>
-
-                    <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                      <span className="text-slate-400 block mb-0.5 font-medium">
-                        Missing-Data Mask Handling
-                      </span>
-                      <p className="text-slate-400 leading-relaxed">
+                    <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                      <dt className="text-[#8D9BA8] text-[11px]">Missing-Data Mask Handling</dt>
+                      <dd className="text-[#8D9BA8] mt-0.5 leading-relaxed">
                         {activeModSpec.coverageNote}
-                      </p>
+                      </dd>
                     </div>
-                  </div>
+                  </dl>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Sensor Availability Matrix for Selected Storm */}
-          <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-4">
+          {/* Sensor Availability Matrix */}
+          <div className="p-5 rounded-lg bg-[#17212C] border border-[#263545] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-semibold text-[#E7EDF3]">
                   Sensor Availability Matrix — {activeStorm.storm_name} ({activeStorm.storm_id})
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Full-storm modality coverage across all {activeStorm.availability_summary.total_overpasses} verified overpasses, plus per-fix status for curated observation times.
+                <p className="text-xs text-[#8D9BA8] mt-0.5">
+                  Full-storm modality coverage across all{" "}
+                  {activeStorm.availability_summary.total_overpasses} verified overpasses; click
+                  any curated fix below to inspect.
                 </p>
               </div>
-              <span className="text-[11px] font-mono text-slate-500">
-                Click any row to inspect that overpass
-              </span>
             </div>
 
-            {/* Full-storm coverage bars */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
               {(
                 [
                   ["IRWIN", activeStorm.availability_summary.ir_count],
@@ -642,24 +594,21 @@ function SensorExplorerContent() {
                 return (
                   <div
                     key={label}
-                    className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5"
+                    className="p-3 rounded bg-[#0D141C] border border-[#263545] space-y-1.5"
                   >
-                    <div className="flex items-center justify-between font-mono">
-                      <span className="text-slate-300 font-semibold">{label}</span>
-                      <span className={pct < 40 ? "text-amber-400" : "text-cyan-400"}>
+                    <div className="flex items-center justify-between font-mono tabular-nums">
+                      <span className="text-[#E7EDF3] font-medium">{label}</span>
+                      <span className={pct < 40 ? "text-[#D99B4E]" : "text-[#4CA6A2]"}>
                         {pct}%
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-[#1D2936] overflow-hidden">
                       <div
-                        className={cn(
-                          "h-full",
-                          pct < 40 ? "bg-amber-400" : "bg-cyan-400"
-                        )}
+                        className={cn("h-full", pct < 40 ? "bg-[#D99B4E]" : "bg-[#4CA6A2]")}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500">
+                    <div className="text-[10px] font-mono text-[#8D9BA8] tabular-nums">
                       {count} / {activeStorm.availability_summary.total_overpasses} fixes
                     </div>
                   </div>
@@ -667,11 +616,10 @@ function SensorExplorerContent() {
               })}
             </div>
 
-            {/* Curated Overpasses Availability Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="text-slate-500 border-b border-slate-800 font-mono">
+                  <tr className="text-[#8D9BA8] border-b border-[#263545] font-mono">
                     <th className="py-2 pr-3">Overpass UTC</th>
                     <th className="py-2 px-2">Instrument</th>
                     <th className="py-2 px-2 text-right">Vmax</th>
@@ -682,7 +630,7 @@ function SensorExplorerContent() {
                     <th className="py-2 px-2 text-center">ERA5</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/50 font-mono">
+                <tbody className="divide-y divide-[#263545]/60 font-mono tabular-nums">
                   {activeStorm.observations.map((obs, idx) => (
                     <tr
                       key={obs.sample_id}
@@ -690,15 +638,17 @@ function SensorExplorerContent() {
                       className={cn(
                         "cursor-pointer transition-colors",
                         idx === selectedObsIdx
-                          ? "bg-cyan-950/30 text-white"
-                          : "hover:bg-slate-800/40 text-slate-300"
+                          ? "bg-[#4CA6A2]/15 text-[#E7EDF3]"
+                          : "hover:bg-[#1D2936]/60 text-[#B8C5D1]"
                       )}
                     >
-                      <td className="py-2 pr-3">{formatUtcIso(obs.timestamp_utc)}</td>
-                      <td className="py-2 px-2 text-slate-400">
+                      <td className="py-2 pr-3 whitespace-nowrap">
+                        {formatUtcIso(obs.timestamp_utc)}
+                      </td>
+                      <td className="py-2 px-2 text-[#8D9BA8] whitespace-nowrap">
                         {obs.instrument} ({obs.platform})
                       </td>
-                      <td className="py-2 px-2 text-right text-cyan-300">
+                      <td className="py-2 px-2 text-right text-[#E7EDF3]">
                         {obs.vmax_kt !== null ? `${obs.vmax_kt} kt` : "N/A"}
                       </td>
                       {(["irwin", "pmw", "gprof", "radar", "era5"] as const).map((m) => {
@@ -706,9 +656,9 @@ function SensorExplorerContent() {
                         return (
                           <td key={m} className="py-2 px-2 text-center">
                             {ok ? (
-                              <span className="text-emerald-400">✓</span>
+                              <span className="text-[#4CA6A2]">✓</span>
                             ) : (
-                              <span className="text-slate-600">—</span>
+                              <span className="text-[#54667A]">—</span>
                             )}
                           </td>
                         );
@@ -719,12 +669,11 @@ function SensorExplorerContent() {
               </table>
             </div>
 
-            <div className="flex items-start gap-2 text-[11px] text-slate-500 pt-1">
-              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
-              <span>
-                {caseIndex.provenance_note} Exported visual bundle: {caseIndex.total_png_files} PNGs ({(caseIndex.total_size_kb / 1024).toFixed(2)} MB) covering 5 representative VAL storms across Atlantic, Eastern Pacific, and Western Pacific basins.
-              </span>
-            </div>
+            <p className="text-[11px] text-[#8D9BA8] pt-1">
+              {caseIndex.provenance_note} Exported visual bundle: {caseIndex.total_png_files} PNGs (
+              {(caseIndex.total_size_kb / 1024).toFixed(2)} MB) covering 5 representative VAL
+              storms across Atlantic, Eastern Pacific, and Western Pacific basins.
+            </p>
           </div>
         </>
       )}
@@ -736,7 +685,7 @@ export default function SensorExplorerPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-400">
+        <div className="min-h-screen flex items-center justify-center bg-[#0D141C] text-[#8D9BA8]">
           Loading Satellite &amp; Sensor Explorer...
         </div>
       }

@@ -216,16 +216,16 @@ export default function ForecastMap({
       data: mapGeoJson as any,
     });
 
-    // 1. Past observed track (solid slate-cyan line)
+    // 1. Past observed track (solid meteorological blue)
     map.addLayer({
       id: "past-track-line",
       type: "line",
       source: "forecast-geojson",
       filter: ["==", ["get", "track_type"], "past_observed"],
       paint: {
-        "line-color": "#0ea5e9",
-        "line-width": 3,
-        "line-opacity": 0.8,
+        "line-color": "#6EA8CE",
+        "line-width": 2.6,
+        "line-opacity": 0.9,
       },
     });
 
@@ -236,55 +236,41 @@ export default function ForecastMap({
       source: "forecast-geojson",
       filter: ["==", ["get", "point_type"], "past_fix"],
       paint: {
-        "circle-radius": 4,
-        "circle-color": "#38bdf8",
+        "circle-radius": 3.8,
+        "circle-color": "#6EA8CE",
         "circle-stroke-width": 1,
-        "circle-stroke-color": "#082f49",
+        "circle-stroke-color": "#0D141C",
       },
     });
 
-    // 3. Predicted future track glow (cyan)
-    map.addLayer({
-      id: "predicted-track-glow",
-      type: "line",
-      source: "forecast-geojson",
-      filter: ["==", ["get", "track_type"], "predicted_future"],
-      paint: {
-        "line-color": "#06b6d4",
-        "line-width": 8,
-        "line-opacity": 0.35,
-        "line-blur": 4,
-      },
-    });
-
-    // 4. Predicted future track line (bright dashed cyan line)
+    // 3. Predicted future track line (dashed teal — distinct from past blue & truth amber)
     map.addLayer({
       id: "predicted-track-line",
       type: "line",
       source: "forecast-geojson",
       filter: ["==", ["get", "track_type"], "predicted_future"],
       paint: {
-        "line-color": "#22d3ee",
-        "line-width": 3,
+        "line-color": "#4CA6A2",
+        "line-width": 2.8,
         "line-dasharray": [3, 2],
       },
     });
 
-    // 5. Predicted track points (+6, +12, +18, +24h markers)
+    // 4. Predicted track points (+6, +12, +18, +24h markers)
     map.addLayer({
       id: "predicted-track-points",
       type: "circle",
       source: "forecast-geojson",
       filter: ["==", ["get", "point_type"], "predicted_fix"],
       paint: {
-        "circle-radius": 6,
-        "circle-color": "#06b6d4",
-        "circle-stroke-width": 2,
-        "circle-stroke-color": "#ffffff",
+        "circle-radius": 5.5,
+        "circle-color": "#4CA6A2",
+        "circle-stroke-width": 1.8,
+        "circle-stroke-color": "#E7EDF3",
       },
     });
 
-    // 6. Issue point (Current Observation)
+    // 5. Issue point (Current Observation)
     map.addLayer({
       id: "issue-point-pulse",
       type: "circle",
@@ -292,8 +278,8 @@ export default function ForecastMap({
       filter: ["==", ["get", "point_type"], "issue_center"],
       paint: {
         "circle-radius": 10,
-        "circle-color": "#38bdf8",
-        "circle-opacity": 0.3,
+        "circle-color": "#6EA8CE",
+        "circle-opacity": 0.25,
       },
     });
 
@@ -303,14 +289,14 @@ export default function ForecastMap({
       source: "forecast-geojson",
       filter: ["==", ["get", "point_type"], "issue_center"],
       paint: {
-        "circle-radius": 6,
-        "circle-color": "#ffffff",
+        "circle-radius": 5.5,
+        "circle-color": "#E7EDF3",
         "circle-stroke-width": 2,
-        "circle-stroke-color": "#0284c7",
+        "circle-stroke-color": "#0D141C",
       },
     });
 
-    // 7. Ground Truth Observed Track (ONLY REVEALED ON DEMAND!)
+    // 6. Ground Truth Observed Track (ONLY REVEALED ON DEMAND)
     if (revealed) {
       map.addLayer({
         id: "observed-track-line",
@@ -318,10 +304,10 @@ export default function ForecastMap({
         source: "forecast-geojson",
         filter: ["==", ["get", "track_type"], "future_observed"],
         paint: {
-          "line-color": "#f59e0b", // Amber/Gold for actual ground truth
+          "line-color": "#D99B4E",
           "line-width": 2.5,
-          "line-dasharray": [1, 2],
-          "line-opacity": 0.9,
+          "line-dasharray": [1.5, 2],
+          "line-opacity": 0.95,
         },
       });
 
@@ -331,10 +317,10 @@ export default function ForecastMap({
         source: "forecast-geojson",
         filter: ["==", ["get", "point_type"], "observed_fix"],
         paint: {
-          "circle-radius": 5,
-          "circle-color": "#f59e0b",
+          "circle-radius": 4.8,
+          "circle-color": "#D99B4E",
           "circle-stroke-width": 1.5,
-          "circle-stroke-color": "#ffffff",
+          "circle-stroke-color": "#0D141C",
         },
       });
     }
@@ -453,38 +439,38 @@ export default function ForecastMap({
         type: "circle",
         source: "active-horizon-source",
         paint: {
-          "circle-radius": 14,
+          "circle-radius": 13,
           "circle-color": "transparent",
-          "circle-stroke-width": 3,
-          "circle-stroke-color": "#22d3ee",
+          "circle-stroke-width": 2.5,
+          "circle-stroke-color": "#4CA6A2",
         },
       });
     }
   }, [activeHorizon, animatedHour, forecast, mapLoaded]);
 
   return (
-    <div className={`relative rounded-xl overflow-hidden border border-slate-800 ${className}`}>
+    <div className={`relative rounded-lg overflow-hidden border border-[#263545] ${className}`}>
       <div ref={mapContainer} className="w-full h-full" />
 
       {/* Trajectory Legend Overlay */}
-      <div className="absolute top-3 left-3 z-10 bg-slate-950/90 border border-slate-800/90 rounded-lg p-3 text-xs backdrop-blur-sm space-y-2 shadow-lg">
-        <div className="font-semibold text-slate-200">Track Trajectory Key</div>
-        <div className="space-y-1.5 text-slate-400">
+      <div className="absolute top-3 left-3 z-10 bg-[#0D141C]/92 border border-[#263545] rounded-md p-2.5 text-[11px] space-y-1.5">
+        <div className="font-semibold text-[#E7EDF3]">Track Trajectory Key</div>
+        <div className="space-y-1 text-[#8D9BA8]">
           <div className="flex items-center gap-2">
-            <span className="w-5 h-1 rounded bg-sky-500" />
+            <span className="w-5 h-0.5 bg-[#6EA8CE]" />
             <span>Observed Past (≤ 72h)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-5 h-1 rounded bg-cyan-400 border-dashed" style={{ borderBottom: "2px dashed #22d3ee" }} />
-            <span className="text-cyan-300 font-medium">Model Predicted (+6 to +24h)</span>
+            <span className="w-5 h-0.5" style={{ borderBottom: "2px dashed #4CA6A2" }} />
+            <span className="text-[#4CA6A2] font-medium">Model Predicted (+6 to +24h)</span>
           </div>
           {revealed ? (
             <div className="flex items-center gap-2">
-              <span className="w-5 h-1 rounded bg-amber-400" style={{ borderBottom: "2px dotted #f59e0b" }} />
-              <span className="text-amber-300 font-medium">Observed Ground Truth (Post-Event)</span>
+              <span className="w-5 h-0.5" style={{ borderBottom: "2px dotted #D99B4E" }} />
+              <span className="text-[#D99B4E] font-medium">Observed Ground Truth (Post-Event)</span>
             </div>
           ) : (
-            <div className="text-[11px] text-slate-500 italic pt-0.5">
+            <div className="text-[10px] text-[#8D9BA8] italic pt-0.5">
               Ground truth hidden until revealed
             </div>
           )}

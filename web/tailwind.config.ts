@@ -12,36 +12,36 @@ const config: Config = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        midnight: {
-          950: "#060913",
-          900: "#0b1120",
-          800: "#0f172a",
-          700: "#1e293b",
-          600: "#334155",
+        canvas: "#0D141C",
+        panel: "#17212C",
+        elevated: "#1D2936",
+        hairline: "#263545",
+        ink: "#E7EDF3",
+        muted: "#8D9BA8",
+        accent: {
+          DEFAULT: "#4CA6A2",
+          hover: "#5CB8B4",
+          muted: "#2E6F6C",
         },
-        atmospheric: {
-          cyan: "#38bdf8",
-          electric: "#0ea5e9",
-          deep: "#0284c7",
-          glow: "rgba(56, 189, 248, 0.15)",
+        data: {
+          observed: "#6EA8CE",
+          predicted: "#4CA6A2",
+          truth: "#D99B4E",
+          alert: "#D96B6B",
         },
         cyclone: {
-          td: "#38bdf8",   // Tropical Depression: Cyan
-          ts: "#34d399",   // Tropical Storm: Emerald
-          cat1: "#facc15", // Cat 1: Yellow
-          cat2: "#fb923c", // Cat 2: Orange
-          cat3: "#f87171", // Cat 3: Red
-          cat4: "#e11d48", // Cat 4: Rose
-          cat5: "#c026d3", // Cat 5 / Super Typhoon: Fuchsia
-        }
+          td: "#6EA8CE",   // Tropical Depression
+          ts: "#4CA6A2",   // Tropical Storm
+          cat1: "#D9C359", // Cat 1
+          cat2: "#E09A4F", // Cat 2
+          cat3: "#DE6B5B", // Cat 3
+          cat4: "#C94A6A", // Cat 4
+          cat5: "#A855B8", // Cat 5 / Super Typhoon
+        },
       },
       fontFamily: {
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
-      boxShadow: {
-        glow: "0 0 20px -5px rgba(56, 189, 248, 0.3)",
-        "glow-lg": "0 0 35px -5px rgba(56, 189, 248, 0.4)",
-      }
     },
   },
   plugins: [],

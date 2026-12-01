@@ -116,34 +116,20 @@ export default function StormMap({
       data: storm.trajectory_geojson as any,
     });
 
-    // 1. Line Glow
-    map.addLayer({
-      id: "storm-line-glow",
-      type: "line",
-      source: "storm-trajectory",
-      filter: ["==", "$type", "LineString"],
-      paint: {
-        "line-color": "#06b6d4",
-        "line-width": 6,
-        "line-opacity": 0.3,
-        "line-blur": 3,
-      },
-    });
-
-    // 2. Line Core
+    // 1. Observed Track Line (restrained meteorological blue)
     map.addLayer({
       id: "storm-line",
       type: "line",
       source: "storm-trajectory",
       filter: ["==", "$type", "LineString"],
       paint: {
-        "line-color": "#22d3ee",
+        "line-color": "#6EA8CE",
         "line-width": 2.4,
         "line-opacity": 0.9,
       },
     });
 
-    // 3. Observation Fix Points colored by Saffir-Simpson intensity
+    // 2. Observation Fix Points colored by Saffir-Simpson intensity
     map.addLayer({
       id: "storm-points",
       type: "circle",
@@ -162,14 +148,14 @@ export default function StormMap({
         "circle-color": [
           "step",
           ["coalesce", ["get", "vmax_kt"], 0],
-          "#64748b", // TD (<34kt)
-          34, "#0284c7", // TS (34-63kt)
-          64, "#f59e0b", // Cat 1-2 (64-95kt)
-          96, "#ef4444", // Cat 3-4 (96-136kt)
-          137, "#ec4899", // Cat 5 (>=137kt)
+          "#7B8C9E", // TD (<34kt)
+          34, "#6EA8CE", // TS (34-63kt)
+          64, "#D9C359", // Cat 1-2 (64-95kt)
+          96, "#E0824F", // Cat 3-4 (96-136kt)
+          137, "#C94A6A", // Cat 5 (>=137kt)
         ],
         "circle-stroke-width": 1.2,
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": "#0D141C",
       },
     });
 
@@ -248,11 +234,11 @@ export default function StormMap({
         type: "circle",
         source: "selected-point-source",
         paint: {
-          "circle-radius": 16,
-          "circle-color": "#22d3ee",
-          "circle-opacity": 0.22,
-          "circle-stroke-width": 2.5,
-          "circle-stroke-color": "#38bdf8",
+          "circle-radius": 14,
+          "circle-color": "#4CA6A2",
+          "circle-opacity": 0.2,
+          "circle-stroke-width": 2,
+          "circle-stroke-color": "#4CA6A2",
         },
       });
 
@@ -261,10 +247,10 @@ export default function StormMap({
         type: "circle",
         source: "selected-point-source",
         paint: {
-          "circle-radius": 5.5,
-          "circle-color": "#ffffff",
-          "circle-stroke-width": 2.5,
-          "circle-stroke-color": "#0284c7",
+          "circle-radius": 5,
+          "circle-color": "#E7EDF3",
+          "circle-stroke-width": 2,
+          "circle-stroke-color": "#0D141C",
         },
       });
     }
@@ -279,35 +265,35 @@ export default function StormMap({
   }, [selectedSampleIndex, storm, mapLoaded, autoFollow]);
 
   return (
-    <div className={`relative rounded-xl overflow-hidden border border-slate-800 ${className}`}>
+    <div className={`relative rounded-lg overflow-hidden border border-[#263545] ${className}`}>
       <div ref={mapContainer} className="w-full h-full" />
       {/* Legend Overlay */}
-      <div className="absolute bottom-3 left-3 z-10 bg-slate-950/90 border border-slate-800/90 rounded-lg p-2.5 text-[11px] backdrop-blur-sm space-y-1.5 shadow-lg">
-        <div className="font-semibold text-slate-300">Saffir-Simpson Intensity</div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-slate-400">
+      <div className="absolute bottom-3 left-3 z-10 bg-[#0D141C]/92 border border-[#263545] rounded-md p-2.5 text-[11px] space-y-1.5">
+        <div className="font-semibold text-[#E7EDF3]">Saffir-Simpson Intensity</div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[#8D9BA8]">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#7B8C9E]" />
             <span>TD (&lt;34 kt)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-sky-600" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#6EA8CE]" />
             <span>TS (34–63 kt)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#D9C359]" />
             <span>Cat 1–2 (64–95 kt)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E0824F]" />
             <span>Cat 3–4 (96–136 kt)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-pink-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#C94A6A]" />
             <span>Cat 5 (&ge;137 kt)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-white border-2 border-cyan-400" />
-            <span className="text-cyan-300">Active Fix</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E7EDF3] border-2 border-[#4CA6A2]" />
+            <span className="text-[#E7EDF3]">Active Fix</span>
           </div>
         </div>
       </div>

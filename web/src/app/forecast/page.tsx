@@ -19,21 +19,14 @@ import {
 import { CatalogData, StormDetail, ForecastRecord } from "@/lib/types";
 import { formatUtcIso, cn } from "@/lib/utils";
 import {
-  Activity,
   Play,
   Pause,
   RotateCcw,
   Eye,
   EyeOff,
-  Wind,
-  Gauge,
-  Zap,
-  AlertTriangle,
-  Info,
   Server,
   Database,
   XCircle,
-  Sparkles,
   SkipBack,
   SkipForward,
   ArrowLeft,
@@ -42,11 +35,8 @@ import {
 const ForecastMap = dynamic(() => import("@/components/ForecastMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[520px] rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500">
-      <div className="flex flex-col items-center gap-2">
-        <Activity className="w-8 h-8 animate-spin text-cyan-500" />
-        <span className="text-sm">Loading Forecast Map...</span>
-      </div>
+    <div className="w-full h-[480px] rounded-lg bg-[#17212C] border border-[#263545] flex items-center justify-center text-[#8D9BA8] text-sm">
+      Loading Forecast Map...
     </div>
   ),
 });
@@ -222,7 +212,7 @@ function ForecastStudioContent() {
         level: "info",
         title: "Saved Historical Replay Only for This Overpass",
         detail:
-          "Only 25 representative validation samples (covering all 17 storms) include bundled PyTorch input tensor fixtures. Select a ⚡ Compute Fixture sample to execute a fresh forward pass.",
+          "Only 25 representative validation samples (covering all 17 storms) include bundled PyTorch input tensor fixtures. Select a [Compute Fixture] sample to execute a fresh forward pass.",
       });
       return;
     }
@@ -428,105 +418,86 @@ function ForecastStudioContent() {
     studioState !== "loading_saved";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 flex flex-col space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-1 flex flex-col space-y-4">
+      {/* Compact Header (Map-First) */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-[#263545] pb-3.5">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-1">
-            <Activity className="w-4 h-4" />
-            <span>Retrospective Validation Forecast Studio & Verification Engine</span>
+          <div className="text-[11px] font-mono text-[#4CA6A2] uppercase tracking-wider">
+            Retrospective Validation Forecast Studio · Checkpoint S24_Ep10
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl font-semibold text-[#E7EDF3] tracking-tight">
             Six-Head Multi-Task Forecast Analysis
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-xs text-[#8D9BA8] mt-0.5">
             Replay all{" "}
-            <strong className="text-slate-200">
+            <strong className="text-[#E7EDF3] font-medium">
               {supportedCatalog?.total_saved_forecasts?.toLocaleString() || "1,815"}
             </strong>{" "}
-            archived TC-PRIMED validation forecasts or execute fresh PyTorch forward passes on{" "}
-            <strong className="text-emerald-300">
+            archived validation forecasts or run live CPU PyTorch forward passes on{" "}
+            <strong className="text-[#4CA6A2] font-medium">
               {supportedCatalog?.supported_compute_count ?? 25}
             </strong>{" "}
-            prepared input-only fixtures (checkpoint{" "}
-            <code className="text-cyan-300">S24_Ep10</code>).
+            bundled input-only fixtures.
           </p>
         </div>
 
-        {/* Provenance State Pill */}
-        <div className="flex flex-col items-start md:items-end gap-1.5">
+        {/* Provenance Status Tag */}
+        <div className="flex flex-col items-start md:items-end gap-1">
           <div
             className={cn(
-              "px-3 py-1.5 rounded-full border text-xs font-mono flex items-center gap-2",
+              "px-3 py-1 rounded-md border text-xs font-mono",
               isComputedResult
-                ? "bg-emerald-950/60 border-emerald-700/60 text-emerald-300"
+                ? "bg-[#4CA6A2]/15 border-[#4CA6A2]/50 text-[#4CA6A2]"
                 : studioState === "revealed"
-                ? "bg-amber-950/60 border-amber-700/60 text-amber-300"
+                ? "bg-[#D99B4E]/15 border-[#D99B4E]/50 text-[#D99B4E]"
                 : studioState === "predicted"
-                ? "bg-cyan-950/60 border-cyan-700/60 text-cyan-300"
-                : "bg-slate-900 border-slate-800 text-slate-400"
+                ? "bg-[#17212C] border-[#263545] text-[#E7EDF3]"
+                : "bg-[#131D27] border-[#263545] text-[#8D9BA8]"
             )}
           >
-            <span
-              className={cn(
-                "w-2 h-2 rounded-full",
-                isComputedResult
-                  ? "bg-emerald-400 animate-pulse"
-                  : studioState === "revealed"
-                  ? "bg-amber-400"
-                  : studioState === "predicted"
-                  ? "bg-cyan-400 animate-pulse"
-                  : "bg-slate-500"
-              )}
-            />
-            <span>
-              {studioState === "revealed"
-                ? isComputedResult
-                  ? `Computed Forecast + Ground Truth Revealed (${computedMeta?.executionMs ?? "—"} ms)`
-                  : "Ground Truth Revealed"
-                : isComputedResult
-                ? `Computed via PyTorch Model (S24_Ep10, ${computedMeta?.executionMs ?? "—"} ms)`
-                : studioState === "predicted"
-                ? "Saved Historical Model Forecast (S24_Ep10)"
-                : studioState === "loading_saved"
-                ? "Loading historical archive..."
-                : "Awaiting Selection"}
-            </span>
+            {studioState === "revealed"
+              ? isComputedResult
+                ? `Computed Forecast + Ground Truth Revealed (${computedMeta?.executionMs ?? "—"} ms)`
+                : "Ground Truth Revealed"
+              : isComputedResult
+              ? `Computed via PyTorch Model (S24_Ep10, ${computedMeta?.executionMs ?? "—"} ms)`
+              : studioState === "predicted"
+              ? "Saved Historical Model Forecast (S24_Ep10)"
+              : studioState === "loading_saved"
+              ? "Loading historical archive..."
+              : "Awaiting Selection"}
           </div>
           {forecast && (
-            <div className="text-[11px] font-mono text-slate-500">
-              Checkpoint: {computedMeta?.modelId || "S24_Ep10"} • SHA-256{" "}
-              {(computedMeta?.sha256 || forecast.checkpoint_sha256 || "").slice(0, 12)}... • Issue{" "}
+            <div className="text-[11px] font-mono text-[#8D9BA8] tabular-nums">
+              {computedMeta?.modelId || "S24_Ep10"} · SHA-256{" "}
+              {(computedMeta?.sha256 || forecast.checkpoint_sha256 || "").slice(0, 12)} · Issue{" "}
               {formatUtcIso(forecast.issue_time_utc)}
             </div>
           )}
         </div>
       </div>
 
-      {/* Explicit Compute Progress Banner (Cancellable, Bounded Timeout) */}
+      {/* Explicit Compute Progress Banner */}
       {requestingCompute && (
         <div
           role="status"
           aria-live="polite"
-          className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-700/50 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-200"
+          className="px-4 py-3 rounded-lg bg-[#17212C] border border-[#4CA6A2]/60 flex flex-wrap items-center justify-between gap-3 text-xs text-[#E7EDF3]"
         >
-          <div className="flex items-center gap-3">
-            <Activity className="w-4 h-4 text-emerald-400 animate-spin shrink-0" />
-            <div>
-              <div className="font-semibold">
-                {computeStage || "Executing PyTorch forward pass..."}
-              </div>
-              <div className="text-[11px] text-emerald-300/80 font-mono">
-                Backend: {inferenceCfg.endpointLabel} • Elapsed: {elapsedSeconds}s /{" "}
-                {timeoutSeconds}s limit
-              </div>
+          <div>
+            <div className="font-semibold text-[#4CA6A2]">
+              {computeStage || "Executing PyTorch forward pass..."}
+            </div>
+            <div className="text-[11px] text-[#8D9BA8] font-mono tabular-nums">
+              Backend: {inferenceCfg.endpointLabel} · Elapsed: {elapsedSeconds}s / {timeoutSeconds}s limit
             </div>
           </div>
           <button
+            type="button"
             onClick={handleCancelComputation}
-            className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-md bg-[#0D141C] hover:bg-[#1D2936] border border-[#263545] text-[#E7EDF3] font-medium inline-flex items-center gap-1.5"
           >
-            <XCircle className="w-3.5 h-3.5 text-rose-400" />
+            <XCircle className="w-3.5 h-3.5 text-[#D96B6B]" />
             <span>Cancel Request</span>
           </button>
         </div>
@@ -537,31 +508,37 @@ function ForecastStudioContent() {
         <div
           role="alert"
           className={cn(
-            "p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 text-xs",
+            "px-4 py-3 rounded-lg border flex flex-wrap items-center justify-between gap-3 text-xs bg-[#17212C]",
             computeNotice.level === "info"
-              ? "bg-slate-900 border-cyan-900/60 text-cyan-200"
-              : "bg-slate-900 border-amber-900/60 text-amber-200"
+              ? "border-[#4CA6A2]/50 text-[#E7EDF3]"
+              : "border-[#D99B4E]/60 text-[#E7EDF3]"
           )}
         >
-          <div className="flex items-start gap-2.5 max-w-3xl">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold block">{computeNotice.title}</span>
-              <span className="text-slate-300">{computeNotice.detail}</span>
-            </div>
+          <div className="max-w-3xl">
+            <span
+              className={cn(
+                "font-semibold block",
+                computeNotice.level === "info" ? "text-[#4CA6A2]" : "text-[#D99B4E]"
+              )}
+            >
+              {computeNotice.title}
+            </span>
+            <span className="text-[#B8C5D1]">{computeNotice.detail}</span>
           </div>
           <div className="flex items-center gap-2">
             {computeNotice.canRetry && isSelectedSampleComputable && (
               <button
+                type="button"
                 onClick={handleComputeForecast}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-medium"
+                className="px-2.5 py-1 rounded-md bg-[#0D141C] hover:bg-[#1D2936] border border-[#263545] text-[#4CA6A2] font-medium"
               >
                 Retry Compute
               </button>
             )}
             <button
+              type="button"
               onClick={() => setComputeNotice(null)}
-              className="text-slate-400 hover:text-white font-mono text-[11px] px-2 py-1"
+              className="text-[#8D9BA8] hover:text-[#E7EDF3] font-mono text-[11px] px-2 py-1"
             >
               Dismiss
             </button>
@@ -569,38 +546,36 @@ function ForecastStudioContent() {
         </div>
       )}
 
-      {/* Control Strip: Storm selector, overpass scrubber, & Action buttons */}
-      <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-          {/* Storm Dropdown (3 cols) */}
+      {/* Compact Control Strip */}
+      <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           <div className="md:col-span-3">
             <label
               htmlFor="forecast-storm-select"
-              className="block text-xs font-medium text-slate-400 mb-1"
+              className="block text-[11px] font-mono text-[#8D9BA8] mb-1"
             >
-              Select Historical Storm (17 VAL)
+              Historical Storm (17 VAL)
             </label>
             <select
               id="forecast-storm-select"
               value={selectedStormId}
               onChange={(e) => setSelectedStormId(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-cyan-500 font-medium"
+              className="w-full px-2.5 py-2 bg-[#0D141C] border border-[#263545] rounded-md text-xs text-[#E7EDF3] focus:outline-none focus:border-[#4CA6A2] font-medium"
             >
               {catalog?.storms.map((s) => (
                 <option key={s.storm_id} value={s.storm_id}>
-                  {s.storm_name || "UNNAMED"} ({s.storm_id}) - {s.season} {s.basin}
+                  {s.storm_name || "UNNAMED"} ({s.storm_id}) — {s.season} {s.basin}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Observation Fix Dropdown (4 cols) */}
           <div className="md:col-span-4">
             <label
               htmlFor="forecast-sample-select"
-              className="block text-xs font-medium text-slate-400 mb-1"
+              className="block text-[11px] font-mono text-[#8D9BA8] mb-1"
             >
-              Observation Issue Fix ({stormDetail?.samples_timeline?.length || 0} saved •{" "}
+              Issue Fix ({stormDetail?.samples_timeline?.length || 0} saved ·{" "}
               {computableSamplesForStorm.length} compute-ready)
             </label>
             <select
@@ -608,13 +583,13 @@ function ForecastStudioContent() {
               value={selectedSampleId}
               onChange={(e) => setSelectedSampleId(e.target.value)}
               disabled={!stormDetail || stormDetail.samples_timeline.length === 0}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500 font-mono text-xs"
+              className="w-full px-2.5 py-2 bg-[#0D141C] border border-[#263545] rounded-md text-[#E7EDF3] focus:outline-none focus:border-[#4CA6A2] font-mono text-xs"
             >
               {stormDetail?.samples_timeline.map((s, idx) => {
                 const isComp = supportedSampleSet.has(s.sample_id);
                 return (
                   <option key={s.sample_id} value={s.sample_id}>
-                    {isComp ? "⚡ " : ""}[{idx + 1}] {formatUtcIso(s.timestamp_utc)} | Vmax:{" "}
+                    [{idx + 1}] {formatUtcIso(s.timestamp_utc)} | Vmax:{" "}
                     {s.vmax_kt ?? "—"} kt | {s.stage_raw || "TC"}
                     {isComp ? " [Compute Fixture]" : ""}
                   </option>
@@ -623,26 +598,27 @@ function ForecastStudioContent() {
             </select>
           </div>
 
-          {/* Actions (5 cols) */}
-          <div className="md:col-span-5 flex flex-wrap items-center justify-end gap-2">
+          <div className="md:col-span-5 flex flex-wrap items-center md:justify-end gap-2">
             <button
+              type="button"
               onClick={() => handleLoadSavedForecast(selectedStormId, selectedSampleId)}
               disabled={studioState === "loading_saved" || requestingCompute}
-              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs font-medium border border-slate-700 flex items-center gap-1.5 transition-colors"
+              className="px-3 py-2 rounded-md bg-[#0D141C] hover:bg-[#1D2936] disabled:opacity-50 text-[#E7EDF3] text-xs font-medium border border-[#263545] inline-flex items-center gap-1.5 transition-colors"
               title="Replay verified historical model forecast from archived validation predictions"
             >
-              <Database className="w-3.5 h-3.5 text-cyan-400" />
+              <Database className="w-3.5 h-3.5 text-[#6EA8CE]" />
               <span>Replay Historical Forecast</span>
             </button>
 
             <button
+              type="button"
               onClick={handleComputeForecast}
               disabled={!canComputeNow}
               className={cn(
-                "px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm",
+                "px-3 py-2 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors",
                 canComputeNow
-                  ? "bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950"
-                  : "bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed"
+                  ? "bg-[#4CA6A2] hover:bg-[#5CB8B4] text-[#0D141C]"
+                  : "bg-[#131D27] border border-[#263545] text-[#54667A] cursor-not-allowed"
               )}
               title={
                 !isSelectedSampleComputable
@@ -657,13 +633,14 @@ function ForecastStudioContent() {
             </button>
 
             <button
+              type="button"
               onClick={toggleReveal}
               disabled={!forecast || studioState === "loading_saved"}
               className={cn(
-                "px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm",
+                "px-3 py-2 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors border",
                 studioState === "revealed"
-                  ? "bg-amber-600 hover:bg-amber-500 text-slate-950"
-                  : "bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-900/60"
+                  ? "bg-[#D99B4E] hover:bg-[#E2AA63] text-[#0D141C] border-[#D99B4E]"
+                  : "bg-[#0D141C] hover:bg-[#1D2936] text-[#D99B4E] border-[#D99B4E]/50"
               )}
             >
               {studioState === "revealed" ? (
@@ -681,28 +658,30 @@ function ForecastStudioContent() {
           </div>
         </div>
 
-        {/* Explicit Replay vs Compute Capability & Rolling Navigation Bar */}
-        <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div className="flex flex-wrap items-center gap-2 text-slate-400">
+        {/* Rolling Navigation & Capability Status Row */}
+        <div className="pt-2.5 border-t border-[#263545] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 text-[#8D9BA8]">
             <Link
               href={`/storms/?storm=${selectedStormId}&sample=${selectedSampleId}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300 font-medium transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0D141C] hover:bg-[#1D2936] border border-[#263545] text-[#E7EDF3] font-medium transition-colors"
             >
-              <ArrowLeft className="w-3 h-3" />
+              <ArrowLeft className="w-3 h-3 text-[#4CA6A2]" />
               <span>Back to Storm Lifecycle</span>
             </Link>
 
-            <div className="inline-flex items-center rounded-lg bg-slate-950 border border-slate-800 overflow-hidden">
+            <div className="inline-flex items-center rounded-md bg-[#0D141C] border border-[#263545] overflow-hidden">
               <button
+                type="button"
                 onClick={() => handleRollIssueFix(-1)}
                 disabled={selectedSampleIdx <= 0 || studioState === "loading_saved"}
-                className="px-2 py-1 hover:bg-slate-800 disabled:opacity-40 text-slate-300 flex items-center gap-1 border-r border-slate-800"
+                className="px-2 py-1 hover:bg-[#1D2936] disabled:opacity-40 text-[#E7EDF3] inline-flex items-center gap-1 border-r border-[#263545]"
                 title="Step to previous verified overpass issue time"
               >
                 <SkipBack className="w-3 h-3" />
                 <span>Prev Fix</span>
               </button>
               <button
+                type="button"
                 onClick={() => handleRollIssueFix(1)}
                 disabled={
                   !stormDetail ||
@@ -710,7 +689,7 @@ function ForecastStudioContent() {
                   selectedSampleIdx >= stormDetail.samples_timeline.length - 1 ||
                   studioState === "loading_saved"
                 }
-                className="px-2 py-1 hover:bg-slate-800 disabled:opacity-40 text-slate-300 flex items-center gap-1"
+                className="px-2 py-1 hover:bg-[#1D2936] disabled:opacity-40 text-[#E7EDF3] inline-flex items-center gap-1"
                 title="Step to next verified overpass issue time (rolling 24h forecast)"
               >
                 <span>Next Fix</span>
@@ -719,36 +698,33 @@ function ForecastStudioContent() {
             </div>
 
             {isSelectedSampleComputable ? (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-medium">
-                <Sparkles className="w-3 h-3" />
-                <span>Compute-Ready Validation Fixture (1 of 25 bundled)</span>
+              <span className="px-2 py-0.5 rounded bg-[#4CA6A2]/15 border border-[#4CA6A2]/40 text-[#4CA6A2] font-mono">
+                Compute-Ready Validation Fixture (1 of 25 bundled)
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">
-                <Database className="w-3 h-3 text-cyan-400" />
-                <span>
-                  Historical Replay Only — input tensor fixtures are prepared for 25 representative samples
-                </span>
+              <span className="px-2 py-0.5 rounded bg-[#0D141C] border border-[#263545] text-[#8D9BA8]">
+                Historical Replay Only — compute fixtures bundled for 25 samples
               </span>
             )}
             {!isSelectedSampleComputable && computableSamplesForStorm.length > 0 && (
               <button
+                type="button"
                 onClick={() => setSelectedSampleId(computableSamplesForStorm[0].sample_id)}
-                className="text-emerald-400 hover:text-emerald-300 underline font-medium"
+                className="text-[#4CA6A2] hover:underline font-medium"
               >
                 Jump to compute-ready fix for {stormDetail?.storm_name || selectedStormId}
               </button>
             )}
           </div>
 
-          <div className="font-mono text-slate-500">
+          <div className="font-mono text-[#8D9BA8]">
             Backend:{" "}
             <span
               className={cn(
                 backendHealth?.status === "healthy" ||
                   backendHealth?.status === "ready_on_demand"
-                  ? "text-emerald-400"
-                  : "text-slate-400"
+                  ? "text-[#4CA6A2]"
+                  : "text-[#8D9BA8]"
               )}
             >
               {backendHealth
@@ -761,13 +737,13 @@ function ForecastStudioContent() {
 
       {/* Main Studio Grid */}
       {errorMessage && (
-        <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-800 text-rose-200 text-sm">
+        <div className="p-4 rounded-lg bg-[#17212C] border border-[#D96B6B]/60 text-[#D96B6B] text-sm">
           {errorMessage}
         </div>
       )}
 
       {forecast && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left: Map, Horizon Controller & Dynamic Wind Chart (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
             <ForecastMap
@@ -775,37 +751,39 @@ function ForecastStudioContent() {
               revealed={studioState === "revealed"}
               activeHorizon={activeHorizon}
               animatedHour={animatedHour}
-              className="h-[500px]"
+              className="h-[480px]"
             />
 
             {/* Horizon Scrubber Strip */}
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+            <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-slate-200">Forecast Horizon Stepper</span>
-                  <span className="text-[11px] text-slate-500 font-mono">
+                  <span className="font-semibold text-[#E7EDF3]">Forecast Horizon Stepper</span>
+                  <span className="text-[11px] text-[#8D9BA8] font-mono">
                     {isPlaying
                       ? "Visual interpolation between discrete 6h forecast horizons"
                       : "(Discrete +0h to +24h Model Horizons)"}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() => setIsPlaying(!isPlaying)}
                     aria-label={isPlaying ? "Pause horizon playback" : "Play horizon playback"}
-                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 transition-colors"
+                    className="p-1.5 rounded-md bg-[#0D141C] hover:bg-[#1D2936] text-[#4CA6A2] border border-[#263545] transition-colors"
                     title={isPlaying ? "Pause Animation" : "Play Animation"}
                   >
                     {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       setIsPlaying(false);
                       setActiveHorizon(0);
                     }}
                     aria-label="Reset horizon to +0h"
-                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition-colors"
+                    className="p-1.5 rounded-md bg-[#0D141C] hover:bg-[#1D2936] text-[#8D9BA8] hover:text-[#E7EDF3] border border-[#263545] transition-colors"
                     title="Reset to +0h"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -817,16 +795,17 @@ function ForecastStudioContent() {
               <div className="grid grid-cols-5 gap-2">
                 {HORIZONS.map((h) => (
                   <button
+                    type="button"
                     key={h}
                     onClick={() => {
                       setIsPlaying(false);
                       setActiveHorizon(h);
                     }}
                     className={cn(
-                      "py-2 px-1 rounded-lg text-xs font-mono font-medium border transition-all text-center",
+                      "py-1.5 px-1 rounded-md text-xs font-mono font-medium border transition-colors text-center",
                       activeHorizon === h
-                        ? "bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-sm shadow-cyan-500/20"
-                        : "bg-slate-950/70 border-slate-800 text-slate-400 hover:bg-slate-900"
+                        ? "bg-[#4CA6A2]/20 border-[#4CA6A2] text-[#E7EDF3]"
+                        : "bg-[#0D141C] border-[#263545] text-[#8D9BA8] hover:bg-[#1D2936] hover:text-[#E7EDF3]"
                     )}
                   >
                     +{h}h
@@ -836,36 +815,36 @@ function ForecastStudioContent() {
 
               {/* Horizon Details Bar */}
               {currentHorizonData && (
-                <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                <div className="pt-2.5 border-t border-[#263545] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono font-semibold text-cyan-300 bg-cyan-950/60 border border-cyan-700/50 px-2 py-0.5 rounded">
+                    <span className="text-[11px] font-mono font-semibold text-[#4CA6A2] bg-[#0D141C] border border-[#263545] px-2 py-0.5 rounded">
                       {currentHorizonData.label}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[11px] text-[#8D9BA8] font-mono">
                       {activeHorizon === 0
                         ? "Initial Overpass Fix"
                         : `Forecast Horizon +${activeHorizon}h`}
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 text-xs">
+                  <div className="grid grid-cols-3 gap-3 text-xs tabular-nums">
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Est. Intensity:</span>
-                      <span className="font-mono font-semibold text-cyan-400">
+                      <span className="text-[#8D9BA8] block text-[11px]">Est. Intensity</span>
+                      <span className="font-mono font-semibold text-[#4CA6A2]">
                         {currentHorizonData.predictedWind !== null
                           ? `${Math.round(currentHorizonData.predictedWind)} kt`
                           : "N/A"}
                       </span>
                       {studioState === "revealed" &&
                         currentHorizonData.observedWind !== null && (
-                          <span className="text-[11px] text-amber-400 ml-1.5 font-mono">
+                          <span className="text-[11px] text-[#D99B4E] ml-1.5 font-mono">
                             (Obs: {Math.round(currentHorizonData.observedWind)} kt)
                           </span>
                         )}
                     </div>
 
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Position:</span>
-                      <span className="font-mono text-slate-300">
+                      <span className="text-[#8D9BA8] block text-[11px]">Position</span>
+                      <span className="font-mono text-[#E7EDF3]">
                         {currentHorizonData.center?.lat !== null &&
                         currentHorizonData.center?.lat !== undefined &&
                         currentHorizonData.center?.lon !== null &&
@@ -876,15 +855,15 @@ function ForecastStudioContent() {
                     </div>
 
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Track Error:</span>
+                      <span className="text-[#8D9BA8] block text-[11px]">Track Error</span>
                       {studioState === "revealed" ? (
-                        <span className="font-mono font-semibold text-amber-400">
+                        <span className="font-mono font-semibold text-[#D99B4E]">
                           {currentHorizonData.trackError !== null
                             ? `${Math.round(currentHorizonData.trackError)} km`
                             : "Not available"}
                         </span>
                       ) : (
-                        <span className="text-slate-500 font-mono">Hidden</span>
+                        <span className="text-[#8D9BA8] font-mono">Hidden</span>
                       )}
                     </div>
                   </div>
@@ -904,37 +883,33 @@ function ForecastStudioContent() {
             />
           </div>
 
-          {/* Right: Meteorological Diagnostic Cards (5 cols) */}
+          {/* Right: Meteorological Diagnostic Panels (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
-            {/* Card 1: Current State Diagnostics (+0h) */}
-            <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            {/* Panel 1: Current State Diagnosis (+0h) */}
+            <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] space-y-3">
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#263545]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#E7EDF3]">
                   Current State Diagnosis (+0h)
                 </span>
-                <span className="text-[11px] font-mono text-cyan-400">
+                <span className="text-[11px] font-mono text-[#8D9BA8] tabular-nums">
                   {formatUtcIso(forecast.issue_time_utc)}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                {/* Wind */}
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                  <div className="flex items-center justify-between text-slate-500 text-xs mb-1">
-                    <span className="flex items-center gap-1">
-                      <Wind className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Vmax Est.</span>
-                    </span>
+                <div className="p-3 rounded bg-[#0D141C] border border-[#263545]">
+                  <div className="flex items-center justify-between text-[#8D9BA8] text-xs mb-1">
+                    <span>Vmax Est.</span>
                     <span className="font-mono text-[10px]">kt</span>
                   </div>
-                  <div className="text-2xl font-bold font-mono text-white">
+                  <div className="text-2xl font-semibold font-mono text-[#E7EDF3] tabular-nums">
                     {forecast.current_estimates.wind_kt !== null
                       ? forecast.current_estimates.wind_kt.toFixed(1)
                       : "N/A"}
                   </div>
                   {studioState === "revealed" &&
                     forecast.observed_outcomes.current_wind_kt !== null && (
-                      <div className="text-[11px] text-amber-400 font-mono mt-1">
+                      <div className="text-[11px] text-[#D99B4E] font-mono tabular-nums mt-1">
                         Obs: {forecast.observed_outcomes.current_wind_kt.toFixed(1)} kt (Δ:{" "}
                         {(
                           forecast.current_estimates.wind_kt! -
@@ -945,62 +920,54 @@ function ForecastStudioContent() {
                     )}
                 </div>
 
-                {/* Pressure */}
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                  <div className="flex items-center justify-between text-slate-500 text-xs mb-1">
-                    <span className="flex items-center gap-1">
-                      <Gauge className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Pmin Est. (+0h)</span>
-                    </span>
+                <div className="p-3 rounded bg-[#0D141C] border border-[#263545]">
+                  <div className="flex items-center justify-between text-[#8D9BA8] text-xs mb-1">
+                    <span>Pmin Est. (+0h)</span>
                     <span className="font-mono text-[10px]">hPa</span>
                   </div>
-                  <div className="text-2xl font-bold font-mono text-white">
+                  <div className="text-2xl font-semibold font-mono text-[#6EA8CE] tabular-nums">
                     {forecast.current_estimates.pressure_hpa !== null
                       ? forecast.current_estimates.pressure_hpa.toFixed(1)
                       : "N/A"}
                   </div>
                   {studioState === "revealed" &&
                     forecast.observed_outcomes.current_pressure_hpa !== null && (
-                      <div className="text-[11px] text-amber-400 font-mono mt-1">
+                      <div className="text-[11px] text-[#D99B4E] font-mono tabular-nums mt-1">
                         Obs: {forecast.observed_outcomes.current_pressure_hpa.toFixed(1)} hPa
                       </div>
                     )}
                 </div>
               </div>
 
-              {/* Stage Classification */}
-              <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+              <div className="p-3 rounded bg-[#0D141C] border border-[#263545] flex items-center justify-between">
                 <div>
-                  <div className="text-slate-500 text-xs">Development Stage (Current +0h)</div>
-                  <div className="text-sm font-bold text-white mt-0.5">
+                  <div className="text-[#8D9BA8] text-[11px]">Development Stage (Current +0h)</div>
+                  <div className="text-sm font-semibold text-[#E7EDF3] mt-0.5">
                     {forecast.current_estimates.stage_name}
                   </div>
                 </div>
-                <div className="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-xs font-mono text-cyan-300">
+                <div className="px-2 py-0.5 rounded bg-[#17212C] border border-[#263545] text-xs font-mono text-[#4CA6A2]">
                   {forecast.current_estimates.stage_label}
                 </div>
               </div>
             </div>
 
-            {/* Card 2: Rapid Intensification (RI) Diagnostic Bar */}
-            <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
+            {/* Panel 2: Rapid Intensification (RI) Diagnostic Bar */}
+            <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Zap className="w-4 h-4 text-amber-400" />
-                  <span className="text-xs font-semibold text-slate-200">
-                    24h Rapid Intensification (RI ≥ 30 kt)
-                  </span>
-                </div>
-                <span className="text-xs font-mono font-bold text-amber-400">
+                <span className="text-xs font-semibold text-[#E7EDF3]">
+                  24h Rapid Intensification (RI ≥ 30 kt)
+                </span>
+                <span className="text-xs font-mono font-semibold text-[#D99B4E] tabular-nums">
                   {forecast.forecast.ri_probability_next_24h !== null
                     ? `${(forecast.forecast.ri_probability_next_24h * 100).toFixed(1)}%`
                     : "N/A"}
                 </span>
               </div>
 
-              <div className="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-[#0D141C] border border-[#263545] overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-cyan-500 via-amber-400 to-red-500 transition-all duration-500"
+                  className="h-full bg-[#D99B4E] transition-all duration-500"
                   style={{
                     width: `${Math.min(
                       100,
@@ -1010,51 +977,47 @@ function ForecastStudioContent() {
                 />
               </div>
 
-              <div className="flex items-start gap-1.5 text-[11px] text-slate-500 leading-tight">
-                <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                <span>
-                  <strong>Scientific Notice:</strong> Uncalibrated model output; not an operational probability.
-                </span>
-              </div>
+              <p className="text-[11px] text-[#8D9BA8] leading-snug">
+                <strong className="text-[#E7EDF3] font-medium">Scientific Notice:</strong>{" "}
+                Uncalibrated model score; not an operational probability.
+              </p>
 
               {studioState === "revealed" && (
-                <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs flex items-center justify-between">
-                  <span className="text-slate-400">Observed RI Outcome:</span>
-                  <span className="font-mono font-bold text-amber-400">
+                <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545] text-xs flex items-center justify-between gap-2">
+                  <span className="text-[#8D9BA8]">Observed RI Outcome:</span>
+                  <span className="font-mono font-semibold text-[#D99B4E]">
                     {forecast.observed_outcomes.ri_observed_next_24h === 1
-                      ? "TRUE (Rapid Intensification Occurred)"
+                      ? "TRUE (RI Occurred)"
                       : forecast.observed_outcomes.ri_observed_next_24h === 0
-                      ? "FALSE (No Rapid Intensification)"
-                      : "Indeterminate / Missing Future Target"}
+                      ? "FALSE (No RI)"
+                      : "Indeterminate / Missing"}
                   </span>
                 </div>
               )}
             </div>
 
-            {/* Card 3: Multi-Horizon Intensity Trend (ΔV) Table */}
-            <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                <span className="text-xs font-semibold text-slate-300">
+            {/* Panel 3: Multi-Horizon Intensity Trend (ΔV) Table */}
+            <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] space-y-2.5">
+              <div className="flex items-center justify-between pb-2 border-b border-[#263545]">
+                <span className="text-xs font-semibold text-[#E7EDF3]">
                   Multi-Horizon Intensity Trajectory
                 </span>
-                <span className="text-[11px] text-slate-500 font-mono">
-                  kt (1-min sustained)
-                </span>
+                <span className="text-[11px] text-[#8D9BA8] font-mono">kt (1-min)</span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="text-slate-500 border-b border-slate-800/60 font-mono">
-                      <th className="py-1 text-left">Horizon</th>
-                      <th className="py-1 text-right">ΔV (kt)</th>
-                      <th className="py-1 text-right">Pred Vmax</th>
+                    <tr className="text-[#8D9BA8] border-b border-[#263545] font-mono">
+                      <th className="py-1.5 text-left">Horizon</th>
+                      <th className="py-1.5 text-right">ΔV (kt)</th>
+                      <th className="py-1.5 text-right">Pred Vmax</th>
                       {studioState === "revealed" && (
-                        <th className="py-1 text-right text-amber-400">Obs Vmax</th>
+                        <th className="py-1.5 text-right text-[#D99B4E]">Obs Vmax</th>
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/40 font-mono">
+                  <tbody className="divide-y divide-[#263545]/60 font-mono tabular-nums">
                     {[6, 12, 18, 24].map((h, i) => {
                       const dv = forecast.forecast.intensity_change_kt[i];
                       const pv = forecast.forecast.forecast_intensity_kt[i];
@@ -1064,18 +1027,18 @@ function ForecastStudioContent() {
                         <tr
                           key={h}
                           className={
-                            activeHorizon === h ? "bg-cyan-950/30 text-cyan-300" : ""
+                            activeHorizon === h ? "bg-[#4CA6A2]/15 text-[#E7EDF3]" : "text-[#B8C5D1]"
                           }
                         >
-                          <td className="py-2 text-slate-300 font-sans">+{h} hours</td>
+                          <td className="py-2 font-sans">+{h} hours</td>
                           <td className="py-2 text-right">
                             {dv !== null ? `${dv >= 0 ? "+" : ""}${dv.toFixed(1)}` : "—"}
                           </td>
-                          <td className="py-2 text-right font-semibold text-white">
+                          <td className="py-2 text-right font-semibold text-[#E7EDF3]">
                             {pv !== null ? `${pv.toFixed(1)} kt` : "—"}
                           </td>
                           {studioState === "revealed" && (
-                            <td className="py-2 text-right text-amber-400">
+                            <td className="py-2 text-right text-[#D99B4E]">
                               {ov !== null ? `${ov.toFixed(1)} kt` : "N/A (masked)"}
                             </td>
                           )}
@@ -1085,12 +1048,16 @@ function ForecastStudioContent() {
                   </tbody>
                 </table>
               </div>
+              <p className="text-[10px] text-[#8D9BA8]">
+                Note: Pmin is diagnosed at +0h only; future +6h to +24h predictions cover Vmax (ΔV),
+                RI score, and track displacement.
+              </p>
             </div>
 
-            {/* Card 4: Sensor Modality Coverage */}
-            <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-xs space-y-2">
-              <span className="text-slate-400 font-medium block">
-                Sensor Swath Presence for Overpass:
+            {/* Panel 4: Sensor Modality Coverage */}
+            <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] text-xs space-y-2">
+              <span className="text-[#B8C5D1] font-medium block">
+                Sensor Swath Presence for Overpass
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {["IR", "PMW", "GPROF", "Radar", "ERA5"].map((mod) => {
@@ -1102,8 +1069,8 @@ function ForecastStudioContent() {
                       className={cn(
                         "px-2 py-0.5 rounded font-mono text-[11px] border",
                         present
-                          ? "bg-cyan-950/60 border-cyan-800/60 text-cyan-300"
-                          : "bg-slate-950 border-slate-800 text-slate-600 line-through"
+                          ? "bg-[#4CA6A2]/15 border-[#4CA6A2]/40 text-[#E7EDF3]"
+                          : "bg-[#0D141C] border-[#263545] text-[#54667A] line-through"
                       )}
                     >
                       {mod}
@@ -1111,7 +1078,7 @@ function ForecastStudioContent() {
                   );
                 })}
               </div>
-              <div className="text-[11px] text-slate-500 pt-1">
+              <div className="text-[11px] text-[#8D9BA8] font-mono">
                 Causal Temporal Context: {forecast.history.length} prior overpasses within ≤ 72h
               </div>
             </div>
@@ -1126,7 +1093,7 @@ export default function ForecastStudioPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-400">
+        <div className="min-h-screen flex items-center justify-center bg-[#0D141C] text-[#8D9BA8]">
           Loading Forecast Studio...
         </div>
       }

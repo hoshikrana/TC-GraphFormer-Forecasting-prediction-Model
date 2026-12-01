@@ -3,13 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { fetchResearchMetrics } from "@/lib/api";
 import { ResearchMetricsData } from "@/lib/types";
-import {
-  BarChart3,
-  CheckCircle2,
-  AlertTriangle,
-  ShieldAlert,
-  GitBranch,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type PartitionView = "VAL" | "FINAL_TEST" | "GAP";
@@ -18,6 +11,7 @@ interface NormalizedRow {
   task: string | null;
   model: string;
   type: string;
+  nWind: string;
   wind: string;
   major: string;
   pressure: string;
@@ -27,7 +21,7 @@ interface NormalizedRow {
   track24: string;
 }
 
-function fmt(val: any, signed = false, suffix = ""): string {
+function fmt(val: unknown, signed = false, suffix = ""): string {
   if (val === null || val === undefined || val === "" || val === "None") {
     return "—";
   }
@@ -35,7 +29,14 @@ function fmt(val: any, signed = false, suffix = ""): string {
     const prefix = signed && val > 0 ? "+" : "";
     return `${prefix}${val.toFixed(2)}${suffix}`;
   }
-  return `${val}${suffix}`;
+  return `${String(val)}${suffix}`;
+}
+
+function fmtInt(val: unknown): string {
+  if (val === null || val === undefined || val === "" || val === "None") return "—";
+  const num = Number(val);
+  if (Number.isNaN(num)) return String(val);
+  return Math.round(num).toLocaleString();
 }
 
 function normalizeRows(
@@ -48,6 +49,7 @@ function normalizeRows(
       task: row.task || null,
       model: row.model || "—",
       type: row.type || "—",
+      nWind: fmtInt(row.n_scored_wind ?? 1815),
       wind: fmt(row.wind_mae_kt),
       major: fmt(row.major_mae_kt),
       pressure: fmt(row.pressure_mae_hpa),
@@ -62,6 +64,7 @@ function normalizeRows(
       task: row.task || null,
       model: row.model || "—",
       type: row.mechanism || row.type || "—",
+      nWind: fmtInt(row.n_scored_wind ?? 1429),
       wind: fmt(row.wind_mae),
       major: fmt(row.maj_mae),
       pressure: fmt(row.press_mae),
@@ -75,6 +78,7 @@ function normalizeRows(
     task: row.task_type || null,
     model: row.model || "—",
     type: row.task_type || "—",
+    nWind: "1,429 / 1,815",
     wind: fmt(row.wind_gap_kt, true),
     major: fmt(row.maj_gap_kt, true),
     pressure: fmt(row.press_gap_hpa, true),
@@ -160,121 +164,137 @@ export default function ResearchPage() {
   const takeaways = (data as any)?.scientific_takeaways || {};
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 flex flex-col space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 flex flex-col space-y-6">
       {/* Header */}
-      <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-1">
-          <BarChart3 className="w-4 h-4" />
-          <span>Empirical Verification & Benchmark Suite</span>
+      <div className="border-b border-[#263545] pb-4">
+        <div className="text-xs font-mono text-[#4CA6A2] uppercase tracking-wider mb-1">
+          Empirical Verification &amp; Benchmark Suite
         </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">
-          Research Benchmarks & Scientific Claims Audit
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#E7EDF3] tracking-tight">
+          Research Benchmarks &amp; Scientific Claims Audit
         </h1>
-        <p className="text-sm text-slate-400 mt-1 max-w-3xl">
-          Audited benchmark tables comparing TC-GraphFormer against deep learning, tree-based (LightGBM), climatology, and kinematic baselines across both validation and strictly held-out final test partitions.
+        <p className="text-xs sm:text-sm text-[#8D9BA8] mt-1 max-w-3xl">
+          Frozen benchmark tables comparing TC-GraphFormer against deep learning, tree-based
+          (LightGBM), climatology, and kinematic baselines across validation and held-out final test
+          partitions.
         </p>
       </div>
 
-      {/* Formal Scientific Provenance Banner */}
-      <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="space-y-1 text-xs">
-            <div className="font-semibold text-slate-200">
-              One-Time Held-Out Evaluation Protocol (FINAL_TEST)
-            </div>
-            <p className="text-slate-300 leading-relaxed">
-              <strong>FINAL_TEST (17 storms / 1,429 observations)</strong> was evaluated once after model selection was frozen. No additional FINAL_TEST evaluation was performed during website development. Baselines are strictly segregated between <strong>Task A</strong> (instantaneous multi-modal estimation without lagged intensity) and <strong>Task B</strong> (operational nowcasting conditioned on prior best-track intensity).
-            </p>
+      {/* Formal Scientific Provenance Panel */}
+      <div className="p-4 sm:p-5 rounded-lg bg-[#17212C] border border-[#263545] space-y-3">
+        <div className="space-y-1 text-xs">
+          <div className="font-semibold text-[#E7EDF3]">
+            One-Time Held-Out Evaluation Protocol (FINAL_TEST)
           </div>
+          <p className="text-[#B8C5D1] leading-relaxed">
+            <strong className="text-[#E7EDF3]">FINAL_TEST (17 storms / 1,429 observations)</strong>{" "}
+            was evaluated once after model selection was frozen. No additional FINAL_TEST evaluation
+            was performed during website development. Baselines are strictly segregated between{" "}
+            <strong className="text-[#E7EDF3]">Task A</strong> (instantaneous multi-modal estimation
+            without lagged intensity) and <strong className="text-[#E7EDF3]">Task B</strong>{" "}
+            (operational nowcasting conditioned on prior best-track intensity).
+          </p>
         </div>
 
-        <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center gap-6 text-[11px] text-slate-400 font-mono">
+        <div className="pt-2.5 border-t border-[#263545] flex flex-wrap items-center gap-x-6 gap-y-1 text-[11px] text-[#8D9BA8] font-mono tabular-nums">
           <span>Dataset: 109 storms (1997–2025)</span>
           <span>VAL: 17 storms / 1,815 obs (1998–2021; RI 92/1,576 = 5.84%)</span>
           <span>FINAL_TEST: 17 storms / 1,429 obs (1998–2019; RI 87/1,227 = 7.09%)</span>
-          <span>Bootstrap: N=2,000 paired storm-cluster (Seed 0)</span>
+          <span>Bootstrap: N=2,000 storm-cluster (Seed 0)</span>
         </div>
 
-        <div className="pt-2 border-t border-slate-800/80 text-xs text-slate-300 leading-relaxed">
-          <strong className="text-cyan-300">Ensemble Benchmark vs. Single Serving Checkpoint:</strong>{" "}
-          Headline paper metrics report the frozen <strong>3-Seed Ensemble</strong> (Seed 42 Ep10 + Seed 43 Ep6 + Seed 44 Ep12; FINAL_TEST Wind MAE 9.09 kt, Pmin MAE 4.90 hPa). Interactive Forecast Studio replays and executable PyTorch forward passes run the single <strong>S24 Seed 42 Ep10</strong> checkpoint (<strong>2,977,797</strong> unique trainable parameters, SHA-256 <code>352c2dbc...</code>; VAL Wind MAE 6.85 kt, FINAL_TEST Wind MAE 9.18 kt) for low-latency single-model CPU serving.
+        <div className="pt-2.5 border-t border-[#263545] text-xs text-[#B8C5D1] leading-relaxed">
+          <strong className="text-[#4CA6A2] font-semibold">
+            Ensemble Benchmark vs. Single Serving Checkpoint:
+          </strong>{" "}
+          Headline paper metrics report the frozen{" "}
+          <strong className="text-[#E7EDF3]">3-Seed Ensemble</strong> (Seed 42 Ep10 + Seed 43 Ep6 +
+          Seed 44 Ep12; FINAL_TEST Wind MAE 9.09 kt, Pmin MAE 4.90 hPa). Interactive Forecast Studio
+          replays and live CPU PyTorch runs serve the single{" "}
+          <strong className="text-[#E7EDF3]">S24 Seed 42 Ep10</strong> checkpoint (
+          <strong className="text-[#E7EDF3]">2,977,797</strong> trainable parameters, SHA-256{" "}
+          <code className="font-mono text-[#E7EDF3]">352c2dbc...</code>; VAL Wind MAE 6.85 kt,
+          FINAL_TEST Wind MAE 9.18 kt).
         </div>
       </div>
 
-      {/* Partition Switcher Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      {/* Partition Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263545] pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={() => setActivePartition("FINAL_TEST")}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5",
+              "px-3.5 py-2 rounded-md text-xs font-medium transition-colors inline-flex items-center gap-1.5",
               activePartition === "FINAL_TEST"
-                ? "bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20"
-                : "bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-white border border-slate-800"
+                ? "bg-[#4CA6A2] text-[#0D141C] font-semibold"
+                : "bg-[#17212C] text-[#8D9BA8] hover:bg-[#1D2936] hover:text-[#E7EDF3] border border-[#263545]"
             )}
           >
             <span>Held-Out Final Test (1,429 obs)</span>
-            <span className="px-1.5 py-0.5 rounded bg-cyan-950/40 text-slate-950 text-[10px] font-mono">
+            <span className="px-1.5 py-0.5 rounded bg-[#0D141C]/20 text-[10px] font-mono">
               FROZEN
             </span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActivePartition("VAL")}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5",
+              "px-3.5 py-2 rounded-md text-xs font-medium transition-colors",
               activePartition === "VAL"
-                ? "bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20"
-                : "bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-white border border-slate-800"
+                ? "bg-[#4CA6A2] text-[#0D141C] font-semibold"
+                : "bg-[#17212C] text-[#8D9BA8] hover:bg-[#1D2936] hover:text-[#E7EDF3] border border-[#263545]"
             )}
           >
-            <span>Validation Split (1,815 obs)</span>
+            Validation Split (1,815 obs)
           </button>
 
           <button
+            type="button"
             onClick={() => setActivePartition("GAP")}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5",
+              "px-3.5 py-2 rounded-md text-xs font-medium transition-colors",
               activePartition === "GAP"
-                ? "bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20"
-                : "bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-white border border-slate-800"
+                ? "bg-[#4CA6A2] text-[#0D141C] font-semibold"
+                : "bg-[#17212C] text-[#8D9BA8] hover:bg-[#1D2936] hover:text-[#E7EDF3] border border-[#263545]"
             )}
           >
-            <span>Generalization Gap (TEST - VAL)</span>
+            Generalization Gap (TEST - VAL)
           </button>
         </div>
 
-        <div className="text-xs text-slate-400">
+        <div className="text-xs text-[#8D9BA8] font-mono">
           {activePartition === "FINAL_TEST"
-            ? "Out-of-sample held-out performance (evaluated once)"
+            ? "Out-of-sample held-out evaluation (n: wind 1,429 · major 164 · Pmin 1,173 · RI 1,227 · track 219)"
             : activePartition === "VAL"
-            ? "Validation checkpoint & hyperparameter selection split"
-            : "Signed shift (TEST − VAL); TEST RI prevalence = 9.56% vs VAL ~5%"}
+            ? "Validation split (n: wind 1,815 · major 245 · Pmin 1,604 · RI 1,576 · track 270)"
+            : "Signed shift (TEST − VAL); RI prevalence 7.09% (87/1,227) vs VAL 5.84% (92/1,576)"}
         </div>
       </div>
 
-      {/* Main Benchmark Data Table */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden shadow-xl">
+      {/* Publication Benchmark Table */}
+      <div className="rounded-lg border border-[#263545] bg-[#17212C] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-slate-950/90 text-slate-400 font-mono border-b border-slate-800">
-                <th className="py-3 px-4">Model & Baseline</th>
-                <th className="py-3 px-3">Type</th>
-                <th className="py-3 px-3 text-right">Wind MAE (kt)</th>
-                <th className="py-3 px-3 text-right">Major MAE (kt)</th>
-                <th className="py-3 px-3 text-right">Pmin MAE (hPa)</th>
-                <th className="py-3 px-3 text-right">Stage Acc (%)</th>
-                <th className="py-3 px-3 text-right">ΔV +24h (kt)</th>
-                <th className="py-3 px-3 text-right">RI PR-AUC</th>
-                <th className="py-3 px-3 text-right">Track 24h (km)</th>
+              <tr className="bg-[#131D27] text-[#8D9BA8] font-mono border-b border-[#263545]">
+                <th className="py-2.5 px-3.5">Model &amp; Baseline</th>
+                <th className="py-2.5 px-2.5">Type</th>
+                <th className="py-2.5 px-2.5 text-right">n (Wind)</th>
+                <th className="py-2.5 px-2.5 text-right">Wind MAE (kt)</th>
+                <th className="py-2.5 px-2.5 text-right">Major MAE (kt)</th>
+                <th className="py-2.5 px-2.5 text-right">Pmin MAE (hPa)</th>
+                <th className="py-2.5 px-2.5 text-right">Stage Acc (%)</th>
+                <th className="py-2.5 px-2.5 text-right">ΔV +24h (kt)</th>
+                <th className="py-2.5 px-2.5 text-right">RI PR-AUC</th>
+                <th className="py-2.5 px-2.5 text-right">Track 24h (km)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/50 font-mono">
+            <tbody className="divide-y divide-[#263545]/60 font-mono tabular-nums">
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-slate-500 font-sans">
+                  <td colSpan={10} className="py-8 text-center text-[#8D9BA8] font-sans">
                     Loading frozen benchmark tables...
                   </td>
                 </tr>
@@ -293,10 +313,10 @@ export default function ResearchPage() {
                   return (
                     <React.Fragment key={idx}>
                       {showTaskHeader && (
-                        <tr className="bg-slate-950/90 font-sans border-t-2 border-slate-700/80">
+                        <tr className="bg-[#0D141C] font-sans border-t-2 border-[#263545]">
                           <td
-                            colSpan={9}
-                            className="py-2.5 px-4 font-bold text-cyan-300 text-xs tracking-wide"
+                            colSpan={10}
+                            className="py-2 px-3.5 font-semibold text-[#4CA6A2] text-xs"
                           >
                             {row.task}
                           </td>
@@ -306,32 +326,28 @@ export default function ResearchPage() {
                         className={cn(
                           "transition-colors",
                           isPrimary
-                            ? "bg-cyan-950/30 text-white font-semibold"
+                            ? "bg-[#4CA6A2]/12 text-[#E7EDF3] font-semibold"
                             : isSubSeed
-                            ? "text-slate-400 text-[11px]"
-                            : "hover:bg-slate-800/40 text-slate-300"
+                            ? "text-[#8D9BA8] text-[11px]"
+                            : "hover:bg-[#1D2936]/50 text-[#B8C5D1]"
                         )}
                       >
-                        <td className="py-2.5 px-4 font-sans flex items-center gap-1.5">
-                          {isPrimary && (
-                            <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0" />
-                          )}
-                          <span className={cn(isPrimary ? "font-bold text-white" : "")}>
+                        <td className="py-2 px-3.5 font-sans">
+                          <span className={cn(isPrimary ? "font-semibold text-[#E7EDF3]" : "")}>
                             {row.model}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-slate-400 text-[11px] font-sans">
+                        <td className="py-2 px-2.5 text-[#8D9BA8] text-[11px] font-sans">
                           {row.type}
                         </td>
-                        <td className="py-2.5 px-3 text-right">{row.wind}</td>
-                        <td className="py-2.5 px-3 text-right">{row.major}</td>
-                        <td className="py-2.5 px-3 text-right">{row.pressure}</td>
-                        <td className="py-2.5 px-3 text-right">{row.stage}</td>
-                        <td className="py-2.5 px-3 text-right">{row.dv24}</td>
-                        <td className="py-2.5 px-3 text-right font-bold text-amber-400">
-                          {row.ri}
-                        </td>
-                        <td className="py-2.5 px-3 text-right">{row.track24}</td>
+                        <td className="py-2 px-2.5 text-right text-[#8D9BA8]">{row.nWind}</td>
+                        <td className="py-2 px-2.5 text-right">{row.wind}</td>
+                        <td className="py-2 px-2.5 text-right">{row.major}</td>
+                        <td className="py-2 px-2.5 text-right">{row.pressure}</td>
+                        <td className="py-2 px-2.5 text-right">{row.stage}</td>
+                        <td className="py-2 px-2.5 text-right">{row.dv24}</td>
+                        <td className="py-2 px-2.5 text-right text-[#D99B4E]">{row.ri}</td>
+                        <td className="py-2 px-2.5 text-right">{row.track24}</td>
                       </tr>
                     </React.Fragment>
                   );
@@ -340,21 +356,27 @@ export default function ResearchPage() {
             </tbody>
           </table>
         </div>
+        <div className="px-4 py-2.5 border-t border-[#263545] bg-[#131D27] text-[11px] text-[#8D9BA8] leading-relaxed">
+          <strong className="text-[#E7EDF3] font-medium">Track Metric Footnote:</strong> Ensemble
+          +24h track error from saved per-member FINAL_TEST displacement vectors (n=219):
+          TC-GraphFormer S24 = 186.54 km Euclidean / 185.19 km geodesic (186.76 km member-averaged);
+          CNN-LSTM = 186.37 / 185.05 km; ConvLSTM = 183.89 / 182.54 km.
+        </div>
       </div>
 
-      {/* Paired Bootstrap Confidence Intervals Card (Populated Dynamically from research_metrics.json) */}
-      <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-4">
-        <div className="flex items-center gap-2">
-          <GitBranch className="w-4 h-4 text-cyan-400" />
-          <h3 className="text-lg font-bold text-white">
+      {/* Paired Bootstrap Confidence Intervals */}
+      <div className="p-5 rounded-lg bg-[#17212C] border border-[#263545] space-y-4">
+        <div>
+          <h2 className="text-base font-semibold text-[#E7EDF3]">
             FINAL_TEST Paired Storm-Cluster Bootstrap Significance Tests (N = 2,000, Seed 0)
-          </h3>
+          </h2>
+          <p className="text-xs text-[#8D9BA8] mt-1 leading-relaxed">
+            Resamples entire 17-storm trajectories to account for temporal autocorrelation
+            (TC-GraphFormer S24 3-Seed Ensemble minus comparator).
+          </p>
         </div>
-        <p className="text-xs text-slate-400 leading-relaxed">
-          Standard i.i.d. sample bootstrap artificially narrows confidence intervals due to temporal autocorrelation along cyclone tracks. Every card below is computed directly from the frozen storm-clustered paired bootstrap (resampling entire 17-storm trajectories, TC-GraphFormer S24 3-Seed Ensemble minus comparator).
-        </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {BOOTSTRAP_CARDS.map((spec) => {
             const metric =
               bootAll?.[spec.compKey]?.paired_deltas_a_minus_b?.[spec.metricKey];
@@ -371,16 +393,16 @@ export default function ResearchPage() {
             return (
               <div
                 key={spec.title}
-                className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2"
+                className="p-4 rounded-lg bg-[#0D141C] border border-[#263545] space-y-2"
               >
                 <div className="flex items-center justify-between text-xs gap-2">
-                  <span className="font-semibold text-white">{spec.title}</span>
+                  <span className="font-medium text-[#E7EDF3]">{spec.title}</span>
                   <span
                     className={cn(
-                      "font-mono text-[10px] px-1.5 py-0.5 rounded",
+                      "font-mono text-[10px] px-1.5 py-0.5 rounded border",
                       excludesZero && favorable
-                        ? "bg-emerald-950/70 text-emerald-300 border border-emerald-800/50"
-                        : "bg-slate-900 text-slate-400 border border-slate-800"
+                        ? "bg-[#4CA6A2]/15 text-[#4CA6A2] border-[#4CA6A2]/40"
+                        : "bg-[#17212C] text-[#8D9BA8] border-[#263545]"
                     )}
                   >
                     {excludesZero && favorable ? "Significant" : "NS"}
@@ -388,17 +410,17 @@ export default function ResearchPage() {
                 </div>
                 <div
                   className={cn(
-                    "text-lg font-bold font-mono",
-                    excludesZero && favorable ? "text-cyan-400" : "text-slate-300"
+                    "text-lg font-semibold font-mono tabular-nums",
+                    excludesZero && favorable ? "text-[#4CA6A2]" : "text-[#E7EDF3]"
                   )}
                 >
                   {delta !== null
                     ? `${delta >= 0 ? "+" : ""}${delta.toFixed(decimals)}${unitSuffix}`
                     : "—"}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#8D9BA8] font-mono tabular-nums">
                   95% CI:{" "}
-                  <span className="text-slate-200 font-mono">
+                  <span className="text-[#E7EDF3]">
                     {lo !== null && hi !== null
                       ? `[${lo >= 0 ? "+" : ""}${lo.toFixed(decimals)}, ${
                           hi >= 0 ? "+" : ""
@@ -408,21 +430,13 @@ export default function ResearchPage() {
                 </div>
                 <div
                   className={cn(
-                    "text-[11px] flex items-center gap-1",
-                    excludesZero && favorable ? "text-emerald-400" : "text-amber-400"
+                    "text-[11px]",
+                    excludesZero && favorable ? "text-[#4CA6A2]" : "text-[#D99B4E]"
                   )}
                 >
-                  {excludesZero && favorable ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>CI excludes zero: Statistically Significant</span>
-                    </>
-                  ) : (
-                    <>
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      <span>CI spans zero: Not Statistically Significant</span>
-                    </>
-                  )}
+                  {excludesZero && favorable
+                    ? "CI excludes zero: Statistically Significant"
+                    : "CI spans zero: Not Statistically Significant"}
                 </div>
               </div>
             );
@@ -430,53 +444,53 @@ export default function ResearchPage() {
         </div>
       </div>
 
-      {/* Honest Scientific Conclusions (Derived directly from research_metrics.json) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
-          <div className="flex items-center gap-2 text-cyan-400 text-sm font-bold">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Documented Strengths & Verified Gains</span>
-          </div>
-          <ul className="space-y-2 text-xs text-slate-300 leading-relaxed list-disc list-inside">
+      {/* Honest Scientific Conclusions */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="p-5 rounded-lg bg-[#17212C] border border-[#263545] space-y-3">
+          <h2 className="text-sm font-semibold text-[#4CA6A2]">
+            Documented Strengths &amp; Verified Gains
+          </h2>
+          <ul className="space-y-2 text-xs text-[#B8C5D1] leading-relaxed list-disc list-inside">
             <li>
-              <strong>Minimum Central Pressure (Pmin):</strong>{" "}
+              <strong className="text-[#E7EDF3]">Minimum Central Pressure (Pmin):</strong>{" "}
               {takeaways.central_pressure ||
                 "TC-GraphFormer achieves statistically significant gains over CNNLSTM (delta -1.14 hPa) and ConvLSTM (delta -0.91 hPa)."}
             </li>
             <li>
-              <strong>Maximum Sustained Wind (Vmax):</strong>{" "}
+              <strong className="text-[#E7EDF3]">Maximum Sustained Wind (Vmax):</strong>{" "}
               {takeaways.wind_mae ||
                 "TC-GraphFormer achieves statistically significant gains over ConvLSTM (delta -2.00 kt), while difference vs CNNLSTM (delta -0.76 kt) crosses zero."}
             </li>
             <li>
-              <strong>Multi-Task Synthesis:</strong> Unifies 6 distinct physical and kinematic tasks inside 2,977,797 unique trainable parameters across five satellite and synoptic modalities.
+              <strong className="text-[#E7EDF3]">Multi-Task Synthesis:</strong> Unifies 6 physical
+              and kinematic tasks inside 2,977,797 unique trainable parameters across five satellite
+              and synoptic modalities.
             </li>
           </ul>
         </div>
 
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
-          <div className="flex items-center gap-2 text-amber-400 text-sm font-bold">
-            <AlertTriangle className="w-4 h-4" />
-            <span>Honest Limitations & Negative Findings</span>
-          </div>
-          <ul className="space-y-2 text-xs text-slate-300 leading-relaxed list-disc list-inside">
+        <div className="p-5 rounded-lg bg-[#17212C] border border-[#263545] space-y-3">
+          <h2 className="text-sm font-semibold text-[#D99B4E]">
+            Honest Limitations &amp; Negative Findings
+          </h2>
+          <ul className="space-y-2 text-xs text-[#B8C5D1] leading-relaxed list-disc list-inside">
             <li>
-              <strong>Rapid Intensification (RI):</strong>{" "}
+              <strong className="text-[#E7EDF3]">Rapid Intensification (RI):</strong>{" "}
               {takeaways.rapid_intensification ||
                 "CNNLSTM (0.3698) and Tabular GBDT (0.3363) demonstrate parity or slight point advantage over TC-GraphFormer (0.3222) on TEST; difference is not statistically significant."}
             </li>
             <li>
-              <strong>Track Displacement:</strong>{" "}
+              <strong className="text-[#E7EDF3]">Track Displacement:</strong>{" "}
               {takeaways.track_displacement ||
                 "ConvLSTM achieves lowest +24h track error (184.29 km; +9.77 km skill over causal velocity, p=0.009). TC-GraphFormer achieves 186.76 km (+7.31 km skill, p=0.054)."}
             </li>
             <li>
-              <strong>Ablation Findings (Single-Seed):</strong>{" "}
+              <strong className="text-[#E7EDF3]">Ablation Findings (Single-Seed):</strong>{" "}
               {takeaways.ablation_findings ||
                 "Temporal transformer is the single critical architectural module (no_temporal degrades loss by +1.08 above 3-seed mean); graph and fusion modules operate within seed noise."}
             </li>
             <li>
-              <strong>Missing-Sensor Robustness (VAL, Seed-42):</strong>{" "}
+              <strong className="text-[#E7EDF3]">Missing-Sensor Robustness (VAL, Seed-42):</strong>{" "}
               {takeaways.missing_sensor_robustness ||
                 "Under OOD modality drops, TC-GraphFormer does not degrade less on all-wind MAE (+9.45 kt all-satellite drop vs +9.02 kt CNNLSTM / +7.73 kt ConvLSTM), though major-hurricane MAE (n=245) degrades less (+7.99 kt vs +40.18 / +33.89 kt)."}
             </li>
@@ -484,13 +498,13 @@ export default function ResearchPage() {
         </div>
       </div>
 
-      {/* Research Figures Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden">
-          <div className="p-3 border-b border-slate-800 text-xs font-semibold text-slate-300">
-            Training & Validation Convergence Curves (S24 Recipe)
+      {/* Research Figures */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="rounded-lg border border-[#263545] bg-[#17212C] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[#263545] bg-[#131D27] text-xs font-semibold text-[#E7EDF3]">
+            Training &amp; Validation Convergence Curves (S24 Recipe)
           </div>
-          <div className="p-2 bg-slate-950 flex items-center justify-center">
+          <div className="p-3 bg-[#0B1118] flex items-center justify-center">
             <img
               src="/figures/tc_graphformer_training_curves.png"
               alt="Training and validation convergence curves for the TC-GraphFormer S24 recipe"
@@ -499,11 +513,11 @@ export default function ResearchPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden">
-          <div className="p-3 border-b border-slate-800 text-xs font-semibold text-slate-300">
-            Rapid Intensification Reliability & Calibration Curves
+        <div className="rounded-lg border border-[#263545] bg-[#17212C] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[#263545] bg-[#131D27] text-xs font-semibold text-[#E7EDF3]">
+            Rapid Intensification Reliability &amp; Calibration Curves
           </div>
-          <div className="p-2 bg-slate-950 flex items-center justify-center">
+          <div className="p-3 bg-[#0B1118] flex items-center justify-center">
             <img
               src="/figures/tc_graphformer_ri_reliability_and_calibration.png"
               alt="Rapid intensification reliability and calibration curves"

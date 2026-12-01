@@ -19,10 +19,7 @@ import {
 import StormLifecycleCharts from "@/components/StormLifecycleCharts";
 import {
   Search,
-  Activity,
-  Clock,
   ArrowRight,
-  Radar,
   Play,
   Pause,
   RotateCcw,
@@ -30,18 +27,13 @@ import {
   SkipForward,
   Crosshair,
   Compass,
-  Sparkles,
-  Layers,
 } from "lucide-react";
 
 const StormMap = dynamic(() => import("@/components/StormMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[500px] rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500">
-      <div className="flex flex-col items-center gap-2">
-        <Radar className="w-8 h-8 animate-spin text-cyan-500" />
-        <span className="text-sm">Initializing Trajectory Map...</span>
-      </div>
+    <div className="w-full h-[460px] rounded-lg bg-[#17212C] border border-[#263545] flex items-center justify-center text-[#8D9BA8] text-sm">
+      Initializing Trajectory Map...
     </div>
   ),
 });
@@ -73,18 +65,16 @@ function StormExplorerContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Filter state
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedBasin, setSelectedBasin] = useState<string>("ALL");
   const [selectedSeason, setSelectedSeason] = useState<string>("ALL");
 
-  // Selection & lifecycle playback state
   const [selectedStormId, setSelectedStormId] = useState<string | null>(null);
   const [stormDetail, setStormDetail] = useState<StormDetail | null>(null);
   const [selectedSampleIndex, setSelectedSampleIndex] = useState<number>(0);
 
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [speedIndex, setSpeedIndex] = useState<number>(1); // default 1x (650ms)
+  const [speedIndex, setSpeedIndex] = useState<number>(1);
   const [autoFollow, setAutoFollow] = useState<boolean>(false);
   const [resetSignal, setResetSignal] = useState<number>(0);
 
@@ -93,7 +83,6 @@ function StormExplorerContent() {
     [supportedCompute]
   );
 
-  // Load catalog and supported compute fixtures on mount
   useEffect(() => {
     fetchSupportedComputeSamples().then(setSupportedCompute);
     fetchCatalog()
@@ -114,7 +103,6 @@ function StormExplorerContent() {
       });
   }, [queryStorm]);
 
-  // Load storm detail when selectedStormId changes
   useEffect(() => {
     if (!selectedStormId) return;
     setIsPlaying(false);
@@ -135,7 +123,6 @@ function StormExplorerContent() {
       });
   }, [selectedStormId, querySample]);
 
-  // Deterministic lifecycle playback timer with strict cleanup
   useEffect(() => {
     if (!isPlaying || !stormDetail || stormDetail.samples_timeline.length <= 1) {
       return;
@@ -213,59 +200,58 @@ function StormExplorerContent() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 flex flex-col">
-      {/* Page Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-2 text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-1">
-          <Radar className="w-4 h-4" />
-          <span>Full-Lifecycle Historical Archive & Observation Explorer</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-1 flex flex-col space-y-4">
+      {/* Compact Header (Map-First) */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 border-b border-[#263545] pb-3">
+        <div>
+          <div className="text-[11px] font-mono text-[#4CA6A2] uppercase tracking-wider">
+            Historical Archive · 17 Validation Cyclones (1998–2021)
+          </div>
+          <h1 className="text-2xl font-semibold text-[#E7EDF3] tracking-tight">
+            Storm Lifecycle &amp; Overpass Explorer
+          </h1>
         </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">
-          Storm Lifecycle &amp; Overpass Explorer
-        </h1>
-        <p className="text-sm text-slate-400 mt-1 max-w-3xl">
-          Watch the complete observed evolution of all 17 verified validation tropical cyclones across 5 basins. Pause at any satellite overpass to launch a 24-hour multi-task forecast from that exact issue time.
+        <p className="text-xs text-[#8D9BA8] max-w-xl">
+          Inspect observed storm evolution across 5 basins and pause at any satellite overpass to
+          open a 24-hour forecast from that exact issue time.
         </p>
       </div>
 
       {loading ? (
-        <div className="flex-1 flex items-center justify-center py-20 text-slate-400">
-          <div className="flex flex-col items-center gap-3">
-            <Radar className="w-8 h-8 animate-spin text-cyan-400" />
-            <span className="text-sm">Loading verified storm catalog...</span>
-          </div>
+        <div className="flex-1 flex items-center justify-center py-20 text-[#8D9BA8] text-sm">
+          Loading verified storm catalog...
         </div>
       ) : error ? (
-        <div className="p-6 rounded-xl bg-red-950/30 border border-red-900/50 text-red-400 text-sm">
+        <div className="p-5 rounded-lg bg-[#17212C] border border-[#D96B6B]/60 text-[#D96B6B] text-sm">
           {error}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Column: Search, Filters & Storm List (4 cols) */}
-          <div className="lg:col-span-4 space-y-4">
-            <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
+          <div className="lg:col-span-4 space-y-3">
+            <div className="p-3.5 rounded-lg bg-[#17212C] border border-[#263545] space-y-2.5">
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#8D9BA8] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   aria-label="Search storm name or ID"
                   placeholder="Search storm name or ID..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
+                  className="w-full pl-8 pr-3 py-1.5 bg-[#0D141C] border border-[#263545] rounded-md text-xs text-[#E7EDF3] placeholder-[#8D9BA8] focus:outline-none focus:border-[#4CA6A2]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <label htmlFor="storm-basin-filter" className="block text-slate-400 mb-1">
+                  <label htmlFor="storm-basin-filter" className="block text-[11px] text-[#8D9BA8] mb-1">
                     Basin
                   </label>
                   <select
                     id="storm-basin-filter"
                     value={selectedBasin}
                     onChange={(e) => setSelectedBasin(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-300 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-2 py-1.5 bg-[#0D141C] border border-[#263545] rounded-md text-[#E7EDF3] text-xs focus:outline-none focus:border-[#4CA6A2]"
                   >
                     <option value="ALL">All Basins</option>
                     {basins.map((b) => (
@@ -277,14 +263,14 @@ function StormExplorerContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="storm-season-filter" className="block text-slate-400 mb-1">
+                  <label htmlFor="storm-season-filter" className="block text-[11px] text-[#8D9BA8] mb-1">
                     Season
                   </label>
                   <select
                     id="storm-season-filter"
                     value={selectedSeason}
                     onChange={(e) => setSelectedSeason(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-300 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-2 py-1.5 bg-[#0D141C] border border-[#263545] rounded-md text-[#E7EDF3] text-xs focus:outline-none focus:border-[#4CA6A2]"
                   >
                     <option value="ALL">All Years</option>
                     {seasons.map((y) => (
@@ -296,30 +282,30 @@ function StormExplorerContent() {
                 </div>
               </div>
 
-              <div className="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+              <div className="text-[11px] text-[#8D9BA8] flex items-center justify-between pt-0.5 font-mono">
                 <span>
-                  Showing {filteredStorms.length} of{" "}
-                  {catalog?.total_supported_storms || 17} storms
+                  {filteredStorms.length} of {catalog?.total_supported_storms || 17} storms
                 </span>
                 {selectedBasin !== "ALL" || selectedSeason !== "ALL" || searchQuery ? (
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedBasin("ALL");
                       setSelectedSeason("ALL");
                       setSearchQuery("");
                     }}
-                    className="text-cyan-400 hover:underline"
+                    className="text-[#4CA6A2] hover:underline"
                   >
-                    Reset filters
+                    Reset
                   </button>
                 ) : null}
               </div>
             </div>
 
             {/* Storm List */}
-            <div className="space-y-2 max-h-[680px] overflow-y-auto pr-1">
+            <div className="space-y-1.5 max-h-[640px] overflow-y-auto pr-1">
               {filteredStorms.length === 0 ? (
-                <div className="p-8 text-center bg-slate-900/40 rounded-xl border border-slate-800 text-slate-500 text-sm">
+                <div className="p-6 text-center bg-[#17212C] rounded-lg border border-[#263545] text-[#8D9BA8] text-xs">
                   No storms match your filters.
                 </div>
               ) : (
@@ -329,47 +315,48 @@ function StormExplorerContent() {
 
                   return (
                     <button
+                      type="button"
                       key={storm.storm_id}
                       onClick={() => setSelectedStormId(storm.storm_id)}
                       className={cn(
-                        "w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between group",
+                        "w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors flex items-center justify-between gap-2",
                         isSelected
-                          ? "bg-slate-900 border-cyan-500/80 shadow-md shadow-cyan-500/10"
-                          : "bg-slate-950/60 border-slate-800/80 hover:bg-slate-900/70 hover:border-slate-700"
+                          ? "bg-[#17212C] border-[#4CA6A2]"
+                          : "bg-[#131D27] border-[#263545] hover:bg-[#17212C] hover:border-[#364B61]"
                       )}
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-white group-hover:text-cyan-300 transition-colors">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold text-sm text-[#E7EDF3] truncate">
                             {storm.storm_name || "UNNAMED"}
                           </span>
-                          <span className="font-mono text-xs text-slate-400">
+                          <span className="font-mono text-[11px] text-[#8D9BA8]">
                             ({storm.storm_id})
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-slate-400">
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#8D9BA8] font-mono tabular-nums mt-0.5">
                           <span>{storm.season}</span>
-                          <span>•</span>
+                          <span>·</span>
                           <span>{storm.basin}</span>
-                          <span>•</span>
-                          <span>{storm.overpass_count} overpasses</span>
+                          <span>·</span>
+                          <span>{storm.overpass_count} fixes</span>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
                         <div
                           className={cn(
-                            "text-xs font-semibold px-2 py-0.5 rounded-full inline-block",
+                            "text-[11px] font-medium px-2 py-0.5 rounded inline-block",
                             cat.bgColor,
                             cat.color
                           )}
                         >
                           {cat.label}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                        <div className="text-[11px] text-[#8D9BA8] font-mono tabular-nums mt-0.5">
                           {storm.peak_vmax_kt !== null
                             ? `${storm.peak_vmax_kt} kt`
-                            : "Not available"}
+                            : "N/A"}
                         </div>
                       </div>
                     </button>
@@ -379,42 +366,32 @@ function StormExplorerContent() {
             </div>
           </div>
 
-          {/* Right Column: Lifecycle Header, Map, Playback Controls & Charts (8 cols) */}
-          <div className="lg:col-span-8 space-y-5">
+          {/* Right Column: Compact Metadata Bar, Map, Lifecycle Timeline & Charts (8 cols) */}
+          <div className="lg:col-span-8 space-y-4">
             {stormDetail ? (
               <>
-                {/* Storm Header Info Card */}
-                <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                {/* Compact Storm Header & Actions */}
+                <div className="px-4 py-3.5 rounded-lg bg-[#17212C] border border-[#263545] flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-2xl font-bold text-white">
+                      <h2 className="text-xl font-semibold text-[#E7EDF3]">
                         {stormDetail.storm_name || "UNNAMED"}
                       </h2>
-                      <span className="text-sm font-mono text-cyan-400 px-2 py-0.5 rounded bg-slate-950 border border-slate-800">
+                      <span className="text-xs font-mono text-[#4CA6A2] px-2 py-0.5 rounded bg-[#0D141C] border border-[#263545]">
                         {stormDetail.storm_id}
                       </span>
-                      <span className="text-xs font-mono text-slate-400 px-2 py-0.5 rounded bg-slate-950 border border-slate-800">
+                      <span className="text-xs font-mono text-[#8D9BA8] px-2 py-0.5 rounded bg-[#0D141C] border border-[#263545] tabular-nums">
                         {totalObs} overpasses
                       </span>
                     </div>
-                    <div className="text-xs text-slate-400 mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span>
-                        Basin:{" "}
-                        <strong className="text-slate-200">
-                          {getBasinFullName(stormDetail.basin)} ({stormDetail.basin})
-                        </strong>
+                    <div className="text-[11px] text-[#8D9BA8] mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono tabular-nums">
+                      <span className="text-[#B8C5D1]">
+                        {getBasinFullName(stormDetail.basin)} ({stormDetail.basin}) · {stormDetail.season}
                       </span>
-                      <span>•</span>
+                      <span>·</span>
                       <span>
-                        Season: <strong className="text-slate-200">{stormDetail.season}</strong>
-                      </span>
-                      <span>•</span>
-                      <span>
-                        Observed Span:{" "}
-                        <strong className="text-slate-200 font-mono">
-                          {formatUtcIso(stormDetail.date_start_utc)} →{" "}
-                          {formatUtcIso(stormDetail.date_end_utc)}
-                        </strong>
+                        {formatUtcIso(stormDetail.date_start_utc)} →{" "}
+                        {formatUtcIso(stormDetail.date_end_utc)}
                       </span>
                     </div>
                   </div>
@@ -422,38 +399,37 @@ function StormExplorerContent() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/forecast/?storm=${stormDetail.storm_id}&sample=${currentSample?.sample_id || ""}`}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-semibold text-xs transition-all shadow-md"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#4CA6A2] hover:bg-[#5CB8B4] text-[#0D141C] font-semibold text-xs transition-colors"
                     >
-                      <Activity className="w-4 h-4" />
                       <span>Forecast from This Observation</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
 
                     <Link
                       href={`/sensors/?storm=${stormDetail.storm_id}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-[#0D141C] hover:bg-[#1D2936] text-[#E7EDF3] border border-[#263545] text-xs font-medium transition-colors"
                     >
-                      <Layers className="w-3.5 h-3.5 text-cyan-400" />
                       <span>Sensor Swaths</span>
                     </Link>
                   </div>
                 </div>
 
-                {/* Map Controls & Geographic Trajectory Map */}
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
-                    <span>
-                      Geographic Trajectory Map (OpenFreeMap Dark / WGS84 • Observed Track Only)
+                {/* Geographic Trajectory Map */}
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8D9BA8] px-0.5">
+                    <span className="font-mono">
+                      Observed Track · OpenFreeMap Dark (WGS84) · Click any fix marker
                     </span>
                     <div className="flex items-center gap-2">
                       <button
+                        type="button"
                         onClick={() => setAutoFollow((v) => !v)}
                         aria-pressed={autoFollow}
                         className={cn(
-                          "px-2.5 py-1 rounded-lg border text-[11px] font-medium flex items-center gap-1.5 transition-colors",
+                          "px-2.5 py-1 rounded-md border text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors",
                           autoFollow
-                            ? "bg-cyan-950/70 border-cyan-600 text-cyan-300"
-                            : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200"
+                            ? "bg-[#4CA6A2]/15 border-[#4CA6A2] text-[#4CA6A2]"
+                            : "bg-[#17212C] border-[#263545] text-[#8D9BA8] hover:text-[#E7EDF3]"
                         )}
                       >
                         <Crosshair className="w-3 h-3" />
@@ -461,13 +437,14 @@ function StormExplorerContent() {
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => {
                           setAutoFollow(false);
                           setResetSignal((n) => n + 1);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-medium flex items-center gap-1.5 transition-colors"
+                        className="px-2.5 py-1 rounded-md bg-[#17212C] hover:bg-[#1D2936] border border-[#263545] text-[#E7EDF3] text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors"
                       >
-                        <Compass className="w-3 h-3 text-cyan-400" />
+                        <Compass className="w-3 h-3 text-[#4CA6A2]" />
                         <span>Reset Map</span>
                       </button>
                     </div>
@@ -486,45 +463,49 @@ function StormExplorerContent() {
                   />
                 </div>
 
-                {/* Interactive Full-History Lifecycle Playback Controller */}
-                <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-cyan-400" />
-                      <span className="text-sm font-semibold text-white">
+                {/* Lifecycle Playback Controller */}
+                <div className="p-4 rounded-lg bg-[#17212C] border border-[#263545] space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#263545] pb-3">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-semibold text-[#E7EDF3] font-mono tabular-nums">
                         Historical Lifecycle Timeline ({selectedSampleIndex + 1} / {totalObs})
                       </span>
                       {isCurrentComputeReady && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-700/50 text-emerald-300 text-[10px] font-mono">
-                          <Sparkles className="w-3 h-3" />
-                          <span>Compute Fixture</span>
+                        <span className="px-2 py-0.5 rounded bg-[#4CA6A2]/15 border border-[#4CA6A2]/40 text-[#4CA6A2] text-[10px] font-mono">
+                          Compute Fixture
                         </span>
                       )}
                     </div>
 
-                    {/* Transport & Speed Controls */}
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={handleRestart}
                         aria-label="Restart storm lifecycle playback"
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+                        className="p-1.5 rounded-md bg-[#0D141C] hover:bg-[#1D2936] text-[#B8C5D1] border border-[#263545]"
                         title="Restart (Fix #1)"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleStep(-1)}
                         disabled={selectedSampleIndex <= 0}
                         aria-label="Previous observation"
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 border border-slate-700"
+                        className="p-1.5 rounded-md bg-[#0D141C] hover:bg-[#1D2936] disabled:opacity-40 text-[#B8C5D1] border border-[#263545]"
                         title="Previous Observation"
                       >
                         <SkipBack className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={handleTogglePlay}
-                        aria-label={isPlaying ? "Pause storm lifecycle playback" : "Play storm lifecycle playback"}
-                        className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5"
+                        aria-label={
+                          isPlaying
+                            ? "Pause storm lifecycle playback"
+                            : "Play storm lifecycle playback"
+                        }
+                        className="px-3 py-1.5 rounded-md bg-[#4CA6A2] hover:bg-[#5CB8B4] text-[#0D141C] text-xs font-semibold inline-flex items-center gap-1.5"
                       >
                         {isPlaying ? (
                           <>
@@ -539,26 +520,27 @@ function StormExplorerContent() {
                         )}
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleStep(1)}
                         disabled={selectedSampleIndex >= totalObs - 1}
                         aria-label="Next observation"
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 border border-slate-700"
+                        className="p-1.5 rounded-md bg-[#0D141C] hover:bg-[#1D2936] disabled:opacity-40 text-[#B8C5D1] border border-[#263545]"
                         title="Next Observation"
                       >
                         <SkipForward className="w-3.5 h-3.5" />
                       </button>
 
-                      {/* Speed Pills */}
-                      <div className="flex items-center rounded-lg bg-slate-950 border border-slate-800 p-0.5 ml-1">
+                      <div className="flex items-center rounded-md bg-[#0D141C] border border-[#263545] p-0.5 ml-1">
                         {PLAYBACK_SPEEDS.map((sp, i) => (
                           <button
+                            type="button"
                             key={sp.label}
                             onClick={() => setSpeedIndex(i)}
                             className={cn(
-                              "px-2 py-1 rounded text-[11px] font-mono transition-colors",
+                              "px-2 py-0.5 rounded text-[11px] font-mono transition-colors",
                               speedIndex === i
-                                ? "bg-slate-800 text-cyan-300 font-semibold"
-                                : "text-slate-500 hover:text-slate-300"
+                                ? "bg-[#1D2936] text-[#4CA6A2] font-semibold"
+                                : "text-[#8D9BA8] hover:text-[#E7EDF3]"
                             )}
                           >
                             {sp.label}
@@ -580,66 +562,64 @@ function StormExplorerContent() {
                         setIsPlaying(false);
                         setSelectedSampleIndex(Number(e.target.value));
                       }}
-                      className="w-full accent-cyan-400 cursor-pointer"
+                      className="w-full accent-[#4CA6A2] cursor-pointer"
                     />
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                      <span>Start: {formatUtcIso(stormDetail.date_start_utc)}</span>
-                      <span>
-                        {currentSample ? currentSample.sample_id : ""}
-                      </span>
-                      <span>End: {formatUtcIso(stormDetail.date_end_utc)}</span>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#8D9BA8] font-mono tabular-nums">
+                      <span>{formatUtcIso(stormDetail.date_start_utc)}</span>
+                      <span className="truncate">{currentSample ? currentSample.sample_id : ""}</span>
+                      <span>{formatUtcIso(stormDetail.date_end_utc)}</span>
                     </div>
                   </div>
 
-                  {/* Current Observation Diagnostic Cards */}
+                  {/* Current Observation Telemetry Grid */}
                   {currentSample && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1 text-xs">
-                      <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                        <div className="text-slate-500 mb-0.5">Timestamp (UTC)</div>
-                        <div className="font-mono font-semibold text-slate-200">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                      <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                        <div className="text-[11px] text-[#8D9BA8]">Timestamp (UTC)</div>
+                        <div className="font-mono font-medium text-[#E7EDF3] tabular-nums mt-0.5">
                           {formatUtcIso(currentSample.timestamp_utc)}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                        <div className="text-slate-500 mb-0.5">Observed Max Wind (Vmax)</div>
-                        <div className="font-mono font-semibold text-cyan-400">
+                      <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                        <div className="text-[11px] text-[#8D9BA8]">Observed Max Wind (Vmax)</div>
+                        <div className="font-mono font-semibold text-[#4CA6A2] tabular-nums mt-0.5">
                           {currentSample.vmax_kt !== null
                             ? `${currentSample.vmax_kt} kt`
                             : "Not available"}
                           {currentSample.vmax_kt !== null && (
-                            <span className="text-slate-400 font-normal ml-1.5">
+                            <span className="text-[#8D9BA8] font-normal ml-1.5">
                               ({getSaffirSimpsonCategory(currentSample.vmax_kt).label})
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                        <div className="text-slate-500 mb-0.5">Observed Min Pressure (Pmin)</div>
-                        <div className="font-mono font-semibold text-blue-300">
+                      <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                        <div className="text-[11px] text-[#8D9BA8]">Observed Min Pressure (Pmin)</div>
+                        <div className="font-mono font-semibold text-[#6EA8CE] tabular-nums mt-0.5">
                           {currentSample.pmin_hpa !== null
                             ? `${currentSample.pmin_hpa} hPa`
                             : "Not available"}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                        <div className="text-slate-500 mb-0.5">Cyclone Stage</div>
-                        <div className="font-mono font-semibold text-slate-200">
+                      <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                        <div className="text-[11px] text-[#8D9BA8]">Cyclone Stage</div>
+                        <div className="font-mono font-medium text-[#E7EDF3] mt-0.5">
                           {currentSample.stage_raw || "Not available"}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                        <div className="text-slate-500 mb-0.5">Observed Vortex Center</div>
-                        <div className="font-mono font-semibold text-slate-200">
+                      <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                        <div className="text-[11px] text-[#8D9BA8]">Observed Vortex Center</div>
+                        <div className="font-mono font-medium text-[#E7EDF3] tabular-nums mt-0.5">
                           {formatCoord(currentSample.lat, currentSample.lon)}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                        <div className="text-slate-500 mb-1">Sensor Availability</div>
+                      <div className="p-2.5 rounded bg-[#0D141C] border border-[#263545]">
+                        <div className="text-[11px] text-[#8D9BA8] mb-1">Sensor Availability</div>
                         <div className="flex flex-wrap gap-1">
                           {ALL_MODALITIES.map((mod) => {
                             const present =
@@ -655,8 +635,8 @@ function StormExplorerContent() {
                                 className={cn(
                                   "text-[10px] px-1.5 py-0.5 rounded font-mono border",
                                   present
-                                    ? "bg-cyan-950/60 border-cyan-800/60 text-cyan-300"
-                                    : "bg-slate-900 border-slate-800 text-slate-600 line-through"
+                                    ? "bg-[#4CA6A2]/15 border-[#4CA6A2]/40 text-[#E7EDF3]"
+                                    : "bg-[#131D27] border-[#263545] text-[#54667A] line-through"
                                 )}
                               >
                                 {mod}
@@ -668,14 +648,14 @@ function StormExplorerContent() {
                     </div>
                   )}
 
-                  {/* Note distinguishing historical replay vs 24h forecast */}
-                  <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <div className="pt-2 border-t border-[#263545] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8D9BA8]">
                     <span>
-                      Historical lifecycle playback displays verified past observations only (not a multi-day prediction).
+                      Historical lifecycle playback displays verified past observations only (not a
+                      multi-day prediction).
                     </span>
                     <Link
                       href={`/forecast/?storm=${stormDetail.storm_id}&sample=${currentSample?.sample_id || ""}`}
-                      className="text-cyan-400 hover:text-cyan-300 font-semibold inline-flex items-center gap-1"
+                      className="text-[#4CA6A2] hover:text-[#5CB8B4] font-medium inline-flex items-center gap-1"
                     >
                       <span>Forecast +6 to +24h from this fix</span>
                       <ArrowRight className="w-3 h-3" />
@@ -683,7 +663,7 @@ function StormExplorerContent() {
                   </div>
                 </div>
 
-                {/* Synchronized Observed Wind & Pressure Evolution Charts + Intensity Change Events */}
+                {/* Synchronized Observed Wind & Pressure Evolution Charts */}
                 <StormLifecycleCharts
                   samples={stormDetail.samples_timeline}
                   selectedIndex={selectedSampleIndex}
@@ -694,7 +674,7 @@ function StormExplorerContent() {
                 />
               </>
             ) : (
-              <div className="p-12 text-center rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400">
+              <div className="p-10 text-center rounded-lg bg-[#17212C] border border-[#263545] text-[#8D9BA8] text-sm">
                 Select a storm from the left to view its complete historical lifecycle.
               </div>
             )}
@@ -709,7 +689,7 @@ export default function StormsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-400">
+        <div className="min-h-screen flex items-center justify-center bg-[#0D141C] text-[#8D9BA8]">
           Loading Storm Lifecycle Explorer...
         </div>
       }
