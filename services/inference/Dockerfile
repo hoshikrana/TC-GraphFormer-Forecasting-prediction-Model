@@ -18,11 +18,10 @@ WORKDIR /app
 COPY services/inference/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy minimal model architecture code and inference service
+# Copy minimal model architecture code and inference service (includes services/inference/model.safetensors)
 COPY src/models /app/src/models
 COPY src/data /app/src/data
 COPY services/inference /app/services/inference
-COPY checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt /app/checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt
 
 # Non-root user for security
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app

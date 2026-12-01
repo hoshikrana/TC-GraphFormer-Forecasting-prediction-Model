@@ -154,8 +154,8 @@ This service is strictly a retrospective research demonstration evaluated on arc
     core_src = (INF_DIR / "core.py").read_text(encoding="utf-8")
     adapted_core = (
         core_src.replace(
-            'DEFAULT_CHECKPOINT_PATH = REPO_ROOT / "checkpoints" / "tcprimed_100gb_exp_s24" / "best_checkpoint.pt"',
-            'DEFAULT_CHECKPOINT_PATH = REPO_ROOT / "model.safetensors"',
+            'DEFAULT_SAFETENSORS_PATH = REPO_ROOT / "services" / "inference" / "model.safetensors"',
+            'DEFAULT_SAFETENSORS_PATH = REPO_ROOT / "model.safetensors"',
         )
         .replace(
             'FIXTURES_DIR = REPO_ROOT / "services" / "inference" / "fixtures"',

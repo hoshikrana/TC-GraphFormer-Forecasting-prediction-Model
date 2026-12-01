@@ -89,6 +89,10 @@ web/.next/
 web/out/
 web/tsconfig.tsbuildinfo
 
+# Duplicate staged serving weights (single canonical tracked copy lives at services/inference/model.safetensors;
+# run `python scripts/prepare_huggingface_deployment.py` to stage into deployment/huggingface/)
+deployment/huggingface/model.safetensors
+
 # Portable Windows Demo generated binary mirrors (rebuilt via scripts/build_portable_demo.py)
 portable-demo/site/
 portable-demo/model/

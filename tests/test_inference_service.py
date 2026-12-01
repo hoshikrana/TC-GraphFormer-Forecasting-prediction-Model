@@ -21,6 +21,9 @@ if str(REPO_ROOT) not in sys.path:
 from services.inference.core import (
     InferenceService,
     EXPECTED_SHA256,
+    EXPECTED_SAFETENSORS_SHA256,
+    DEFAULT_SAFETENSORS_PATH,
+    DEFAULT_PT_CHECKPOINT_PATH,
     DEFAULT_CHECKPOINT_PATH,
     FIXTURES_DIR,
 )
@@ -35,18 +38,30 @@ class TestInferenceService(unittest.TestCase):
         cls.client = TestClient(app)
 
     def test_01_checkpoint_sha256(self):
-        """Verify checkpoint file exists and matches pinned cryptographic SHA-256."""
-        self.assertTrue(DEFAULT_CHECKPOINT_PATH.exists())
+        """Verify canonical Safetensors serving weights (and optional .pt checkpoint) match pinned SHA-256."""
+        self.assertTrue(DEFAULT_SAFETENSORS_PATH.exists(), f"Missing {DEFAULT_SAFETENSORS_PATH}")
         hasher = hashlib.sha256()
-        with open(DEFAULT_CHECKPOINT_PATH, "rb") as f:
+        with open(DEFAULT_SAFETENSORS_PATH, "rb") as f:
             while chunk := f.read(1024 * 1024):
                 hasher.update(chunk)
-        actual_sha = hasher.hexdigest()
+        actual_sf_sha = hasher.hexdigest()
         self.assertEqual(
-            actual_sha,
-            EXPECTED_SHA256,
-            f"Checkpoint SHA-256 mismatch! Expected {EXPECTED_SHA256}, got {actual_sha}",
+            actual_sf_sha,
+            EXPECTED_SAFETENSORS_SHA256,
+            f"Safetensors SHA-256 mismatch! Expected {EXPECTED_SAFETENSORS_SHA256}, got {actual_sf_sha}",
         )
+
+        if DEFAULT_PT_CHECKPOINT_PATH.exists():
+            pt_hasher = hashlib.sha256()
+            with open(DEFAULT_PT_CHECKPOINT_PATH, "rb") as f:
+                while chunk := f.read(1024 * 1024):
+                    pt_hasher.update(chunk)
+            actual_pt_sha = pt_hasher.hexdigest()
+            self.assertEqual(
+                actual_pt_sha,
+                EXPECTED_SHA256,
+                f"Checkpoint SHA-256 mismatch! Expected {EXPECTED_SHA256}, got {actual_pt_sha}",
+            )
 
     def test_02_fixtures_manifest_and_count(self):
         """Verify all 25 validation fixtures exist and match manifest catalog."""
@@ -205,21 +220,25 @@ class TestInferenceService(unittest.TestCase):
         self.assertLess(p50, 250.0, f"Inference p50 latency too high: {p50:.2f} ms")
 
     def test_08_safetensors_parity(self):
-        """Verify model.safetensors loads cleanly and produces exact predictions."""
-        sf_path = REPO_ROOT / "services" / "inference" / "model.safetensors"
+        """Verify model.safetensors loads with strict SHA-256 and matches .pt checkpoint when present."""
+        sf_path = DEFAULT_SAFETENSORS_PATH
         self.assertTrue(sf_path.exists(), "Missing model.safetensors")
 
-        sf_service = InferenceService(checkpoint_path=str(sf_path), strict_sha=False)
+        sf_service = InferenceService(checkpoint_path=sf_path, strict_sha=True)
         self.assertTrue(sf_service.is_ready)
 
-        # Test first fixture
         sample_id = self.service.list_supported_samples()[0]["sample_id"]
-        res_pt = self.service.predict(sample_id)
         res_sf = sf_service.predict(sample_id)
 
-        self.assertAlmostEqual(res_pt["current_estimates"]["wind_kt"], res_sf["current_estimates"]["wind_kt"], places=4)
-        self.assertAlmostEqual(res_pt["current_estimates"]["pressure_hpa"], res_sf["current_estimates"]["pressure_hpa"], places=4)
-        self.assertAlmostEqual(res_pt["forecast"]["ri_probability_next_24h"], res_sf["forecast"]["ri_probability_next_24h"], places=4)
+        if DEFAULT_PT_CHECKPOINT_PATH.exists():
+            pt_service = InferenceService(checkpoint_path=DEFAULT_PT_CHECKPOINT_PATH, strict_sha=True)
+            res_pt = pt_service.predict(sample_id)
+            self.assertAlmostEqual(res_pt["current_estimates"]["wind_kt"], res_sf["current_estimates"]["wind_kt"], places=4)
+            self.assertAlmostEqual(res_pt["current_estimates"]["pressure_hpa"], res_sf["current_estimates"]["pressure_hpa"], places=4)
+            self.assertAlmostEqual(res_pt["forecast"]["ri_probability_next_24h"], res_sf["forecast"]["ri_probability_next_24h"], places=4)
+        else:
+            res_default = self.service.predict(sample_id)
+            self.assertAlmostEqual(res_default["current_estimates"]["wind_kt"], res_sf["current_estimates"]["wind_kt"], places=4)
 
 
 if __name__ == "__main__":

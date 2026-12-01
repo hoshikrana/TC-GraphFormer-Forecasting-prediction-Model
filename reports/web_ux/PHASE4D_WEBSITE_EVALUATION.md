@@ -128,7 +128,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 
 ### Terminal 2 — Static Production Website (`http://localhost:3000`)
 ```powershell
-$env:PATH = "C:\Users\Koj Sambyo\tools\nodejs;" + $env:PATH
+$env:PATH = "<path-to-nodejs>;" + $env:PATH
 npx serve web/out -p 3000
 ```
 Then open `http://localhost:3000/` in any modern browser. Forecast Studio automatically detects `http://localhost:8000` for live PyTorch execution and degrades cleanly to archived historical replay if Terminal 1 is stopped.

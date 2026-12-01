@@ -33,31 +33,31 @@
 
 ## Frozen Benchmark Performance Summary
 
-> **Evaluation Protocol:** `FINAL_TEST` (17 held-out storms, 1,429 observations) was evaluated once after model selection was frozen. No additional `FINAL_TEST` evaluation was performed during website development.
+> **Evaluation Protocol:** `FINAL_TEST` (17 held-out storms, seasons `1998–2019`, 1,429 total observations; scored `n`: 1,429 wind, 164 major, 1,173 pressure, 1,170 stage, 1,227 $\Delta V_{24\text{h}}$ & RI [87 positives, `7.09%` prevalence, chance PR-AUC `0.0709`], 219 +24h track) was evaluated once after model selection was frozen. No additional `FINAL_TEST` evaluation was performed during website development or reporting audits.
 
 ### Single Deployed Checkpoint (`S24 Seed 42 Ep10` — Served by this Endpoint)
 
-| Metric | Validation (`VAL`, 1,815 obs / 17 storms) | Held-Out Test (`FINAL_TEST`, 1,429 obs / 17 storms) |
+| Metric | Validation (`VAL`, `1998–2021`, `n`) | Held-Out Test (`FINAL_TEST`, `1998–2019`, `n`) |
 |---|---|---|
-| Maximum Sustained Wind ($V_{\max}$) MAE | **6.85 kt** | **9.18 kt** |
-| Major Cyclone ($\ge 96$ kt) Wind MAE | **7.68 kt** | **7.40 kt** |
-| Minimum Central Pressure ($P_{\min}$) MAE | **5.75 hPa** | **5.20 hPa** |
-| Balanced Stage Accuracy | **71.42%** | **55.33%** |
-| +24h Intensity Change ($\Delta V_{24}$) MAE | **9.86 kt** | **10.11 kt** |
-| Rapid Intensification (RI) PR-AUC | **0.5511** | **0.3240** |
-| +24h Track Displacement Error | **212.88 km** | **187.45 km** (+6.61 km vs causal velocity) |
+| Maximum Sustained Wind ($V_{\max}$) MAE | **6.85 kt** (`n = 1,815`) | **9.18 kt** (`n = 1,429`) |
+| Major Cyclone ($\ge 96$ kt) Wind MAE | **7.68 kt** (`n = 245`) | **7.40 kt** (`n = 164`) |
+| Minimum Central Pressure ($P_{\min}$) MAE | **5.75 hPa** (`n = 1,604`) | **5.20 hPa** (`n = 1,173`) |
+| Balanced Stage Accuracy | **71.42%** (`n = 1,549`) | **55.33%** (`n = 1,170`) |
+| +24h Intensity Change ($\Delta V_{24}$) MAE | **9.86 kt** (`n = 1,576`) | **10.11 kt** (`n = 1,227`) |
+| Rapid Intensification (RI) PR-AUC | **0.5511** (`n = 1,576`; 92 pos / `5.84%`) | **0.3240** (`n = 1,227`; 87 pos / `7.09%`) |
+| +24h Track Displacement Error | **212.88 km** (`n = 270`) | **187.45 km** (+6.61 km vs causal velocity; `n = 219`) |
 
 ### Primary Paper Model (`S24 3-Seed Ensemble`: Seed 42 Ep10 + Seed 43 Ep6 + Seed 44 Ep12)
 
-| Metric | Validation (`VAL`, 1,815 obs) | Held-Out Test (`FINAL_TEST`, 1,429 obs) |
+| Metric | Validation (`VAL`, `1998–2021`, `n`) | Held-Out Test (`FINAL_TEST`, `1998–2019`, `n`) |
 |---|---|---|
-| Maximum Sustained Wind ($V_{\max}$) MAE | **6.86 kt** | **9.09 kt** |
-| Major Cyclone ($\ge 96$ kt) Wind MAE | **7.21 kt** | **6.27 kt** |
-| Minimum Central Pressure ($P_{\min}$) MAE | **5.51 hPa** | **4.90 hPa** |
-| Balanced Stage Accuracy | **68.04%** | **57.23%** |
-| +24h Intensity Change ($\Delta V_{24}$) MAE | **9.63 kt** | **10.16 kt** |
-| Rapid Intensification (RI) PR-AUC | **0.6015** | **0.3222** |
-| +24h Track Displacement Error | **212.99 km** | **186.76 km** (+7.31 km vs causal velocity) |
+| Maximum Sustained Wind ($V_{\max}$) MAE | **6.86 kt** (`n = 1,815`) | **9.09 kt** (`n = 1,429`) |
+| Major Cyclone ($\ge 96$ kt) Wind MAE | **7.21 kt** (`n = 245`) | **6.27 kt** (`n = 164`) |
+| Minimum Central Pressure ($P_{\min}$) MAE | **5.51 hPa** (`n = 1,604`) | **4.90 hPa** (`n = 1,173`) |
+| Balanced Stage Accuracy | **68.04%** (`n = 1,549`) | **57.23%** (`n = 1,170`) |
+| +24h Intensity Change ($\Delta V_{24}$) MAE | **9.63 kt** (`n = 1,576`) | **10.16 kt** (`n = 1,227`) |
+| Rapid Intensification (RI) PR-AUC | **0.6015** (`n = 1,576`; chance `0.0584`) | **0.3222** (`n = 1,227`; chance `0.0709`) |
+| +24h Track Displacement Error | **212.99 km** (`n = 270`; `210.65 km` geo) | **186.76 km** member-avg / **186.54 km** vec-avg / **185.19 km** geo (`n = 219`) |
 
 *Note: On held-out `FINAL_TEST`, statistically significant paired storm-cluster bootstrap improvements (95% CI excluding zero) are observed for $P_{\min}$ MAE vs CNN-LSTM (`-1.14 hPa`) and ConvLSTM (`-0.91 hPa`), and for $V_{\max}$ MAE vs ConvLSTM (`-2.00 kt`). CNN-LSTM (`0.3698`) and lagged Tabular GBDT (`0.3363`) meet or exceed TC-GraphFormer (`0.3222`) on RI PR-AUC (difference not statistically significant).*
 

@@ -2,8 +2,9 @@
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg?style=flat&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Next.js 14](https://img.shields.io/badge/Web-Next.js%2014%20Static-0D141C.svg?style=flat&logo=nextdotjs&logoColor=white)](web/)
 [![Dataset: NOAA TC PRIMED](https://img.shields.io/badge/Dataset-NOAA%20TC%20PRIMED%20v01r01--final-0077B6.svg?style=flat&logo=amazon-aws&logoColor=white)](https://registry.opendata.aws/noaa-nesdis-tcprimed-pds/)
-[![Tests: 295 Passing](https://img.shields.io/badge/Tests-295%20Passing%20(100%25)-success.svg?style=flat&logo=checkmarx&logoColor=white)](tests/)
+[![Tests: 322 Passing](https://img.shields.io/badge/Tests-322%20Python%20%2B%2057%20Browser-success.svg?style=flat&logo=checkmarx&logoColor=white)](tests/)
 [![Architecture: Graph--Transformer](https://img.shields.io/badge/Architecture-Graph--Transformer-8A2BE2.svg?style=flat)](src/models/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat)](LICENSE)
 
@@ -20,6 +21,14 @@ Powered by the **NOAA Tropical Cyclone PRecipitation, Infrared, Microwave, and E
 ## Table of Contents
 
 - [What We Built and Did](#what-we-built-and-did)
+- [Interactive Research Website & Inference Platform](#interactive-research-website--inference-platform)
+  - [Scientific Distinction Between Display Modes](#scientific-distinction-between-display-modes)
+  - [Website Local Setup](#website-local-setup)
+  - [Real PyTorch Inference Local Setup](#real-pytorch-inference-local-setup)
+  - [Required Model Artifacts & Provenance](#required-model-artifacts--provenance)
+  - [Cloudflare Pages & Hugging Face Deployment Configuration](#cloudflare-pages--hugging-face-deployment-configuration)
+  - [Reproducing Web Data & Sensor Exports](#reproducing-web-data--sensor-exports)
+  - [Portable Windows Demonstration](#portable-windows-demonstration)
 - [Architecture Overview](#architecture-overview)
   - [Detailed Architecture Walkthrough](#detailed-architecture-walkthrough)
 - [Remote Sensing Modalities](#remote-sensing-modalities)
@@ -64,12 +73,103 @@ Forecasting tropical cyclones from space is one of the most demanding problems i
    - **Climatology & Persistence Baselines**: Statistical lower bounds and lag-1 carryovers.
    - **Causal Velocity Track Baseline**: Tangent-plane kinematic trajectory projection (213.15 km error at +24h).
 5. **Rigorous Verification & Negative Results:**
-   - Evaluated exclusively on the storm-disjoint **Validation Partition (VAL: 17 storms, 1,815 observations)**. The held-out **`FINAL_TEST` partition (17 storms, 1,429 observations) remains strictly quarantined and unevaluated**.
+   - Selected checkpoints exclusively on the storm-disjoint **Validation Partition (`VAL`: 1998–2021, 17 storms, 1,815 observations)**, then evaluated **strictly once out-of-sample** on the frozen **`FINAL_TEST` partition (1998–2019, 17 storms, 1,429 observations)** after all architecture and recipe decisions were locked. No additional `FINAL_TEST` inference was run during website development.
    - Computed paired storm-cluster bootstrap confidence intervals ($N=2000$, seed 0) for every comparison.
    - Conducted full architectural component ablations (`no_graph`, `no_fusion`, `no_temporal`).
    - Stress-tested evaluation-time missing-sensor robustness under zero retraining.
-   - Formally documented negative and null results: the neural track head shows no statistically significant skill over causal velocity extrapolation (+0.27 km, 95% CI $[-12.49, +7.99]\text{ km}$); R1 regularization was empirically rejected; and 58.12% of validation loss is concentrated in just 3 storms.
-6. **Automated Test Suite & Turnkey Reproducibility:** 295 unit and integration tests passing (100% pass rate), pinned dependencies, and Docker/Makefile automation.
+   - Formally documented negative and null results: single-seed ablations show the temporal transformer is the primary driver while graph/fusion fall within seed noise; RI PR-AUC on `FINAL_TEST` (`0.3222`) shows parity with `CNNLSTM` (`0.3698`) and lagged `Tabular GBDT` (`0.3363`); `ConvLSTM` achieves lower +24h track error (`184.29 km` member-avg / `182.54 km` geodesic) than TC-GraphFormer (`186.76 km` member-avg / `185.19 km` geodesic); R1 regularization was rejected; and 58.12% of validation loss concentrates in 3 storms.
+6. **Interactive Research Website, Live CPU Inference & Portable Demo:** Six-route static Next.js 14 application (`web/`) with MapLibre GL trajectories, multi-day historical storm lifecycle playback, Forecast Studio with on-demand ground-truth reveal, calibrated case-specific multi-sensor imagery (`88` PNGs), a verified Safetensors CPU inference service (`services/inference/`), a Hugging Face Space bundle (`deployment/huggingface/`), and a self-contained portable Windows demonstration packager (`scripts/build_portable_demo.py`).
+7. **Automated Test Suite & Turnkey Reproducibility:** **322 Python unit/integration tests** (6 skipped) + **57 Playwright desktop/mobile browser E2E assertions** passing, pinned dependencies, and Docker/Makefile automation.
+
+---
+
+## Interactive Research Website & Inference Platform
+
+The `web/` application is a restrained meteorological research workbench covering six static routes (`output: 'export'`, zero runtime dependency on the 100 GB NetCDF archive):
+
+| Route | Purpose |
+| :--- | :--- |
+| `/` | Editorial scientific overview, calibrated Hurricane Mitch (`AL131998`) IRWIN + TRMM Ku Radar preview, 6-head specifications, frozen VAL/TEST metrics, and non-operational disclaimer |
+| `/storms/` | Interactive Storm Lifecycle & Overpass Explorer across all **17 VAL cyclones** (MapLibre GL / OpenFreeMap dark basemap, antimeridian-safe tracks, `0.5×–4×` playback, `Auto-Follow`, `Reset Map`, observed $V_{\max}$/$P_{\min}$ charts, and direct handoff to Forecast Studio) |
+| `/forecast/` | Six-head Forecast Studio with causal past track ($\le 72\text{ h}$), discrete $+6\text{h}\dots+24\text{h}$ forecast trajectories, dynamic wind intensity chart, rolling `Prev Fix` / `Next Fix`, explicit visual interpolation label during horizon animation, strict pre-reveal ground-truth isolation, and live PyTorch compute on supported fixtures |
+| `/sensors/` | Calibrated multi-sensor observation explorer (`IRWIN`, `PMW`, `GPROF`, `Ku Radar`, `ERA5`) rendered directly from local processed TC-PRIMED NetCDF-4 containers (`88` PNGs across 5 VAL storms), preserving out-of-swath hatched masks and explicit `"RADAR: Not observed"` states |
+| `/architecture/` | Publication schematic (with vector PDF download) paired with an interactive 6-stage tensor-dimension and parameter-budget inspector (`2,977,797` trainable parameters) |
+| `/research/` | Audited VAL (`1998–2021`), frozen `FINAL_TEST` (`1998–2019`), and Generalization Gap tables with scored observation counts (`n`), Task A / Task B segregation, paired storm-cluster bootstrap CIs, honest limitations, and convergence/calibration figures |
+
+### Scientific Distinction Between Display Modes
+
+1. **Historical Observation Playback (`/storms/`):** Steps strictly through verified past satellite overpasses and IBTrACS best-track observations (`17` VAL storms, `1,815` fixes). Not a multi-day model forecast.
+2. **Saved Retrospective Forecasts (`/forecast/` — Replay Mode):** Displays pre-exported outputs from the frozen validation checkpoint `S24_Ep10` across all **1,815 VAL overpasses** (`web/public/data/v1/forecasts/`). Observed future tracks and intensities remain strictly hidden until the user clicks **Reveal Ground Truth**.
+3. **Newly Computed Predictions (`/forecast/` — Compute Mode):** Executes a live CPU PyTorch `model.eval()` forward pass via FastAPI (local) or `@gradio/client` (Hugging Face Space) on **25 prepared input-only validation fixtures** spanning all 17 VAL storms. The UI never silently substitutes a saved forecast when the compute backend is offline.
+4. **Ensemble Benchmark vs. Single Serving Checkpoint:** Paper headline metrics report the frozen **3-Seed Ensemble** (Seed 42 Ep10 + Seed 43 Ep6 + Seed 44 Ep12; `FINAL_TEST` Wind MAE `9.09 kt`, $P_{\min}$ MAE `4.90 hPa`). Interactive web replays and live CPU compute serve the single **`S24_Ep10`** checkpoint (`2,977,797` parameters; VAL Wind MAE `6.85 kt`, `FINAL_TEST` Wind MAE `9.18 kt`) for low-latency CPU execution (`p50 ~47 ms`).
+
+### Website Local Setup
+
+```bash
+cd web
+cp .env.example .env.local   # Optional: configure NEXT_PUBLIC_INFERENCE_MODE
+npm ci
+npm run build                # Generates static export in web/out/
+npm run dev                  # Local development server at http://localhost:3000
+```
+
+### Real PyTorch Inference Local Setup
+
+```bash
+pip install -r services/inference/requirements.txt
+uvicorn services.inference.app_fastapi:app --host 127.0.0.1 --port 8000
+```
+
+The service loads `services/inference/model.safetensors` with strict cryptographic SHA-256 verification and exposes `GET /health`, `GET /readiness`, `GET /models`, `GET /supported-samples`, and `POST /predict`. Docker serving is also supported via `docker build -f services/inference/Dockerfile -t tc-graphformer-inference .`.
+
+### Required Model Artifacts & Provenance
+
+| Artifact | Path | Size | Full SHA-256 |
+| :--- | :--- | :---: | :--- |
+| Canonical Serving Weights (Tracked in Git) | `services/inference/model.safetensors` | 11.73 MB | `c80323a760d521a85d325d37d487e86ac3308556f7128982601aaf52b5eadde7` |
+| Source Training Checkpoint (Untracked / Research Only) | `checkpoints/tcprimed_100gb_exp_s24/best_checkpoint.pt` | 34.41 MB | `352c2dbcfd46d46653904900f9f527547e09769ca165739071ebee41e62da836` |
+
+To regenerate `model.safetensors` from the source `.pt` checkpoint locally:
+
+```bash
+python scripts/export_safetensors_bundle.py
+```
+
+Only **one** canonical copy of `model.safetensors` is tracked in Git (`services/inference/model.safetensors`). Verified parity against the canonical reference arrays across all 25 fixtures: `Vmax MAE diff 0.0031 kt`, `Pmin MAE diff 0.0027 hPa`, `RI prob diff 0.000033`, `Track max diff 0.0117 km`.
+
+### Cloudflare Pages & Hugging Face Deployment Configuration
+
+Full instructions live in [`deployment/DEPLOYMENT.md`](deployment/DEPLOYMENT.md) and [`web/.env.example`](web/.env.example):
+
+- **Cloudflare Pages (Static Frontend):**
+  - **Root directory:** `web`
+  - **Build command:** `npm ci && npm run build`
+  - **Build output directory:** `out`
+  - **Node.js version:** `20`
+  - **Public env vars (no secrets):** `NEXT_PUBLIC_INFERENCE_MODE=disabled` (for pure static archive mode) or `NEXT_PUBLIC_INFERENCE_MODE=gradio` + `NEXT_PUBLIC_HF_SPACE=<hf-username>/tc-graphformer-inference` + `NEXT_PUBLIC_HF_API_NAME=/predict_sample` + `NEXT_PUBLIC_INFERENCE_TIMEOUT_MS=60000`.
+- **Hugging Face Space (Live CPU Compute):**
+  - Run `python scripts/prepare_huggingface_deployment.py` to stage `services/inference/model.safetensors` and the 25 strictly input-only fixtures into `deployment/huggingface/`, then upload `deployment/huggingface/` to a public Gradio SDK Space.
+
+### Reproducing Web Data & Sensor Exports
+
+```bash
+# Re-export catalog.json, research_metrics.json, 17 storm JSONs, 1,815 forecast JSONs, and manifest.json
+python scripts/export_web_catalog.py
+
+# Re-export calibrated physical sensor imagery (requires local processed TC-PRIMED NetCDF-4 containers)
+python scripts/export_case_sensor_imagery.py
+```
+
+### Portable Windows Demonstration
+
+To package a self-contained Windows demonstration folder (`portable-demo/`) with relative PowerShell launchers (`Setup-Demo.ps1`, `Start-Demo.ps1`, `Stop-Demo.ps1`) supporting both Replay-Only Mode and local CPU PyTorch inference:
+
+```powershell
+cd web; npm ci; npm run build; cd ..
+python scripts/build_portable_demo.py
+```
+
+See [`portable-demo/README.md`](portable-demo/README.md) for target-machine quickstart instructions and the OpenFreeMap basemap internet requirement.
 
 ---
 
@@ -361,11 +461,16 @@ pip install -e .
 ```
 
 ### 4. Run the Automated Test Suite
-Execute the full test suite (295 unit and integration tests):
+Execute the full Python regression, exporter, and inference parity suite (**322 tests**, 6 skipped):
 ```bash
-python -m unittest discover tests -v
+python -m unittest discover -s tests -p "test_*.py"
 ```
-*(All 295 tests execute completely offline with 100% pass rate).*
+
+Verify the frontend build and Playwright desktop/mobile E2E suite (**57 assertions**):
+```bash
+cd web && npx tsc --noEmit && npm run lint && npm run build && cd ..
+node scripts/run_browser_tests.js
+```
 
 ### 5. Reproduce Canonical Validation Metrics
 ```bash
@@ -411,7 +516,9 @@ make reproduce-report
 3. **Track Displacement Head Ceiling (Null Result):** The multi-task neural track head achieves $212.88\text{ km}$ error at +24h, providing a modest $+0.27\text{ km}$ margin over the causal velocity projection baseline ($213.15\text{ km}$). The bootstrap 95% confidence interval $[-12.49, +7.99]\text{ km}$ includes zero, indicating **no statistically significant track forecasting skill over causal velocity extrapolation**.
 4. **Regularization R1 Rejection (Negative Result):** The R1 regularization suite (Exponential Moving Average $\beta=0.999$, Modality Dropout $p=0.10$, Token Dropout $p=0.10$, storm-balanced sampling) degraded performance (VAL loss 17.92 vs. S24 15.99) and was formally rejected.
 5. **Historical v2.4 PMW Pilot:** The v2.4 PMW-only training experiment was an exploratory pilot on an earlier 80-storm split and is not part of the canonical production recipe.
-6. **Unevaluated Held-Out Partition:** The `FINAL_TEST` partition (17 storms, 1,429 observations) remains strictly unevaluated to preserve final benchmark integrity.
+6. **One-Time Frozen Held-Out Test (`FINAL_TEST`):** The `FINAL_TEST` partition (`1998–2019`, 17 storms, 1,429 observations) was evaluated strictly once after model selection was frozen (`reports/final/final_test_benchmark.md`); no hyperparameter tuning or re-inference on `FINAL_TEST` is permitted.
+7. **Uncalibrated Rapid Intensification Output:** The RI head outputs a class-weighted diagnostic score (`pos_weight=18.10`), not a calibrated operational probability.
+8. **Current-Time Pressure Diagnosis Only:** Minimum central pressure ($P_{\min}$) is diagnosed at overpass issue time (`+0h`) only; no `+6h..+24h` pressure forecasts are produced.
 
 ---
 
@@ -522,20 +629,43 @@ TC-GraphFormer-Forecasting-prediction-Model/
 │   ├── evaluation/                  # Benchmark evaluation suite
 │   │   └── canonical_eval.py        # Canonical metric evaluator and prediction serializer
 │   └── infrastructure/              # Distributed staging and hardware utilities
-├── tests/                           # Comprehensive Test Suite (295 passing tests)
+├── web/                             # Next.js 14 Static Research Website (6 routes)
+│   ├── .env.example                 # Sample public inference environment variables (no secrets)
+│   ├── next.config.mjs              # Static export configuration (output: 'export')
+│   ├── public/data/v1/              # 17 VAL storms, 1,815 archived forecasts, 88 sensor PNGs
+│   └── src/                         # App Router pages, MapLibre maps, SVG charts, inference client
+├── services/inference/              # Verified CPU PyTorch Serving Adapter (FastAPI & Gradio)
+│   ├── core.py                      # InferenceService with strict SHA-256 verification
+│   ├── app_fastapi.py               # HTTP REST API (/health, /readiness, /models, /predict)
+│   ├── app_gradio.py                # Gradio UI adapter
+│   ├── Dockerfile                   # Non-root CPU inference container
+│   ├── model.safetensors            # Canonical serving weights (S24_Ep10, 11.73 MB)
+│   ├── MODEL_CARD.md                # Model provenance, parity, and safety limitations
+│   └── fixtures/                    # 25 validation fixtures + manifest for parity tests
+├── deployment/                      # Cloud Deployment Guides & Hugging Face Space Bundle
+│   ├── DEPLOYMENT.md                # Cloudflare Pages, Hugging Face, Docker & portable demo guide
+│   └── huggingface/                 # Standalone Gradio Space source + 25 input-only fixtures
+├── portable-demo/                   # Portable Windows Demo scripts (Setup/Start/Stop-Demo.ps1)
+├── scripts/                         # Web exporters, packagers, audits, and browser E2E runner
+├── tests/                           # Comprehensive Test Suite (322 Python tests)
 │   ├── test_pipeline_units.py       # Unit tests for preprocessing components
 │   ├── test_pipeline_real_data.py   # Integration tests on real NetCDF overpasses
+│   ├── test_web_data_exporter.py    # Web catalog, coordinate & sanitization integrity tests
+│   ├── test_web_static_site.py      # Static asset & manifest validation tests
+│   ├── test_inference_service.py    # Safetensors SHA-256, 25-fixture parity & FastAPI tests
 │   ├── test_ablations.py            # Feature flag tests for architectural ablations
 │   └── test_phase2e*.py             # Scientific regression and closure test suites
-└── reports/                         # Audit matrices, EDA reports, and final submission
+└── reports/                         # Audit matrices, EDA reports, UX audits, and final submission
     ├── final/
     │   ├── TC_GraphFormer_Research_Report.md  # Complete university submission report
-    │   ├── TC_GraphFormer_Research_Report.pdf # 22-page typeset publication report
-    │   ├── claims_audit.csv                   # 72 empirical claims verified against data
+    │   ├── TC_GraphFormer_Research_Report.pdf # 27-page typeset publication report
+    │   ├── final_test_benchmark.md            # Frozen one-time FINAL_TEST evaluation tables
+    │   ├── claims_audit.csv                   # Empirical claims verified against canonical data
     │   ├── baseline_comparison.md             # Baseline comparison table and CIs
     │   ├── ablation_table.md                  # Component ablation table and bootstrap CIs
     │   ├── missing_sensor_robustness.md       # Evaluation-time sensor dropout robustness
     │   └── robustness_tables.md               # Saffir-Simpson, basin, and storm concentration
+    ├── web_ux/                                # Phase 4D/4E UX audit & portability reports
     └── canonical/                             # Serialized predictions (.npz) and metrics (.json)
 ```
 
@@ -560,6 +690,12 @@ If you use TC-GraphFormer or this pipeline in your research, please cite:
 
 ---
 
-## License
+## Security, Data Attribution & License
 
-This project is open-source software licensed under the [MIT License](LICENSE).
+- **Software License:** This repository's source code is licensed under the [MIT License](LICENSE).
+- **Security Posture:** Zero credentials, API keys, or `.env` secrets are stored in this repository or its branch history. Public frontend environment variables (`web/.env.example`) contain only non-secret endpoint configuration. All inference requests validate `sample_id` against a strict 25-fixture allowlist and reject path traversal.
+- **Data & Imagery Attribution:**
+  - **NOAA TC PRIMED v01r01-final:** Publicly distributed U.S. government research dataset (`s3://noaa-nesdis-tcprimed-pds/`); derived storm trajectories, metrics, and calibrated 88 PNG overpass plots are attributed to NOAA NCEI / CSU CIRA.
+  - **ECMWF ERA5 Reanalysis:** Derived environmental fields generated using Copernicus Climate Change Service information (neither the European Commission nor ECMWF is responsible for any use made of the information).
+  - **NASA TRMM / GPM:** Passive microwave, GPROF precipitation, and Ku-band radar observations courtesy of NASA / JAXA.
+  - **Map Basemaps:** Interactive dark vector tiles rendered client-side via MapLibre GL using OpenFreeMap / OpenMapTiles (`© OpenStreetMap contributors`).

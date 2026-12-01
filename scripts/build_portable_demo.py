@@ -115,8 +115,8 @@ def build_backend(backend_dir: Path) -> None:
             "REPO_ROOT = BACKEND_DIR",
         )
         .replace(
-            'DEFAULT_CHECKPOINT_PATH = REPO_ROOT / "checkpoints" / "tcprimed_100gb_exp_s24" / "best_checkpoint.pt"',
-            'DEFAULT_CHECKPOINT_PATH = DEMO_ROOT / "model" / "model.safetensors"',
+            'DEFAULT_SAFETENSORS_PATH = REPO_ROOT / "services" / "inference" / "model.safetensors"',
+            'DEFAULT_SAFETENSORS_PATH = DEMO_ROOT / "model" / "model.safetensors"',
         )
         .replace(
             'FIXTURES_DIR = REPO_ROOT / "services" / "inference" / "fixtures"',

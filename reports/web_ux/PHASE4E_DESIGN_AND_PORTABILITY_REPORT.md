@@ -83,7 +83,7 @@ Created [`scripts/build_portable_demo.py`](../../scripts/build_portable_demo.py)
 | Documentation | `portable-demo/README.md` | Windows quickstart, Replay-Only instructions, and explicit OpenFreeMap tile internet notice |
 | Manifest | `portable-demo/manifest.json` | SHA-256 inventory (**2,046 files, 52.95 MB**, `model.safetensors` SHA-256 `c80323a760d521a85d325d37d487e86ac3308556f7128982601aaf52b5eadde7`) |
 
-**Excluded Strictly:** 100 GB TC-PRIMED NetCDF archive (`processed_dataset/`), training scripts, training `.pt` checkpoints, virtual environments, `.git` metadata, secrets/credentials, and hardcoded authoring-machine paths (`D:\Hoshik_capstone`, `Enjula`, `Koj Sambyo`, `miniconda3`).
+**Excluded Strictly:** 100 GB TC-PRIMED NetCDF archive (`processed_dataset/`), training scripts, training `.pt` checkpoints, virtual environments, `.git` metadata, secrets/credentials, and hardcoded authoring-machine absolute paths.
 
 **Git Hygiene:** `scripts/build_portable_demo.py` and the portable scripts/docs/manifest (`Setup-Demo.ps1`, `Start-Demo.ps1`, `Stop-Demo.ps1`, `README.md`, `requirements-cpu.txt`, `manifest.json`) are tracked in Git, while the heavy duplicated runtime mirrors (`portable-demo/site/`, `model/`, `fixtures/`, `backend/`, `.venv/`, `.logs/`, `.demo_pids.json`) are `.gitignore`d and regenerated in ~10 seconds via `python scripts/build_portable_demo.py`.
 
@@ -121,3 +121,4 @@ Created [`scripts/build_portable_demo.py`](../../scripts/build_portable_demo.py)
 - **Map Basemap Internet Dependency:** External OpenFreeMap vector tiles require internet connectivity on the target laptop; all storm tracks, 1,815 archived forecasts, 88 sensor PNGs, and local CPU PyTorch inference run 100% locally.
 - **Target Laptop Physical Test:** `Setup-Demo.ps1` wheel installation on a fresh machine without pre-installed Python packages has not been executed on a second physical laptop; PowerShell 5.1 AST syntax and `backend\self_check.py` were verified locally.
 - **Deployment Status:** All Phase 4E work is committed **locally only** on `feat/public-forecast-webapp`. **Nothing has been pushed, merged, or deployed**, awaiting explicit user approval.
+
