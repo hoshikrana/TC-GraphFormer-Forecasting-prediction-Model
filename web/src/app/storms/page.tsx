@@ -105,9 +105,11 @@ function StormExplorerContent() {
 
   useEffect(() => {
     if (!selectedStormId) return;
-    setIsPlaying(false);
+    let cancelled = false;
     fetchStorm(selectedStormId)
       .then((detail) => {
+        if (cancelled) return;
+        setIsPlaying(false);
         setStormDetail(detail);
         if (querySample && detail.samples_timeline) {
           const matchIdx = detail.samples_timeline.findIndex(
@@ -121,6 +123,9 @@ function StormExplorerContent() {
       .catch((err) => {
         console.error(err);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [selectedStormId, querySample]);
 
   useEffect(() => {

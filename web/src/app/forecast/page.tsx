@@ -139,15 +139,15 @@ function ForecastStudioContent() {
 
   // Elapsed timer during active compute request
   useEffect(() => {
-    if (!requestingCompute) {
-      setElapsedSeconds(0);
-      return;
-    }
+    if (!requestingCompute) return;
     const start = Date.now();
     const timer = setInterval(() => {
       setElapsedSeconds(Math.floor((Date.now() - start) / 1000));
     }, 250);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      setElapsedSeconds(0);
+    };
   }, [requestingCompute]);
 
   // Cancel any in-flight computation on unmount
@@ -190,10 +190,34 @@ function ForecastStudioContent() {
 
   // Auto-load saved historical replay when storm/sample selection changes
   useEffect(() => {
-    if (selectedStormId && selectedSampleId) {
-      handleLoadSavedForecast(selectedStormId, selectedSampleId);
+    if (!selectedStormId || !selectedSampleId) return;
+    let cancelled = false;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
     }
-  }, [selectedStormId, selectedSampleId, handleLoadSavedForecast]);
+    fetchForecast(selectedStormId, selectedSampleId)
+      .then((data) => {
+        if (cancelled) return;
+        setRequestingCompute(false);
+        setErrorMessage(null);
+        setComputeNotice(null);
+        setIsComputedResult(false);
+        setComputedMeta(null);
+        setIsPlaying(false);
+        setActiveHorizon(0);
+        setForecast(data);
+        setStudioState("predicted");
+      })
+      .catch((err: any) => {
+        if (cancelled) return;
+        setErrorMessage(err?.message || "Failed to load saved historical forecast record.");
+        setStudioState("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedStormId, selectedSampleId]);
 
   // Cancel active model computation
   const handleCancelComputation = () => {
@@ -321,10 +345,7 @@ function ForecastStudioContent() {
 
   // Horizon animation loop using smooth visual interpolation between discrete 6h model horizons
   useEffect(() => {
-    if (!isPlaying) {
-      setAnimatedHour(null);
-      return;
-    }
+    if (!isPlaying) return;
     let rafId = 0;
     const durationMs = 6400; // 24h cycle in 6.4 seconds
     const startTs = performance.now();

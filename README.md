@@ -2,7 +2,7 @@
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg?style=flat&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Next.js 14](https://img.shields.io/badge/Web-Next.js%2014%20Static-0D141C.svg?style=flat&logo=nextdotjs&logoColor=white)](web/)
+[![Next.js 16](https://img.shields.io/badge/Web-Next.js%2016%20Static-0D141C.svg?style=flat&logo=nextdotjs&logoColor=white)](web/)
 [![Dataset: NOAA TC PRIMED](https://img.shields.io/badge/Dataset-NOAA%20TC%20PRIMED%20v01r01--final-0077B6.svg?style=flat&logo=amazon-aws&logoColor=white)](https://registry.opendata.aws/noaa-nesdis-tcprimed-pds/)
 [![Tests: 322 Passing](https://img.shields.io/badge/Tests-322%20Python%20%2B%2057%20Browser-success.svg?style=flat&logo=checkmarx&logoColor=white)](tests/)
 [![Architecture: Graph--Transformer](https://img.shields.io/badge/Architecture-Graph--Transformer-8A2BE2.svg?style=flat)](src/models/)
@@ -78,7 +78,7 @@ Forecasting tropical cyclones from space is one of the most demanding problems i
    - Conducted full architectural component ablations (`no_graph`, `no_fusion`, `no_temporal`).
    - Stress-tested evaluation-time missing-sensor robustness under zero retraining.
    - Formally documented negative and null results: single-seed ablations show the temporal transformer is the primary driver while graph/fusion fall within seed noise; RI PR-AUC on `FINAL_TEST` (`0.3222`) shows parity with `CNNLSTM` (`0.3698`) and lagged `Tabular GBDT` (`0.3363`); `ConvLSTM` achieves lower +24h track error (`184.29 km` member-avg / `182.54 km` geodesic) than TC-GraphFormer (`186.76 km` member-avg / `185.19 km` geodesic); R1 regularization was rejected; and 58.12% of validation loss concentrates in 3 storms.
-6. **Interactive Research Website, Live CPU Inference & Portable Demo:** Six-route static Next.js 14 application (`web/`) with MapLibre GL trajectories, multi-day historical storm lifecycle playback, Forecast Studio with on-demand ground-truth reveal, calibrated case-specific multi-sensor imagery (`88` PNGs), a verified Safetensors CPU inference service (`services/inference/`), a Hugging Face Space bundle (`deployment/huggingface/`), and a self-contained portable Windows demonstration packager (`scripts/build_portable_demo.py`).
+6. **Interactive Research Website, Live CPU Inference & Portable Demo:** Six-route static Next.js 16 application (`web/`) with MapLibre GL trajectories, multi-day historical storm lifecycle playback, Forecast Studio with on-demand ground-truth reveal, calibrated case-specific multi-sensor imagery (`88` PNGs), a verified Safetensors CPU inference service (`services/inference/`), a Hugging Face Space bundle (`deployment/huggingface/`), a GitHub Actions CI workflow (`.github/workflows/ci.yml`), and a self-contained portable Windows demonstration packager (`scripts/build_portable_demo.py`).
 7. **Automated Test Suite & Turnkey Reproducibility:** **322 Python unit/integration tests** (6 skipped) + **57 Playwright desktop/mobile browser E2E assertions** passing, pinned dependencies, and Docker/Makefile automation.
 
 ---
@@ -145,7 +145,7 @@ Full instructions live in [`deployment/DEPLOYMENT.md`](deployment/DEPLOYMENT.md)
   - **Root directory:** `web`
   - **Build command:** `npm ci && npm run build`
   - **Build output directory:** `out`
-  - **Node.js version:** `20`
+  - **Node.js version:** `22` (`NODE_VERSION=22`; minimum `>=20.9.0`)
   - **Public env vars (no secrets):** `NEXT_PUBLIC_INFERENCE_MODE=disabled` (for pure static archive mode) or `NEXT_PUBLIC_INFERENCE_MODE=gradio` + `NEXT_PUBLIC_HF_SPACE=<hf-username>/tc-graphformer-inference` + `NEXT_PUBLIC_HF_API_NAME=/predict_sample` + `NEXT_PUBLIC_INFERENCE_TIMEOUT_MS=60000`.
 - **Hugging Face Space (Live CPU Compute):**
   - Run `python scripts/prepare_huggingface_deployment.py` to stage `services/inference/model.safetensors` and the 25 strictly input-only fixtures into `deployment/huggingface/`, then upload `deployment/huggingface/` to a public Gradio SDK Space.
@@ -692,6 +692,7 @@ If you use TC-GraphFormer or this pipeline in your research, please cite:
 
 ## Security, Data Attribution & License
 
+- **Full Attribution & Redistribution Audit:** See [`docs/DATA_ATTRIBUTION_AND_REDISTRIBUTION_AUDIT.md`](docs/DATA_ATTRIBUTION_AND_REDISTRIBUTION_AUDIT.md) for the complete dataset, imagery, basemap, and open-source dependency audit.
 - **Software License:** This repository's source code is licensed under the [MIT License](LICENSE).
 - **Security Posture:** Zero credentials, API keys, or `.env` secrets are stored in this repository or its branch history. Public frontend environment variables (`web/.env.example`) contain only non-secret endpoint configuration. All inference requests validate `sample_id` against a strict 25-fixture allowlist and reject path traversal.
 - **Data & Imagery Attribution:**

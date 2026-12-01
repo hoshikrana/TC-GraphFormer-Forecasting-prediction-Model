@@ -1,0 +1,127 @@
+name: TC-GraphFormer CI
+
+on:
+  push:
+    branches: [main, feat/public-forecast-webapp]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (TypeScript, ESLint, Static Export & Route Audit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Security audit (production + dev dependencies)
+        run: npm audit --audit-level=high
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Build Next.js static export (web/out)
+        run: npm run build
+
+      - name: Verify static export routes & disclaimers (test_web_static_site)
+        working-directory: .
+        run: python3 -m unittest tests.test_web_static_site -v
+
+  python-ci:
+    name: Python CI (Fresh-Checkout Unit, Exporter & Inference Parity)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install CPU-only PyTorch and CI test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+            torch==2.5.1+cpu \
+            safetensors==0.4.5 \
+            numpy==1.26.4 \
+            pandas \
+            scipy \
+            scikit-learn \
+            pyyaml \
+            netCDF4 \
+            h5py \
+            fastapi==0.115.6 \
+            httpx \
+            uvicorn==0.34.0 \
+            pydantic==2.10.4 \
+            matplotlib
+
+      - name: Verify canonical Safetensors SHA-256 & serving parity (25 fixtures)
+        run: python -m unittest tests.test_inference_service -v
+
+      - name: Verify web data exporter & public asset integrity (17 VAL storms, 1,815 forecasts)
+        run: |
+          python -m unittest tests.test_web_data_exporter -v
+          python scripts/audit_phase4a.py
+
+      - name: Run fresh-checkout-feasible Python unit & model tests (no 100 GB archive required)
+        run: |
+          python -m unittest \
+            tests.test_ablations \
+            tests.test_encode_present_only \
+            tests.test_pipeline_units \
+            tests.test_r1_regularization \
+            tests.test_ri_pos_weight \
+            tests.test_v2_loss_and_masks \
+            tests.test_phase2e4_1_corrections \
+            tests.test_phase2e4_4_1_closure \
+            tests.test_phase2e4_4_2_closure \
+            tests.test_phase2e4_4_3_closure \
+            tests.test_phase2e4_4_closure \
+            tests.test_audit_pilot_modalities \
+            tests.test_eda_pilot_dataset \
+            tests.test_prepare_pilot_dataset \
+            tests.test_reconcile_pilot_consistency
+
+      - name: Document local-only tests excluded from CI (require 100 GB archive / .pt checkpoints)
+        run: |
+          echo "The following 12 test modules require local-only artifacts (processed_dataset/, data/raw/pilot/, sample_index.csv, or checkpoints/tcprimed_100gb*/best_checkpoint.pt) and are run locally rather than in GitHub Actions:"
+          echo "  - tests/test_baselines.py"
+          echo "  - tests/test_canonical_eval.py"
+          echo "  - tests/test_pipeline_real_data.py"
+          echo "  - tests/test_two_machine_pipeline.py"
+          echo "  - tests/test_v24_pmw_data_fidelity_pilot.py"
+          echo "  - tests/test_phase2e_corrections.py"
+          echo "  - tests/test_phase2e1_scientific_integrity.py"
+          echo "  - tests/test_phase2e2_physical_token_integration.py"
+          echo "  - tests/test_phase2e3_scientific_correctness.py"
+          echo "  - tests/test_phase2e4_2_gpu_handoff.py"
+          echo "  - tests/test_phase2e4_3_closure.py"
+          echo "  - tests/test_phase2e4_infrastructure_readiness.py"
+

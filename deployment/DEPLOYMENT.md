@@ -23,7 +23,7 @@ Only **one** canonical copy of the serving weights is tracked in Git:
 
 ## 2. Local Development & Verification
 
-### A. Static Website (Next.js 14)
+### A. Static Website (Next.js 16)
 
 ```bash
 cd web
@@ -69,7 +69,7 @@ Connect this GitHub repository to **Cloudflare Pages** with the following exact 
 | **Root directory** | `web` |
 | **Build command** | `npm ci && npm run build` |
 | **Build output directory** | `out` |
-| **Node.js version** | `20` (`NODE_VERSION=20`) |
+| **Node.js version** | `22` (`NODE_VERSION=22`; minimum `>=20.9.0`) |
 | **Static-only env var** | `NEXT_PUBLIC_INFERENCE_MODE=disabled` *(or `gradio` once HF Space is live)* |
 | **HF Space env var (optional)** | `NEXT_PUBLIC_HF_SPACE=<hf-username>/tc-graphformer-inference` |
 | **HF API name (optional)** | `NEXT_PUBLIC_HF_API_NAME=/predict_sample` |
@@ -118,3 +118,4 @@ powershell -ExecutionPolicy Bypass -File .\Stop-Demo.ps1
 ```
 
 See `portable-demo/README.md` for full details and the OpenFreeMap basemap internet notice.
+

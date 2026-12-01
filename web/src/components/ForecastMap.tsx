@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import maplibregl, { Map as MapLibreMap } from "maplibre-gl";
+import { Map as MapLibreMap, NavigationControl, GeoJSONSource, setWorkerUrl } from "maplibre-gl";
 import { ForecastRecord } from "@/lib/types";
 
 interface ForecastMapProps {
@@ -161,14 +161,15 @@ export default function ForecastMap({
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
 
-    const map = new maplibregl.Map({
+    setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+    const map = new MapLibreMap({
       container: mapContainer.current,
       style: DARK_MAP_STYLE,
       center: [140, 20],
       zoom: 4,
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "top-right");
+    map.addControl(new NavigationControl({ showCompass: true }), "top-right");
 
     map.on("load", () => {
       setMapLoaded(true);
@@ -424,7 +425,7 @@ export default function ForecastMap({
     };
 
     const existing = map.getSource("active-horizon-source") as
-      | maplibregl.GeoJSONSource
+      | GeoJSONSource
       | undefined;
     if (existing) {
       existing.setData(featureData);

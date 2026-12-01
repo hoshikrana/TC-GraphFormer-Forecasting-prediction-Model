@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import maplibregl, { Map as MapLibreMap } from "maplibre-gl";
+import { Map as MapLibreMap, NavigationControl, GeoJSONSource, setWorkerUrl } from "maplibre-gl";
 import { StormDetail } from "@/lib/types";
 
 interface StormMapProps {
@@ -71,7 +71,8 @@ export default function StormMap({
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
 
-    const map = new maplibregl.Map({
+    setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+    const map = new MapLibreMap({
       container: mapContainer.current,
       style: DARK_MAP_STYLE,
       center: [140, 20],
@@ -79,7 +80,7 @@ export default function StormMap({
       interactive,
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "top-right");
+    map.addControl(new NavigationControl({ showCompass: true }), "top-right");
 
     map.on("load", () => {
       setMapLoaded(true);
@@ -218,7 +219,7 @@ export default function StormMap({
     };
 
     const existingSource = map.getSource("selected-point-source") as
-      | maplibregl.GeoJSONSource
+      | GeoJSONSource
       | undefined;
 
     if (existingSource) {
